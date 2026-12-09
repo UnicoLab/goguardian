@@ -17,7 +17,7 @@ import (
 	"github.com/UnicoLab/goguardian/internal/guard"
 )
 
-const version = "1.0.0"
+const version = "1.1.0"
 const starter = `{
   "version": 1,
   "project": "my-project",
@@ -39,6 +39,22 @@ func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 func run(args []string, out, errOut io.Writer) int {
 	fail := func(e error) int { fmt.Fprintln(errOut, "GuardGo:", e); return 2 }
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
+		if len(args) < 2 || args[1] != "all" {
+			fmt.Fprintln(out, `GoGuardian · project rules for the current directory
+
+  guardgo check           Check the project and show findings
+  guardgo setup           Save a project policy (add --ci for GitHub Actions)
+  guardgo studio          Design rules, test changes and save in your browser
+  guardgo report          Save a named HTML report (add --open to view)
+  guardgo import FILE     Load a YAML or JSON policy as a draft
+  guardgo simulate        Compare your saved draft with the active rules on HEAD
+  guardgo apply           Use the saved draft as the project policy
+  guardgo delivery        Trace the agent delivery gate for this commit and PR
+  guardgo tui             Open the keyboard-driven editor
+
+Use guardgo help all for the full command list or guardgo COMMAND --help for options.`)
+			return 0
+		}
 		fmt.Fprintln(out, `GuardGo — deterministic architecture and engineering checks
 Usage: guardgo check|map|baseline|init|inspect|propose|advise|index|plan|impact|similar|brain|accept|attest|keygen|mcp|agent-hook|version [flags]
   check      Validate source and changes; 0=pass, 1=violations, 2=tool/config error
@@ -98,6 +114,10 @@ Run guardgo check --help for snapshot and policy options.`)
 		cmd = "check"
 	}
 	switch cmd {
+	case "delivery":
+		return deliveryCommand(args[1:], out, errOut)
+	case "setup", "ci", "import", "report", "apply":
+		return everyday(args, out, errOut)
 	case "onboard", "studio", "tui", "doctor", "policy-diff", "simulate", "rule-lab", "scaffold", "explain":
 		return uxCommand(args, out, errOut)
 	case "packs", "pack", "compose", "validate-policy":
@@ -140,28 +160,17 @@ Run guardgo check --help for snapshot and policy options.`)
 		}
 		return 2
 	}
-	if f.NArg() != 0 {
+	if f.NArg() == 1 && cmd == "check" && *rootArg == "." {
+		*rootArg = f.Arg(0)
+	} else if f.NArg() != 0 {
 		return fail(fmt.Errorf("unexpected positional arguments: %v", f.Args()))
 	}
 	if *format != "text" && *format != "json" && !(cmd == "check" && (*format == "markdown" || *format == "html" || *format == "sarif")) {
 		return fail(fmt.Errorf("unsupported format for %s", cmd))
 	}
-	root, e := filepath.Abs(*rootArg)
+	root, inGit, e := projectRoot(*rootArg)
 	if e != nil {
 		return fail(e)
-	}
-	root, e = filepath.EvalSymlinks(root)
-	if e != nil {
-		return fail(e)
-	}
-	st, e := os.Stat(root)
-	if e != nil || !st.IsDir() {
-		return fail(fmt.Errorf("root must be a directory: %s", root))
-	}
-	gitRoot, gitErr := guard.GitRoot(root)
-	inGit := gitErr == nil
-	if inGit {
-		root = gitRoot
 	}
 	localPath := func(p string) string {
 		if filepath.IsAbs(p) {
@@ -303,6 +312,16 @@ Run guardgo check --help for snapshot and policy options.`)
 		return os.ReadFile(localPath(p))
 	}
 	raw, e := readConfig(*cfg)
+	explicitConfig := false
+	f.Visit(func(opt *flag.Flag) {
+		if opt.Name == "config" {
+			explicitConfig = true
+		}
+	})
+	if os.IsNotExist(e) && !explicitConfig && cmd == "check" && trusted == nil && kind == "worktree" && *baseArg == "" && *baselinePath == "" && !*changedOnly {
+		fmt.Fprintln(errOut, "Using discovered project defaults. Run guardgo setup to save and customize them.")
+		raw, e = json.Marshal(guard.Propose(guard.Discover(now)))
+	}
 	if e != nil {
 		return fail(fmt.Errorf("policy: %w", e))
 	}

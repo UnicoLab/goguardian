@@ -1,12 +1,10 @@
-<section class="gg-hero"><div class="gg-copy"><p class="gg-kicker"><span></span> GoGuardian / Developer guide</p>
-<h1>Project rules<br>you can <em>run.</em></h1>
-<p class="gg-lede">Give your team and coding agents one rulebook. Build a policy, check the change, and see exactly what still needs to pass.</p>
+<section class="gg-hero"><div class="gg-copy"><p class="gg-kicker"><span></span> GoGuardian / Start here</p>
+<h1>Project rules<br>you can <em>try.</em></h1>
+<p class="gg-lede">Open a folder. Run one command. See the file that needs attention and what to change.</p>
 <div class="gg-actions"><a class="gg-primary" href="{{ (site.GetPage "/docs/start/quickstart").RelPermalink }}">Start the tutorial <span aria-hidden="true">→</span></a><a href="{{ "demo/policy-studio.html" | relURL }}">Try the editor <span aria-hidden="true">↗</span></a></div>
-<p class="gg-note">Local-first CLI <span>·</span> {{ site.Params.docsversion }}</p></div>
-<div class="gg-example"><div class="gg-example-head"><span>POLICY PREVIEW</span><span class="gg-light">● &nbsp; SAMPLE</span></div>
-<div class="gg-example-body"><div class="gg-stamp">01 / RULE</div><h2>Require a contributor guide</h2><p>Every repository includes instructions for its contributors.</p><pre><code><span>{</span>
-  <b>"required_paths"</b>: [
-    <i>"CONTRIBUTING.md"</i>
-  ]
-<span>}</span></code></pre><div class="gg-result"><span>Missing file</span><small>1 finding</small></div></div></div>
-</section>
+<p class="gg-note">Runs on your computer <span>·</span> {{ site.Params.docsversion }}</p></div>
+<div class="gg-example"><div class="gg-example-head"><span>YOUR FIRST RULE</span><span class="gg-light">● &nbsp; EXAMPLE</span></div>
+<div class="gg-example-body"><div class="gg-stamp">BOOKSHOP / PROJECT</div><h2>Require a contributor guide</h2><p>A teammate should know how to run the tests.</p><pre><code><i>$</i> guardgo check
+
+<b>Missing file</b>
+CONTRIBUTING.md</code></pre><div class="gg-result"><span>Add the file and run again</span><small>1 finding</small></div></div></div></section>

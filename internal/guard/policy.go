@@ -13,6 +13,7 @@ import (
 
 // Policy is intentionally JSON: strict decoding and no third-party dependencies.
 type Policy struct {
+	Delivery         *DeliveryFlow       `json:"delivery_flow,omitempty"`
 	ValidationChecks []ValidationCheck   `json:"validation_checks,omitempty"`
 	Standards        []Standard          `json:"standards,omitempty"`
 	Components       []ComponentContract `json:"component_contracts,omitempty"`
@@ -168,6 +169,11 @@ func validGlob(p string) bool {
 }
 func validSeverity(s string) bool { return s == "error" || s == "warning" }
 func (p Policy) Validate() error {
+	if p.Delivery != nil {
+		if err := p.Delivery.Validate(); err != nil {
+			return err
+		}
+	}
 	if err := validateChecks(p); err != nil {
 		return err
 	}

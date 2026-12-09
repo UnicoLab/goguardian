@@ -136,6 +136,9 @@ func NewSnapshot(root, kind, ref string, inGit bool) (*Snapshot, error) {
 				}
 				rel = filepath.ToSlash(rel)
 				if d.IsDir() {
+					if rel == ".guardgo/local" {
+						return filepath.SkipDir
+					}
 					switch d.Name() {
 					case ".git", "node_modules", ".next", "vendor", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache", ".tox", ".gradle":
 						return filepath.SkipDir

@@ -1,8 +1,8 @@
-<section class="gg-routes"><p class="gg-kicker">Field guide / Start here</p><h2>Pick your next step</h2><div class="gg-grid">
+<section class="gg-routes"><p class="gg-kicker">After your first check</p><h2>What would you like to do?</h2><div class="gg-grid">
 {{ range (slice
-(dict "n" "01" "t" "Build a policy" "d" "Choose a rule in Policy Studio or the terminal. Export a validated, reviewable draft." "p" "/docs/start/workspaces")
-(dict "n" "02" "t" "Read a report" "d" "Explore six real findings from a synthetic project and follow each suggested repair." "p" "/showcase")
-(dict "n" "03" "t" "Connect a local model" "d" "Use oMLX for architecture advice and semantic search on your own Mac." "p" "/docs/guides/local-models")
-(dict "n" "04" "t" "Set up an independent gate" "d" "Bind a task, candidate commit and approved policy to signed test evidence." "p" "/docs/guides/task-acceptance")
+(dict "n" "01" "t" "Add a rule" "d" "Select a node in Studio, change it, and test it on your files." "p" "/docs/start/workspaces")
+(dict "n" "02" "t" "Save a report" "d" "Get a named report you can open or share in one command." "p" "/docs/start/everyday")
+(dict "n" "03" "t" "Check pull requests" "d" "Generate the workflow and project policy together." "p" "/docs/guides/project-ci")
+(dict "n" "04" "t" "Try your team’s rules" "d" "Import YAML or JSON. Compare before you adopt it." "p" "/docs/start/everyday")
 ) }}<a class="gg-card" href="{{ (site.GetPage .p).RelPermalink }}"><small>{{ .n }} <span aria-hidden="true">↗</span></small><strong>{{ .t }}</strong><span>{{ .d }}</span></a>{{ end }}
 </div></section>

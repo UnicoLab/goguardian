@@ -12,6 +12,11 @@ The stdio MCP server implements initialize/initialized, tools/list, tools/call, 
 
 See [distribution](DISTRIBUTION.md) for release verification. There has been no independent security audit. No open-source license has been assigned.
 
-## RC.3 standards and validation checks
+## Standards and validation checks
 
 Static and advisory commands do not execute candidate code. `run-checks` is an explicit exception: it executes trusted policy commands that may load/run candidate code. The required `--isolated-runner` flag is an operator acknowledgement, **not a sandbox**. Use an ephemeral isolated runner with read-only trusted repository/tool/harness inputs, no secrets and independent OS/process/network controls. Never combine this step with signing credentials. The candidate can lie about runtime behavior through tests or configuration it controls; enforce approved test/config changes and use independent tests. Signed evidence now also binds the exact approved policy bytes and mandatory project check IDs. A bound runner receipt is unsigned and must be authenticated by the signer. Syntactic API matching and scoped rules do not prove semantic correctness, runtime execution or full type resolution.
+
+
+## Local Studio
+
+Interactive Studio listens on a random loopback port and prints an unguessable session URL. Keep the link private. The server verifies the host, origin and request headers. It reads the current workspace for static previews. It never runs imported executable plugins or independent validation commands during preview. Only explicit file actions update the draft, project policy or generated workflow. Standalone HTML stays offline.

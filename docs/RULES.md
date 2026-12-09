@@ -95,6 +95,6 @@ Optional local embedding findings are never static error diagnostics. Task-level
 
 See [Component contracts](COMPONENT_CONTRACTS.md) for all `COMP.*` rules, per-directory requirements, conditional files, naming, content and import isolation. These apply to every selected snapshot and are not baseline-eligible.
 
-## RC.3 engineering standards
+## Engineering standards
 
 `standards` introduces `STD.*` rules, per-file or scope-wide usage evidence, explicit applicability, required/forbidden patterns and advisory/acceptance-only guidance. `validation_checks` creates mandatory external task evidence obligations. `guardgo compose` supports additive rule packs. See the [complete configuration and workflow reference](ENGINEERING_STANDARDS.md).

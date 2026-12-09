@@ -72,7 +72,7 @@
     ]
   },
   "params": {
-    "description": "Engineering governance for autonomous software development. Define standards once, guide agents, independently verify changes.",
+    "description": "Check a project folder, try rules visually, and see what to fix.",
     "navbar": {
       "displayTitle": true,
       "displayLogo": true,

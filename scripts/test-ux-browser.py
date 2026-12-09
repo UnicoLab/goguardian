@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     context.on("request", lambda r: network.append(r.url) if r.url.startswith(("http:", "https:")) else None)
     page.goto((demo / "policy-studio.html").as_uri())
-    assert page.locator("#count-standards").inner_text() == "5"
+    assert page.locator("#count-standards").text_content() == "5"
     page.screenshot(path=str(demo / "policy-studio-preview.png"))
     # Every form produces a schema-valid, additive policy without a JSON edit.
     for i in range(7):

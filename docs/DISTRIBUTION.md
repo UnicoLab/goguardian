@@ -1,68 +1,53 @@
-# Install and verify GoGuardian
+# Install GoGuardian
 
-Choose a download from [GoGuardian v1.0.0](https://github.com/UnicoLab/goguardian/releases/tag/v1.0.0). Each format runs the same `guardgo` executable. The native binary includes the browser editor and terminal workspace. Python and TypeScript analysis additionally need [trusted parser runtimes](NATIVE_ANALYSIS.md).
+You need one program, named `guardgo`. Choose the instructions that match your machine.
 
-## Native installation
+## If you have Go 1.23 or newer
 
-| Platform | Download |
+```sh
+go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.1.0
+guardgo version
+```
+
+You should see **1.1.0**. If your terminal says “command not found”, add the Go bin directory to PATH. On macOS or Linux, run `export PATH="$(go env GOPATH)/bin:$PATH"`. On Windows PowerShell, run `$env:Path += ";$(go env GOPATH)\bin"` for this session.
+
+## If you don’t have Go
+
+Download the archive for your machine. Extract it and put the directory containing `guardgo` (on Windows, `guardgo.exe`) on your PATH.
+
+| Your machine | Download |
 |---|---|
-| macOS, Apple Silicon | `guardgo-darwin-arm64.tar.gz` |
-| macOS, Intel | `guardgo-darwin-amd64.tar.gz` |
-| Linux, x86-64 | `guardgo-linux-amd64.tar.gz` |
-| Linux, ARM64 | `guardgo-linux-arm64.tar.gz` |
-| Windows, x86-64 | `guardgo-windows-amd64.zip` |
+| Mac with Apple silicon | [macOS ARM64](https://github.com/UnicoLab/goguardian/releases/download/v1.1.0/guardgo-darwin-arm64.tar.gz) |
+| Mac with Intel | [macOS Intel](https://github.com/UnicoLab/goguardian/releases/download/v1.1.0/guardgo-darwin-amd64.tar.gz) |
+| Windows with Intel or AMD | [Windows x64](https://github.com/UnicoLab/goguardian/releases/download/v1.1.0/guardgo-windows-amd64.zip) |
+| Linux with Intel or AMD | [Linux x64](https://github.com/UnicoLab/goguardian/releases/download/v1.1.0/guardgo-linux-amd64.tar.gz) |
+| Linux on ARM64 | [Linux ARM64](https://github.com/UnicoLab/goguardian/releases/download/v1.1.0/guardgo-linux-arm64.tar.gz) |
 
-For example, on Apple Silicon with GitHub CLI installed:
+**Ready?** Open a terminal in your project and run `guardgo check`.
+
+## Verify a download
+
+With the GitHub CLI installed, verify the release provenance before running the binary. For the Apple silicon archive:
 
 ```sh
-gh release download v1.0.0 -R UnicoLab/goguardian -p guardgo-darwin-arm64.tar.gz
-gh attestation verify guardgo-darwin-arm64.tar.gz --repo UnicoLab/goguardian --source-ref refs/tags/v1.0.0
-mkdir -p "$HOME/.local/bin"
-tar -xzf guardgo-darwin-arm64.tar.gz -C "$HOME/.local/bin"
-export PATH="$HOME/.local/bin:$PATH"
-guardgo version
+gh attestation verify guardgo-darwin-arm64.tar.gz --repo UnicoLab/goguardian --source-ref refs/tags/v1.1.0
 ```
 
-On Windows, extract the zip and add the directory containing `guardgo.exe` to PATH. Check the version in a new terminal. GitHub provenance is separate from macOS notarization and Windows platform signing.
+For all files, download the [complete release](https://github.com/UnicoLab/goguardian/releases/tag/v1.1.0) into one directory, verify `SHA256SUMS` with the same command, then run `shasum -a 256 -c SHA256SUMS`. GitHub provenance is separate from macOS notarization and Windows platform signing.
 
-## Go installation
+## Other package formats
+
+The same release contains Python 3.11+ wheels, an npm bundle for Node 18+, and a Homebrew formula. These are downloadable files on GitHub. For example, after downloading the matching file:
 
 ```sh
-go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.0.0
-export PATH="$(go env GOPATH)/bin:$PATH"
-guardgo version
+python3 -m pip install --no-index ./goguardian-1.1.0-py3-none-macosx_11_0_arm64.whl
 ```
 
-Go 1.23+ is required for a source build. The prebuilt binary runs without a Go installation.
-
-## Python, npm and Homebrew
-
-Download the wheel matching your platform. Python 3.11+ can install it locally, for example on Apple Silicon:
-
 ```sh
-python3 -m pip install --no-index ./goguardian-1.0.0-py3-none-macosx_11_0_arm64.whl
-```
-
-For Node 18+, download the npm tarball and run:
-
-```sh
-npm install --offline --ignore-scripts ./unicolab-goguardian-1.0.0.tgz
+npm install --offline --ignore-scripts ./unicolab-goguardian-1.1.0.tgz
 npx --no-install guardgo version
 ```
 
-Both wrappers expose `guardgo` and `goguardian`. The npm package includes all five binaries and downloads nothing at install time. Wheels use native platform tags. These files are distributed on GitHub Releases. There is no public npm or PyPI registry release.
+Both wrappers expose `guardgo` and `goguardian`. The npm bundle contains all five native binaries. The Homebrew formula is syntax-checked. A public tap, registry release, and full Homebrew installation are outside these tests.
 
-The downloadable `guardgo.rb` Homebrew formula contains platform-specific URLs and checksums. Its syntax is checked during packaging. A Homebrew tap and a full formula installation are outside the release tests. The Dockerfile is a build recipe for your own image.
-
-## Verify the release
-
-The release workflow verifies `SHA256SUMS`, then creates GitHub artifact attestations for the manifest and every attached package. With an up-to-date GitHub CLI, verify the artifact **before running it**. For a full local copy:
-
-```sh
-mkdir goguardian-release && cd goguardian-release
-gh release download v1.0.0 --repo UnicoLab/goguardian
-gh attestation verify SHA256SUMS --repo UnicoLab/goguardian --source-ref refs/tags/v1.0.0
-shasum -a 256 -c SHA256SUMS
-```
-
-The CLI also supports `release-sign` and `release-verify` for operators who maintain their own Ed25519 signing keys. The official GitHub release uses the attestation command above. Task acceptance signatures are a separate feature.
+Advanced Python and TypeScript rules may need [parser runtimes](NATIVE_ANALYSIS.md). You can do your first file check without them.

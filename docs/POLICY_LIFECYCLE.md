@@ -1,31 +1,15 @@
-# Policy lifecycle
+# Test a policy change in depth
 
-GoGuardian separates **draft authoring**, **policy verification**, **code validation**, and **task acceptance**. None of the new authoring/reporting tools changes approved policy, installs hooks, executes candidate validation commands, or writes generated source code. The only explicit write is `onboard --out`, which creates a new file without overwriting an existing one. Browser export is user initiated.
+For everyday editing, use [Studio](WORKSPACES.md). Use this guide when you need repeatable results on a commit, fixture tests, or independent approval.
 
-For a first policy, follow the [guided browser or terminal walkthrough](WORKSPACES.md).
-
-## 1. Discover, choose, customize
+## Compare a saved draft
 
 ```sh
-guardgo onboard
-guardgo onboard --pack builtin:python-loguru \
-  --pack builtin:python-click --pack builtin:python-langgraph \
-  --pack builtin:python-validation --out /tmp/draft.guardgo.json
-guardgo studio --config /tmp/draft.guardgo.json > /tmp/policy-studio.html
+guardgo import team.yaml
+guardgo simulate
 ```
 
-Open the HTML in a normal browser. No server, npm runtime, telemetry or external assets are needed. The editor displays repository metadata, recommends embedded packs, allows explicit pack composition, quick edits of standard instructions, rationale, severity, language and globs, full per-item JSON edits, removal, new rules, full policy JSON edits, discard/reset and JSON download. The UI checks basic shape/duplicate identifiers, not the complete Go schema. An unsaved edit blocks navigation/export until applied or discarded. The draft is in browser memory only; download before closing. Pack conflicts are rejected in the browser for the known identifier/alias cases; the authoritative CLI performs complete cross-rule checks. The browser does not execute local models or validation commands. Repository metadata and policy content are escaped; the HTML report can contain sensitive repository names, paths, policy details and commands, so treat it as internal.
-
-Use the existing `brain` command for optional local Ollama advice. `studio` can edit a working-tree policy or a pinned one (`--policy-ref <SHA>`); if no policy exists it starts from the discovered deep draft. `onboard` never auto-applies suggested packs. Python framework discovery uses manifest hints (not a TOML dependency resolver), and built-in scopes must be adapted for monorepos and conventions.
-
-After download, validate with the CLI and check runtime availability:
-
-```sh
-guardgo validate-policy --config /tmp/draft.guardgo.json
-guardgo doctor --config /tmp/draft.guardgo.json
-```
-
-`doctor` only checks executable and compiler paths and their location outside the candidate repository. It does not import Python modules, run package managers, validate versions, execute tools or guarantee a sandbox. Missing checks return exit 1. A custom executable analysis plugin requires independent trust review. Tool paths and the parser/compiler environment must be controlled by the operator.
+The comparison reads the active policy and the saved draft, then checks the same Git commit twice. Read the introduced and removed findings before using `guardgo apply`. The remaining commands give you explicit control over policy paths and commit identities.
 
 ## 2. Review policy changes before adopting them
 

@@ -40,7 +40,7 @@ policy["project"] = "Research Agents — sample project"
 policy_path.write_text(json.dumps(policy, indent=2) + "\n")
 PY
 (cd "$repo"; git init -q; git config user.name 'GoGuardian demo'; git config user.email demo@example.invalid; git add -A; git commit -qm 'Example deliberately noncompliant snapshot')
-"$engine" studio --root "$repo" --policy-ref HEAD --head HEAD > "$out/policy-studio.html"
+"$engine" studio --with-results --root "$repo" --policy-ref HEAD --head HEAD > "$out/policy-studio.html"
 for ext in html markdown sarif; do
   case $ext in html) file=validation-cockpit.html;; markdown) file=validation-cockpit.md;; sarif) file=demo.sarif;; esac
   result=0

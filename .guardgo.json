@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "project": "GoGuardian",
+  "go_module": "github.com/UnicoLab/goguardian",
+  "required_paths": ["README.md", "go.mod", "cmd/guardgo/main.go", "internal/guard/engine.go", "docs/SECURITY.md"],
+  "layers": [
+    {"name": "cli", "paths": ["cmd/guardgo/**"], "may_import": ["engine"]},
+    {"name": "engine", "paths": ["internal/guard/**"], "may_import": []}
+  ],
+  "go": {"forbid_cycles": true, "protect_existing_tests": true, "forbid_test_skips": true},
+  "protected_paths": [".guardgo.json"]
+}

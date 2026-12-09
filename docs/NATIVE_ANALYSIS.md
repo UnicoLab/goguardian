@@ -36,6 +36,6 @@ Policy example:
 
 Set `GUARDGO_ENABLE_PLUGINS=1` **only** in a trusted environment. The executable must be outside the candidate repository and match the policy SHA-256. Never let a model generate/approve this path. Other languages receive generic path/dependency/test rules without a parser. A production-quality Rust/Java/etc. semantic parser is not bundled.
 
-## RC.3 usage evidence
+## Usage evidence
 
 The embedded parsers emit `usages` entries with `kind` (`import`, `call`, `jsx`), module, member and line. Built-in import evidence is also derived from `imports`. Plugins may supply these optional entries using the same JSON-lines parser protocol; their executable must be trusted and digest-pinned. No general dataflow analysis is implied. Go recognizes direct imported package aliases, Python direct unambiguous module-level import bindings and decorators, TypeScript uses an in-memory local binder for imported aliases and JSX. TypeScript recognizes selected unbound browser globals as `<global>` and intrinsic JSX tags as `<intrinsic>`; Python recognizes direct unshadowed `print` as `<builtin>`. See [engineering standards](ENGINEERING_STANDARDS.md) for precise limitations.

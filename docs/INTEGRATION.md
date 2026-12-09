@@ -1,5 +1,8 @@
 # Integration guide
 
+For a standard GitHub repository, run **`guardgo setup --ci`** and [follow the two-file setup](PROJECT_CI.md). The options below are for teams adding hooks, agent integrations, or separately controlled gates.
+
+
 ## Git hooks
 
 After the policy is committed on a trusted branch, inspect `git config --get core.hooksPath` and existing hooks. Do not overwrite an existing hook or hook manager. Merge the included examples into your setup, or if you have no existing configuration, copy `integrations/git/pre-commit` and optionally `pre-push` to a dedicated trusted hooks directory and set `git config core.hooksPath /absolute/path/to/that/directory`. Make the scripts executable. Set `GUARDGO_BIN` to the independently installed executable, if it is not on PATH. The pre-commit hook reads staged blob objects from the index. The pre-push example requires `GUARDGO_BASE=origin/main` (or another appropriate base) for a new remote branch. It validates net changes between branch snapshots, not each intermediate commit. These hooks are advisory from a security perspective; `--no-verify` and local modifications can bypass them.
@@ -24,6 +27,6 @@ Separately run project-specific CI jobs in an isolated environment: `CGO_ENABLED
 
 Reference: [GitHub protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
 
-## 1.0 RC agent/MCP and acceptance
+## Agent integration and acceptance
 
 See [integrations/mcp](../integrations/mcp/) for Claude/Codex stdio configurations; pin approved policy/base SHAs at server startup. `guardgo mcp` exposes inspect, architecture index, templates, structural duplicates, plan, reuse, impact and check tools. Agents cannot select another repository or override trusted refs via tool arguments. Install runtimes and environment variables before launching the server. `integrations/claude/pre-edit.fragment.json` illustrates supported file edit events and task-aware path checks. Merge fragments with existing settings rather than replacing them. Agent clients and hosted hook schemas need end-to-end testing in their installed versions. `guardgo accept` uses a protected task contract and independently signed results; see [TASK_ACCEPTANCE.md](TASK_ACCEPTANCE.md). Local hooks never replace independently managed required CI.

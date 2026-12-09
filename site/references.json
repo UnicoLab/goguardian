@@ -2,7 +2,7 @@
   {
     "source": "DISTRIBUTION.md",
     "page": "docs/start/installation",
-    "title": "Installation & distribution",
+    "title": "Install GoGuardian",
     "weight": 10
   },
   {
@@ -14,7 +14,7 @@
   {
     "source": "POLICY_LIFECYCLE.md",
     "page": "docs/guides/policy-lifecycle",
-    "title": "Policy Studio, simulation & Rule Lab",
+    "title": "Test a policy change in depth",
     "weight": 20
   },
   {
@@ -98,7 +98,7 @@
   {
     "source": "WORKSPACES.md",
     "page": "docs/start/workspaces",
-    "title": "Guided setup in Studio and the terminal",
+    "title": "Use the rule composer",
     "weight": 25
   },
   {
@@ -110,7 +110,25 @@
   {
     "source": "RELEASE.md",
     "page": "docs/maintain/release",
-    "title": "Version 1.0.0 release notes",
+    "title": "Version 1.1.0 release notes",
     "weight": 5
+  },
+  {
+    "source": "EVERYDAY.md",
+    "page": "docs/start/everyday",
+    "title": "Everyday commands",
+    "weight": 18
+  },
+  {
+    "source": "PROJECT_CI.md",
+    "page": "docs/guides/project-ci",
+    "title": "Check pull requests",
+    "weight": 1
+  },
+  {
+    "source": "DELIVERY.md",
+    "page": "docs/guides/delivery",
+    "title": "Check an agent delivery",
+    "weight": 2
   }
 ]

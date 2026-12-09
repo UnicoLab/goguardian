@@ -1,63 +1,34 @@
 ---
-title: Your first policy and review
-weight: 20
+title: Your first check
+weight: 5
+description: Check a folder, try one rule, and see the result change.
 ---
 
-In this tutorial you will require a contributor guide, see the finding in a browser, and make it disappear. You can try the [interactive sample]({{< relref "/showcase" >}}) before installing anything.
+Open a terminal in a project you know. This walkthrough needs only the `guardgo` executable. [Install it once]({{< relref "/docs/start/installation" >}}) if you haven’t already.
 
-## 1. Install the CLI
-
-Download a native binary using the [platform guide]({{< relref "/docs/start/installation" >}}), or install from source with Go 1.23+.
+## 1. Check what’s here
 
 ```sh
-go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.0.0
-export PATH="$(go env GOPATH)/bin:$PATH"
-guardgo version
+guardgo check
 ```
 
-Expect `1.0.0`. The following shell commands use macOS or Linux. Windows users can follow the same browser steps with their native executable.
+Look at the last line. **PASS** means the configured error-level rules passed. If you see a finding, the line above it names the file and suggests a fix. On the first run, GoGuardian chooses starter rules for this folder and leaves your files alone.
 
-## 2. Create a disposable repository
+## 2. Try one rule in Studio
 
 ```sh
-work=$(mktemp -d)
-mkdir "$work/sample"
-cd "$work/sample"
-git init -q
-printf '# Catalog\n' > README.md
-git add README.md
-guardgo studio --open
+guardgo studio
 ```
 
-Choose **Require a file**, enter `CONTRIBUTING.md`, then **Add to draft**. Open **File rules** to inspect the result. Choose **Download draft JSON**. Set the path below to the file your browser saved.
+Your browser opens. Choose **Add a rule → Require a file**. Enter `CONTRIBUTING.md`, then **Add to draft → Test draft**.
 
-```sh
-draft="$HOME/Downloads/draft.guardgo.json"
-guardgo validate-policy --config "$draft"
-```
+- If the file is missing, **Results** shows its name. Create the file in your editor and click **Test draft** again. The finding disappears.
+- If the file already exists, you have already satisfied the rule. Use **Rule composer** to try a different filename.
 
-**Working over SSH?** Run `guardgo tui --out "$work/draft.guardgo.json"` instead. Press Enter on **Require a file**, type `CONTRIBUTING.md`, then Enter. Press **e**, Enter, then **q**. Set `draft="$work/draft.guardgo.json"` for the next step.
+## 3. Keep the change
 
-## 3. Read the finding
+**Save draft** keeps your work for next time. When you want everyone’s checks to use the rule, choose **Project files → Use as project policy**. Commit the resulting `.guardgo.json` with your usual Git workflow.
 
-```sh
-guardgo review --config "$draft" --static-only --format html > "$work/review.html"
-```
+That’s the whole setup. Close Studio with **Ctrl+C** in the terminal when you’re done.
 
-Expect exit code **1** because the required file is missing. Open `review.html` from the directory in `$work`. In **Remediation queue**, search for `CONTRIBUTING.md` and read the suggested fix.
-
-## 4. Fix and rerun
-
-```sh
-printf '# Contributing\n\nRun the test suite before opening a change.\n' > CONTRIBUTING.md
-git add CONTRIBUTING.md
-guardgo review --config "$draft" --static-only --format html > "$work/review.html"
-```
-
-Refresh the browser. The missing-file finding should be gone. A static pass describes the configured checks for this snapshot. Independent validation obligations, if configured, still require evidence.
-
-## 5. Take it to your project
-
-Run `guardgo studio --open` or `guardgo tui` from your actual checkout. Use [guided forms]({{< relref "/docs/start/workspaces" >}}) to add a pack or standard. Independently review the draft before committing it as `.guardgo.json`. For an existing policy, inspect the changes with `guardgo policy-diff` first.
-
-Continue with [language recipes]({{< relref "/docs/guides/recipes" >}}), [a local oMLX model]({{< relref "/docs/guides/local-models" >}}), or [an independent CI gate]({{< relref "/docs/guides/task-acceptance" >}}).
+**Want a report to share?** Run `guardgo report --open`. GoGuardian names the file and prints its location. [See the everyday commands]({{< relref "/docs/start/everyday" >}}) when you need something else.
