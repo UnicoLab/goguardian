@@ -10,7 +10,7 @@ Model advice requires an explicit command. Loopback-only client with redirects/p
 
 The stdio MCP server implements initialize/initialized, tools/list, tools/call, ping for protocol versions 2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25. It is bound to a single Git repo and approved refs at startup. No tool writes policy, executes tests, changes repo state or calls models. It is not a full implementation of all optional MCP capabilities. Tests cover JSON-RPC behavior in-process; actual agent clients not exercised.
 
-Release candidate status: tested Linux AMD64, cross-compiled four other platforms; no independent security audit, production deployment, real Hive repository audit, registry publication, Homebrew install, Docker build/run, or hosted CI run. The private repo cannot be created/pushed from the current connected environment. No software license or public trademark/name clearance decision has been made.
+See [distribution](DISTRIBUTION.md) for release verification. There has been no independent security audit. No open-source license has been assigned.
 
 ## RC.3 standards and validation checks
 

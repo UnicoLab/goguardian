@@ -61,6 +61,7 @@ class ReleasePackager:
         filename = self.dist / f"goguardian-{version}-{tag}.whl"
         binary_name = "guardgo.exe" if target.startswith("windows") else "guardgo"
         files = {
+            f"{metadata}/licenses/THIRD_PARTY_NOTICES.txt": (ROOT / "packaging/THIRD_PARTY_NOTICES.txt").read_bytes(),
             "goguardian/__init__.py": (ROOT / "packaging/python/goguardian/__init__.py").read_bytes(),
             f"goguardian/{binary_name}": binary.read_bytes(),
             f"{metadata}/METADATA": (
@@ -95,10 +96,12 @@ class ReleasePackager:
             out = self.dist / f"guardgo-{target}.zip"
             with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
                 archive.write(binary, name)
+                archive.write(ROOT / "packaging/THIRD_PARTY_NOTICES.txt", "THIRD_PARTY_NOTICES.txt")
         else:
             out = self.dist / f"guardgo-{target}.tar.gz"
             with tarfile.open(out, "w:gz") as archive:
                 archive.add(binary, arcname=name)
+                archive.add(ROOT / "packaging/THIRD_PARTY_NOTICES.txt", arcname="THIRD_PARTY_NOTICES.txt")
         return out
 
     def npm(self, binaries: dict[str, Path]) -> Path:
@@ -111,6 +114,7 @@ class ReleasePackager:
             shutil.copy2(ROOT / "packaging/npm/cli.cjs", stage / "cli.cjs")
             (stage / "cli.cjs").chmod(0o755)
             shutil.copy2(ROOT / "README.md", stage / "README.md")
+            shutil.copy2(ROOT / "packaging/THIRD_PARTY_NOTICES.txt", stage / "THIRD_PARTY_NOTICES.txt")
             (stage / "bin").mkdir()
             for binary in binaries.values():
                 target = stage / "bin" / binary.name
@@ -162,7 +166,9 @@ class ReleasePackager:
         """Generate packages and a manifest of exactly the release assets."""
         binaries = self.binaries()
         archives = {target: self.native_archive(target, binary) for target, binary in binaries.items()}
-        self.assets = [*binaries.values(), *archives.values()]
+        notices = self.dist / "THIRD_PARTY_NOTICES.txt"
+        shutil.copy2(ROOT / "packaging/THIRD_PARTY_NOTICES.txt", notices)
+        self.assets = [*binaries.values(), *archives.values(), notices]
         self.assets.extend(self.wheel(target, binary) for target, binary in binaries.items())
         self.assets.extend([self.npm(binaries), self.formula(archives)])
         manifest = self.dist / "SHA256SUMS"
@@ -173,7 +179,7 @@ class ReleasePackager:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist", type=Path, default=ROOT / "dist")
-    parser.add_argument("--version", default="1.0.0-rc.4")
+    parser.add_argument("--version", default=json.loads((ROOT / "packaging/npm/package.json").read_text())["version"])
     parser.add_argument("--asset-base")
     args = parser.parse_args()
     asset_base = args.asset_base or f"https://github.com/UnicoLab/goguardian/releases/download/v{args.version}"

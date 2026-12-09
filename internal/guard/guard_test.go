@@ -79,7 +79,7 @@ func need(t *testing.T, r Report, ids ...string) {
 	}
 }
 func pol() Policy {
-	return Policy{Version: 1, Project: "test", Module: "example.com/demo", Layers: []Layer{{Name: "domain", Paths: []string{"internal/domain/**"}}, {Name: "infra", Paths: []string{"internal/infra/**"}, MayImport: []string{"domain"}}}, RequireLayer: []string{"internal/**"}, Go: GoRules{ForbidCGO: true, ForbidCycles: true, ForbiddenCalls: []ScopedCall{{Symbol: "fmt.Println", Reason: "use logger"}}, ForbiddenImports: []ScopedImport{{Path: "net/http", Paths: []string{"internal/domain/**"}, Reason: "use port"}}, RequirePackageTests: []string{"internal/domain/**"}, ProtectExistingTests: true, ForbidTestSkips: true, ForbidNewSuppressions: true}, Protected: []string{".guardgo.json", "benchmarks/**"}, Dependencies: []string{"**/go.mod"}, Quality: Quality{MaxComplexity: 2, Severity: "error"}}
+	return Policy{Version: 1, Project: "test", Module: "example.com/demo", Layers: []Layer{{Name: "domain", Paths: []string{"internal/domain/**"}}, {Name: "infra", Paths: []string{"internal/infra/**"}, MayImport: []string{"domain"}}}, RequireLayer: []string{"internal/**"}, Go: GoRules{ForbidCGO: true, ForbidCycles: true, ForbiddenCalls: []ScopedCall{{Symbol: "fmt.Println", Reason: "use logger"}}, ForbiddenImports: []ScopedImport{{Path: "net/http", Paths: []string{"internal/domain/**"}, Reason: "use port"}}, RequirePackageTests: []string{"internal/domain/**"}, ProtectExistingTests: true, ForbidTestSkips: true, ForbidNewSuppressions: true}, Protected: []string{".guardgo.json", "testdata/**"}, Dependencies: []string{"**/go.mod"}, Quality: Quality{MaxComplexity: 2, Severity: "error"}}
 }
 func TestGlob(t *testing.T) {
 	for _, c := range []struct {
@@ -92,7 +92,7 @@ func TestGlob(t *testing.T) {
 	}
 }
 func TestInvalidPolicy(t *testing.T) {
-	for _, s := range []string{`{"version":1,"project":"x","typo":true}`, `{"version":2,"project":"x"}`, `{"version":1,"project":"x","go_module":"REPLACE_WITH_HIVE_GO_MODULE"}`, `{"version":1,"project":"x","ignore":["../bad"]}`, `{"version":1,"project":"x","text_rules":[{"id":"CUSTOM.BAD","paths":["**"],"regex":"[","severity":"error","message":"bad"}]}`, `{"version":1,"project":"x"} {}`} {
+	for _, s := range []string{`{"version":1,"project":"x","typo":true}`, `{"version":2,"project":"x"}`, `{"version":1,"project":"x","go_module":"REPLACE_WITH_MODULE_PATH"}`, `{"version":1,"project":"x","ignore":["../bad"]}`, `{"version":1,"project":"x","text_rules":[{"id":"CUSTOM.BAD","paths":["**"],"regex":"[","severity":"error","message":"bad"}]}`, `{"version":1,"project":"x"} {}`} {
 		if _, e := DecodePolicy(strings.NewReader(s)); e == nil {
 			t.Errorf("accepted %s", s)
 		}
@@ -158,7 +158,7 @@ func TestStagedAndCommitSnapshots(t *testing.T) {
 func TestGovernance(t *testing.T) {
 	root := repo(t)
 	put(t, root, ".guardgo.json", "original")
-	put(t, root, "benchmarks/holdout.json", "expected")
+	put(t, root, "testdata/golden.json", "expected")
 	put(t, root, "go.mod", "module example.com/demo\n")
 	put(t, root, "x_test.go", "package x\nimport \"testing\"\nfunc TestX(t *testing.T){t.Fatal(\"old\")}\n")
 	put(t, root, "src/x.test.ts", "expect(true).toBe(true)")
@@ -170,10 +170,10 @@ func TestGovernance(t *testing.T) {
 		t.Fatal(e)
 	}
 	put(t, root, "src/x.test.ts", "expect(true).toBe(false)")
-	put(t, root, "benchmarks/holdout.json", "cheated")
+	put(t, root, "testdata/golden.json", "cheated")
 	put(t, root, "new_test.go", "//go:build never\n\npackage x\nimport \"testing\"\nfunc TestY(t *testing.T){t.Skip(\"x\")}\n")
 	p := pol()
-	p.Ignore = []string{"benchmarks/**"}
+	p.Ignore = []string{"testdata/**"}
 	p.ProtectedTests = []string{"**/*.test.ts"}
 	r := check(t, p, snapshot(t, root, "worktree", "", true), base, ref, Options{ChangedOnly: true})
 	need(t, r, "GOV.PROTECTED", "GOV.DEPENDENCY", "TEST.MODIFIED", "TEST.SKIP", "GO.SUPPRESSION")

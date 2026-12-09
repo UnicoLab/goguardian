@@ -256,8 +256,7 @@ func Propose(d Discovery) Policy {
 	return p
 }
 
-// AdvicePrompt provides bounded metadata only. Never feed model output into a merge gate automatically.
-func AdvicePrompt(d Discovery) (string, error) {
+func boundedInventory(d Discovery) Discovery {
 	// Keep context size bounded for small local models; all metadata remains available via inspect.
 	if len(d.Directories) > 150 {
 		d.Directories = d.Directories[:150]
@@ -277,6 +276,12 @@ func AdvicePrompt(d Discovery) (string, error) {
 	if len(d.ToolConfigs) > 100 {
 		d.ToolConfigs = d.ToolConfigs[:100]
 	}
+	return d
+}
+
+// AdvicePrompt provides a review prompt for interactive use.
+func AdvicePrompt(d Discovery) (string, error) {
+	d = boundedInventory(d)
 	b, err := json.MarshalIndent(d, "", "  ")
 	if err != nil {
 		return "", err

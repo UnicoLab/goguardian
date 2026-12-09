@@ -1,83 +1,63 @@
 ---
-title: Your first repository
+title: Your first policy and review
 weight: 20
 ---
 
-This tutorial starts with a local repository and a trusted GoGuardian executable. It does not publish anything, install hooks automatically or approve a policy.
+In this tutorial you will require a contributor guide, see the finding in a browser, and make it disappear. You can try the [interactive sample]({{< relref "/showcase" >}}) before installing anything.
 
-## 1. Install the engine
+## 1. Install the CLI
 
-From the GoGuardian source checkout:
+Download a native binary using the [platform guide]({{< relref "/docs/start/installation" >}}), or install from source with Go 1.23+.
 
-```bash
-make install
+```sh
+go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.0.0
 export PATH="$(go env GOPATH)/bin:$PATH"
 guardgo version
 ```
 
-Or install the matching native archive from your authorized release channel. See [installation]({{< relref "/docs/start/installation" >}}). Go 1.23+ is required for a source build, not for executing the native binary.
+Expect `1.0.0`. The following shell commands use macOS or Linux. Windows users can follow the same browser steps with their native executable.
 
-## 2. Discover and choose a draft
+## 2. Create a disposable repository
 
-From your target repository:
-
-```bash
-scratch=$(mktemp -d)
-guardgo inspect > "$scratch/inventory.json"
-guardgo packs
-guardgo onboard --deep=false --out "$scratch/draft.guardgo.json"
+```sh
+work=$(mktemp -d)
+mkdir "$work/sample"
+cd "$work/sample"
+git init -q
+printf '# Catalog\n' > README.md
+git add README.md
+guardgo studio --open
 ```
 
-`--deep=false` makes onboarding work without Python or TypeScript parser runtimes. For native Python/TS rules, set up the [trusted adapters]({{< relref "/docs/reference/native-analysis" >}}) and rerun onboarding with the appropriate explicit packs. Suggested conventions are hypotheses, not mandatory rules.
+Choose **Require a file**, enter `CONTRIBUTING.md`, then **Add to draft**. Open **File rules** to inspect the result. Choose **Download draft JSON**. Set the path below to the file your browser saved.
 
-## 3. Customize it in Policy Studio
-
-```bash
-guardgo studio --config "$scratch/draft.guardgo.json" > "$scratch/studio.html"
+```sh
+draft="$HOME/Downloads/draft.guardgo.json"
+guardgo validate-policy --config "$draft"
 ```
 
-Open the HTML file locally. Choose relevant packs, inspect scopes and alternatives, customize thresholds and component contracts. Export the draft as a new JSON file; do not overwrite the approved policy accidentally. The editor is a local draft tool. The CLI remains the authoritative schema validator.
+**Working over SSH?** Run `guardgo tui --out "$work/draft.guardgo.json"` instead. Press Enter on **Require a file**, type `CONTRIBUTING.md`, then Enter. Press **e**, Enter, then **q**. Set `draft="$work/draft.guardgo.json"` for the next step.
 
-```bash
-# Replace this with the actual exported file path if you changed the draft.
-exported="$scratch/draft.guardgo.json"
-guardgo validate-policy --config "$exported"
-guardgo doctor --config "$exported"
+## 3. Read the finding
+
+```sh
+guardgo review --config "$draft" --static-only --format html > "$work/review.html"
 ```
 
-The readiness check may report missing executables. Configure independently trusted runtimes/tools before activating the corresponding checks.
+Expect exit code **1** because the required file is missing. Open `review.html` from the directory in `$work`. In **Remediation queue**, search for `CONTRIBUTING.md` and read the suggested fix.
 
-## 4. Review the existing code
+## 4. Fix and rerun
 
-```bash
-guardgo review --config "$exported" --static-only \
-  --format html > "$scratch/review.html"
+```sh
+printf '# Contributing\n\nRun the test suite before opening a change.\n' > CONTRIBUTING.md
+git add CONTRIBUTING.md
+guardgo review --config "$draft" --static-only --format html > "$work/review.html"
 ```
 
-Exit code 1 means configured blocking findings were detected. Open the report to see active violations, waived findings and pending independent obligations. An initial static audit does not check change integrity, execute external validation commands or approve the task.
+Refresh the browser. The missing-file finding should be gone. A static pass describes the configured checks for this snapshot. Independent validation obligations, if configured, still require evidence.
 
-## 5. Approve and protect the constitution
+## 5. Take it to your project
 
-After maintainer review, copy the approved draft into `.guardgo.json` **only if creating a new policy**. In an existing repository, review a diff rather than overwriting. Commit the reviewed policy from your trusted branch; protect policy, workflow, test and dependency files. Keep the validator and parser toolchain independently controlled.
+Run `guardgo studio --open` or `guardgo tui` from your actual checkout. Use [guided forms]({{< relref "/docs/start/workspaces" >}}) to add a pack or standard. Independently review the draft before committing it as `.guardgo.json`. For an existing policy, inspect the changes with `guardgo policy-diff` first.
 
-```bash
-guardgo standards > "$scratch/approved-standards.md"
-guardgo plan --query 'Add a research agent'
-```
-
-Merge generated guidance into agent instructions after review. Guidance does not itself enforce the policy.
-
-## 6. Verify each change independently
-
-During development run `guardgo check --changed`; before commit use `guardgo check --staged --policy-ref HEAD`. Local hooks provide immediate feedback, not a security boundary.
-
-In trusted CI, use the actual approved immutable policy, candidate and base commit SHAs:
-
-```bash
-guardgo check --head "$HEAD_SHA" --base "$BASE_SHA" \
-  --policy-ref "$APPROVED_SHA"
-```
-
-Then use an independent runner and signed evidence for the [final task acceptance gate]({{< relref "/docs/guides/task-acceptance" >}}). A static pass alone is not a definition of done.
-
-[Next: define your engineering standards]({{< relref "/docs/guides/engineering-standards" >}})
+Continue with [language recipes]({{< relref "/docs/guides/recipes" >}}), [a local oMLX model]({{< relref "/docs/guides/local-models" >}}), or [an independent CI gate]({{< relref "/docs/guides/task-acceptance" >}}).

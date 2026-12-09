@@ -27,8 +27,9 @@ func advanced(args []string, out, errOut io.Writer) int {
 	staged := f.Bool("staged", false, "Git index snapshot")
 	query := f.String("query", "", "task or search query")
 	file := f.String("file", "", "repository-relative impact target")
-	model := f.String("model", "", "local Ollama model")
-	endpoint := f.String("endpoint", "http://127.0.0.1:11434", "local model API origin")
+	model := f.String("model", "", "chat or embedding model ID (see guardgo models)")
+	provider := f.String("provider", "ollama", "local model API: ollama or openai (including oMLX)")
+	endpoint := f.String("endpoint", "", "loopback API base URL (openai defaults to http://127.0.0.1:8000/v1)")
 	code := f.Bool("include-code", false, "explicitly send bounded code snippets to local embedding model")
 	limit := f.Int("limit", 64, "maximum semantic candidates (1..128)")
 	minimum := f.Int("min-nodes", 30, "minimum normalized AST nodes for duplicate search")
@@ -54,6 +55,20 @@ func advanced(args []string, out, errOut io.Writer) int {
 	}
 	enc := json.NewEncoder(out)
 	enc.SetIndent("", "  ")
+	lm := guard.LocalModel{Provider: *provider, Endpoint: *endpoint, Model: *model}
+	if *provider == "openai" {
+		lm.APIKey = os.Getenv("GUARDGO_MODEL_API_KEY")
+	}
+	if cmd == "models" {
+		ids, err := lm.Models(context.Background())
+		if err != nil {
+			return fail(err)
+		}
+		if err := enc.Encode(ids); err != nil {
+			return fail(err)
+		}
+		return 0
+	}
 	if cmd == "keygen" {
 		if *key == "" {
 			return fail(fmt.Errorf("--key required; private key file must be outside candidate repository"))
@@ -354,7 +369,7 @@ func advanced(args []string, out, errOut io.Writer) int {
 			if !*code {
 				return fail(fmt.Errorf("semantic duplicate search requires explicit --include-code"))
 			}
-			result, e = (guard.LocalModel{Endpoint: *endpoint, Model: *model}).SemanticDuplicates(ctx, s, idx, *minimum, *limit, *threshold)
+			result, e = lm.SemanticDuplicates(ctx, s, idx, *minimum, *limit, *threshold)
 		}
 	case "plan":
 		if strings.TrimSpace(*query) == "" {
@@ -373,13 +388,13 @@ func advanced(args []string, out, errOut io.Writer) int {
 		if *model == "" {
 			result = idx.Search(*query, 20)
 		} else {
-			result, e = (guard.LocalModel{Endpoint: *endpoint, Model: *model}).Similar(ctx, s, idx, *query, *code, *limit)
+			result, e = lm.Similar(ctx, s, idx, *query, *code, *limit)
 		}
 	case "brain":
 		if *model == "" {
 			return fail(fmt.Errorf("--model required"))
 		}
-		result, e = (guard.LocalModel{Endpoint: *endpoint, Model: *model}).Advise(ctx, s, p, idx, d)
+		result, e = lm.Advise(ctx, s, p, idx, d)
 	default:
 		return fail(fmt.Errorf("unknown command"))
 	}

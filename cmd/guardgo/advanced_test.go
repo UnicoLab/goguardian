@@ -114,3 +114,24 @@ func TestPreflightCLI(t *testing.T) {
 		t.Fatal("accepted path escape")
 	}
 }
+
+func TestPreflightCheckoutAlias(t *testing.T) {
+	root, base, _, _ := createTaskRepo(t)
+	alias := filepath.Join(t.TempDir(), "checkout")
+	if err := os.Symlink(root, alias); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(t.TempDir(), filepath.Join(root, "external")); err != nil {
+		t.Fatal(err)
+	}
+	for file, want := range map[string]int{
+		filepath.Join(alias, "new", "file.go"):     0,
+		filepath.Join(alias, ".guardgo.json"):      1,
+		filepath.Join(alias, "external", "new.go"): 2,
+	} {
+		c, _, e := invoke(t, "preflight", "--root", alias, "--policy-ref", base, "--file", file)
+		if c != want {
+			t.Errorf("%s: got %d, want %d (%s)", file, c, want, e)
+		}
+	}
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "project": "Example Go service",
+  "protected_paths": [".guardgo.json", ".github/workflows/**"],
+  "dependency_files": ["**/go.mod", "**/go.sum"],
+  "go": {
+    "forbid_cgo": true,
+    "forbid_cycles": true,
+    "protect_existing_tests": true,
+    "forbid_test_skips": true
+  }
+}

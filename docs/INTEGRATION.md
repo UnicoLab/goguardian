@@ -20,19 +20,9 @@ Append `integrations/AGENTS.fragment.md` to the repository's existing agent inst
 
 A repository-local workflow can be changed by a candidate. For stronger enforcement, have an organization-level required workflow or separately controlled CI publish the required status, restrict write permissions, require human reviews for policy and workflow changes, and disallow ordinary bypass. Use the expected trusted status source if supported. The sample workflow alone does not provide those controls. Configure a separate human-reviewed governance procedure for deliberate policy/validator/baseline upgrades; ordinary code PRs must not be able to authorize their own exceptions. Do not run untrusted code under a privileged `pull_request_target` workflow or provide secrets to tests from untrusted PRs.
 
-Separately run project-specific CI jobs in an isolated environment: `CGO_ENABLED=0 go test ./...`, production builds, `go vet`, golangci-lint, coverage comparison, dependency/security checks, fuzz/property tests, and approved benchmark regression gates. Frontend: run TypeScript compiler checks, ESLint with actual architectural rules, dependency-cruiser, and the application's test suite. GuardGo only provides regex/name heuristics for TS in v0.1.
+Separately run project-specific CI jobs in an isolated environment: `CGO_ENABLED=0 go test ./...`, production builds, `go vet`, golangci-lint, coverage comparison, dependency/security checks, fuzz/property tests, and approved benchmark regression gates. Frontend: run TypeScript compiler checks, ESLint with actual architectural rules, dependency-cruiser, and the application's test suite. Use the native compiler adapter for project-specific TypeScript rules.
 
 Reference: [GitHub protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
-
-## Hive-specific follow-on (requires actual repository audit)
-
-1. Discover the real module(s), directories, import graph and existing test conventions. Use `guardgo map --format json` plus the actual source and architecture documentation. The sample Hive layer structure is not an assertion about the current code.
-2. Establish enforceable boundaries for typed signals, world model, reasoning engine, inference adapters, data access, authorization, actions and audit. Establish clear exception ownership.
-3. Write typed analyzers (`go/analysis`, `go/types`, SSA as needed) and independent behavioral tests for specific business invariants: neural proposals cannot reach actionable output without verification; evidence and provenance survive recommendation construction; abstention is possible; simulated actions cannot mutate production; tenant and sovereignty controls cannot be bypassed. Do not claim these invariants are implemented or enforced until tested against the actual code.
-4. Protect trusted test fixtures, held-out benchmark inputs, expected results, runner code and evaluation thresholds. Add mutation/differential/property testing, compile-time API constraints, coverage and performance budgets to independent CI. Prevent candidate code from reading holdout answers through isolation, not only path linting.
-5. Add more typed analyzers for direct repository accesses, errors, dependency injection, logging and reuse; add TS AST-based ESLint integrations. Expose read-only structural map and policy explanations via MCP only when required. An MCP service or code semantic index is not included in this release.
-
-The current engine is intentionally reusable for other Go repositories: no Hive package names or project-specific business assumptions are embedded in its analyzer.
 
 ## 1.0 RC agent/MCP and acceptance
 

@@ -7,6 +7,8 @@ GoGuardian is the product name; `guardgo` is the CLI command. One Go engine serv
 | Component | Responsibility |
 |---|---|
 | `cmd/guardgo` | CLI, snapshot selection, policy lookup, hooks, reports, read-only MCP and independent acceptance |
+| `cmd/guardgo/tui.go`, `ui/` | Keyboard workflow and self-contained browser interfaces. Both use the same guided recipe catalog. |
+| `internal/guard/model.go` | Loopback Ollama and OpenAI-compatible chat, model discovery and embeddings |
 | `internal/guard/source.go` | Bounded regular-file reads from worktree, index or immutable commit; Git comparisons |
 | `internal/guard/policy.go` | Strict policy validation, path globs, layers, static/delta rules, exceptions |
 | `internal/guard/engine.go` | Cross-language governance, Go AST/import graph, baselines and diagnostics |

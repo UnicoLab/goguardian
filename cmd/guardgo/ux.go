@@ -1,12 +1,15 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -31,7 +34,8 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 	from := f.String("from", "", "old policy file (policy-diff, simulate); read from --policy-ref if supplied")
 	failOnChange := f.Bool("fail-on-change", false, "exit 1 for any decoded-policy change (policy-diff/simulate only)")
 	to := f.String("to", "", "proposed policy file (policy-diff, simulate)")
-	output := f.String("out", "", "write a new draft policy file (onboard only; never overwrite)")
+	openPage := f.Bool("open", false, "open the local Policy Studio in your default browser")
+	output := f.String("out", "", "new output file for onboard, studio or tui (never overwrite)")
 	lab := f.String("manifest", "", "rule lab manifest JSON; fixtures relative to its directory")
 	rule := f.String("rule", "", "standard ID, component ID, check ID (explain)")
 	contract := f.String("contract", "", "component contract ID (scaffold)")
@@ -54,10 +58,10 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 	if *format != "text" && *format != "json" && !(cmd == "studio" && *format == "html") {
 		return fail(fmt.Errorf("format must be text or json"))
 	}
-	if *output != "" && cmd != "onboard" || len(packs) > 0 && cmd != "onboard" {
-		return fail(fmt.Errorf("--out and --pack are only for onboard"))
+	if *output != "" && cmd != "onboard" && cmd != "tui" && cmd != "studio" || *openPage && cmd != "studio" || len(packs) > 0 && cmd != "onboard" {
+		return fail(fmt.Errorf("--out requires onboard, studio or tui; --open requires studio; --pack requires onboard"))
 	}
-	if *refArg != "" && !strings.Contains("|doctor|scaffold|explain|studio|policy-diff|simulate|", "|"+cmd+"|") {
+	if *refArg != "" && !strings.Contains("|doctor|scaffold|explain|studio|tui|policy-diff|simulate|", "|"+cmd+"|") {
 		return fail(fmt.Errorf("--policy-ref unsupported for %s", cmd))
 	}
 	if *failOnChange && cmd != "policy-diff" && cmd != "simulate" {
@@ -408,7 +412,7 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 		return 0
 	}
 	p, raw, e := readPolicy()
-	if cmd == "studio" {
+	if cmd == "studio" || cmd == "tui" {
 		source, sha := "Working-tree policy; all edits are drafts", ""
 		if e != nil {
 			if trust != nil || !os.IsNotExist(e) {
@@ -424,6 +428,56 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 			if trust != nil {
 				source = "Pinned policy " + policyCommit + "; all edits are drafts"
 			}
+		}
+		if cmd == "tui" {
+			if *format != "text" {
+				return fail(fmt.Errorf("tui requires an interactive terminal"))
+			}
+			target := *output
+			if target == "" {
+				target = "draft.guardgo.json"
+			}
+			err := runTerminal(p, d, s, root, local(target), source)
+			if err != nil {
+				return fail(err)
+			}
+			return 0
+		}
+		if *openPage || *output != "" {
+			var html bytes.Buffer
+			if e := writeStudio(&html, p, d, source, sha); e != nil {
+				return fail(e)
+			}
+			var name string
+			if *output == "" {
+				dir, err := os.MkdirTemp("", "guardgo-studio-")
+				if err != nil {
+					return fail(err)
+				}
+				name = filepath.Join(dir, "studio.html")
+			} else {
+				name = local(*output)
+			}
+			if e := writeNew(name, html.Bytes()); e != nil {
+				return fail(e)
+			}
+			fmt.Fprintln(out, name)
+			if *openPage {
+				var opener *exec.Cmd
+				switch runtime.GOOS {
+				case "darwin":
+					opener = exec.Command("open", name)
+				case "windows":
+					opener = exec.Command("rundll32", "url.dll,FileProtocolHandler", name)
+				default:
+					opener = exec.Command("xdg-open", name)
+				}
+				if err := opener.Start(); err != nil {
+					return fail(fmt.Errorf("open %s in a browser: %w", name, err))
+				}
+				_ = opener.Process.Release()
+			}
+			return 0
 		}
 		if e := writeStudio(out, p, d, source, sha); e != nil {
 			return fail(e)

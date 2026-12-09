@@ -11,6 +11,9 @@ GoGuardian is a programmable engineering control plane for AI-assisted developme
 - [First repository in ten minutes]({{< relref "/docs/start/quickstart" >}}) — discover, configure, check, review.
 - [How the engine works]({{< relref "/docs/start/concepts" >}}) — distinguish guidance, static rules and independent acceptance.
 
+- [Build rules in the browser or terminal]({{< relref "/docs/start/workspaces" >}})
+- [Connect to local models with oMLX]({{< relref "/docs/guides/local-models" >}})
+
 ## Build your engineering constitution
 
 - [Policy lifecycle]({{< relref "/docs/guides/policy-lifecycle" >}}) — Policy Studio, rule tests and simulation.
@@ -26,4 +29,4 @@ GoGuardian is a programmable engineering control plane for AI-assisted developme
 
 ## Reference
 
-The [CLI reference]({{< relref "/docs/reference/cli" >}}) and [policy catalog]({{< relref "/docs/reference/rules" >}}) are versioned with the source. Read the [release verification and known limits]({{< relref "/docs/maintain/verification" >}}) before adopting a release candidate.
+The [CLI reference]({{< relref "/docs/reference/cli" >}}) and [policy catalog]({{< relref "/docs/reference/rules" >}}) are versioned with the source. Read the [release verification and known limits]({{< relref "/docs/maintain/verification" >}}) before relying on a release.
