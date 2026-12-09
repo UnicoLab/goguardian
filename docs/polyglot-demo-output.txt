@@ -1,0 +1,12 @@
+GuardGo 0.2.0 | polyglot-demo | staged | 8 repository files, 3 changed
+WARNING [CUSTOM.PY_SUPPRESSION] ml/src/domain/business_model.py:1 — Review newly introduced Python lint/type suppression.
+  Fix: Review this new occurrence; prefer an approved alternative.
+  Fingerprint: c2995d34c91729722708bf4d50c73cf1fec569172380f6aad1f6c422cde78d85
+ERROR [TEST.MODIFIED] ml/tests/test_value.py:1 — Existing protected test file modified (including helpers, assertions or build tags).
+  Fix: Add new tests in a separate test file, or request reviewed approval for this exact change.
+  Fingerprint: 39ce1f6648a7d275a5cc3141051586eab660cbd88fdfeb67983a67d3cd1f3a40
+WARNING [CUSTOM.JS_SUPPRESSION] web/src/features/Panel.tsx:1 — Review newly introduced TS/JS diagnostic suppression.
+  Fix: Review this new occurrence; prefer an approved alternative.
+  Fingerprint: 7b85675d6370e1be3e00f991db62dbb93629016621c40c2c3ac1ae1b4d24d5de
+1 errors | 2 warnings | 0 suppressed
+FAIL — fix violations before completion.

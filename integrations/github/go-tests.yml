@@ -1,0 +1,20 @@
+# Optional companion CI for a Go repository with a single root module.
+# Executes candidate code: use isolated ephemeral runners and no secrets.
+# Adjust to the project's actual test commands before enabling.
+name: Go tests
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  go-tests:
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+      - run: go build ./...

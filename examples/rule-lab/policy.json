@@ -1,0 +1,1 @@
+{"version":1,"project":"Logging rule lab","analysis":{"languages":["go"]},"standards":[{"id":"STD.USE_SLOG","instruction":"Use structured Go logging","reason":"Consistent structured logs","severity":"error","language":"go","paths":["**/*.go"],"require_scope":true,"require_any":[{"kind":"call","module_regex":"^log/slog$","member_regex":"^Info$"}]}]}

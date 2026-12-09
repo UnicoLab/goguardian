@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "project": "Next.js frontend",
+  "ignore": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/coverage/**"
+  ],
+  "protected_paths": [
+    ".guardgo.json",
+    ".guardgo-baseline.json",
+    ".github/workflows/**",
+    "eslint.config.*",
+    ".claude/settings.json",
+    ".codex/hooks.json",
+    "AGENTS.md"
+  ],
+  "dependency_files": [
+    "**/package.json",
+    "**/package-lock.json",
+    "**/pnpm-lock.yaml",
+    "**/yarn.lock"
+  ],
+  "protected_test_paths": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx"
+  ],
+  "text_rules": [
+    {
+      "id": "CUSTOM.CLIENT_FETCH",
+      "paths": [
+        "src/features/**/components/**/*.tsx"
+      ],
+      "regex": "\\bfetch\\s*\\(",
+      "severity": "warning",
+      "message": "Potential direct fetch in a feature component. Prefer the approved API client with TanStack Query for client-side server state."
+    },
+    {
+      "id": "CUSTOM.TS_IGNORE",
+      "paths": [
+        "src/**/*.ts",
+        "src/**/*.tsx"
+      ],
+      "regex": "@ts-ignore\\b",
+      "severity": "error",
+      "message": "Do not suppress TypeScript diagnostics with @ts-ignore."
+    },
+    {
+      "id": "CUSTOM.ESLINT_DISABLE",
+      "paths": [
+        "src/**/*.ts",
+        "src/**/*.tsx"
+      ],
+      "regex": "eslint-disable(?:-next-line|-line)?\\b",
+      "severity": "warning",
+      "message": "Review lint suppressions explicitly."
+    }
+  ],
+  "analysis": {
+    "languages": [
+      "typescript"
+    ],
+    "typescript_aliases": {
+      "@/": "src"
+    },
+    "duplicate_min_nodes": 45,
+    "duplicate_severity": "warning"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "go-structured-logging",
+  "languages": [
+    "go"
+  ],
+  "standards": [
+    {
+      "id": "STD.GO_LOGGING",
+      "language": "go",
+      "paths": [
+        "internal/**/*.go"
+      ],
+      "instruction": "Use structured slog or the approved application logger.",
+      "reason": "Keep log fields and observability consistent.",
+      "severity": "error",
+      "except": [
+        "**/*_test.go",
+        "internal/logging/**"
+      ],
+      "forbid": [
+        {
+          "kind": "import",
+          "module_regex": "^log$"
+        },
+        {
+          "kind": "call",
+          "module_regex": "^fmt$",
+          "member_regex": "^Print(?:f|ln)?$"
+        }
+      ]
+    },
+    {
+      "id": "STD.GO_LOG_SETUP",
+      "language": "go",
+      "paths": [
+        "cmd/**/main.go"
+      ],
+      "instruction": "Initialize structured logging using slog or a shared logging initializer.",
+      "reason": "Configure the common logging pipeline once.",
+      "severity": "error",
+      "require_any": [
+        {
+          "kind": "call",
+          "module_regex": "^log/slog$",
+          "member_regex": "^(New|SetDefault)$"
+        },
+        {
+          "kind": "call",
+          "module_regex": "/internal/logging$",
+          "member_regex": "^(New|Setup|Configure)$"
+        }
+      ],
+      "require_scope": false
+    }
+  ]
+}

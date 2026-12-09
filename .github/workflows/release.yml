@@ -1,0 +1,90 @@
+# Dispatch only on an approved, protected v* tag. Configure the release-signing
+# environment with independent reviewers and restricted deployment refs first.
+name: Build and sign private release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test and build approved tag
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts typescript@5.8.3
+          export GUARDGO_TYPESCRIPT="$(npm root -g)/typescript/lib/typescript.js"
+          go vet ./...
+          go test -race -count=1 ./...
+          make build
+          test "v$(./bin/guardgo version)" = "$GITHUB_REF_NAME"
+          make release
+          python3 scripts/package-release.py --version "${GITHUB_REF_NAME#v}"
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Verify Linux wheel and npm package
+        run: ./scripts/test-packages.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: dist/
+          if-no-files-found: error
+  sign-and-draft:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release-signing
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: dist/
+      - name: Build trusted signing command
+        run: make build
+      - name: Sign release manifest
+        env:
+          PRIVATE_KEY: ${{ secrets.RELEASE_ED25519_PRIVATE_KEY }}
+          PUBLIC_KEY: ${{ vars.RELEASE_ED25519_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$PRIVATE_KEY"; test -n "$PUBLIC_KEY"
+          umask 077
+          key=$(mktemp); pub=$(mktemp)
+          trap 'rm -f "$key" "$pub"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" > "$key"
+          printf '%s\n' "$PUBLIC_KEY" > "$pub"
+          ./bin/guardgo release-sign --dir dist --key "$key"
+          ./bin/guardgo release-verify --dir dist --key "$pub"
+      - name: Create draft release (no public registries)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing overwrite' >&2; exit 1
+          fi
+          extra=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then extra+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft "${extra[@]}" \
+            --title "GoGuardian $GITHUB_REF_NAME" --generate-notes dist/*

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "python-loguru",
+  "languages": [
+    "python"
+  ],
+  "standards": [
+    {
+      "id": "STD.PY_LOGURU",
+      "language": "python",
+      "paths": [
+        "src/**/*.py"
+      ],
+      "instruction": "Use Loguru for application logging; do not use standard logging or print.",
+      "reason": "Keep application logs consistent and structured.",
+      "severity": "error",
+      "except": [
+        "src/**/cli.py",
+        "src/**/logging_bridge.py"
+      ],
+      "forbid": [
+        {
+          "kind": "import",
+          "module_regex": "^logging(?:\\.|$)"
+        },
+        {
+          "kind": "call",
+          "module_regex": "^<builtin>$",
+          "member_regex": "^print$"
+        }
+      ]
+    },
+    {
+      "id": "STD.PY_LOGGING_ENTRY",
+      "language": "python",
+      "paths": [
+        "src/**/logging_setup.py"
+      ],
+      "instruction": "Configure the approved Loguru logging pipeline.",
+      "reason": "Centralize logging configuration.",
+      "severity": "error",
+      "require_any": [
+        {
+          "kind": "call",
+          "module_regex": "^loguru$",
+          "member_regex": "^(?:logger\\.)?(?:add|configure)$"
+        }
+      ],
+      "require_scope": false
+    }
+  ]
+}

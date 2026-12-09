@@ -1,0 +1,9 @@
+#!/bin/sh
+# Validate exactly the index, not unstaged working-tree corrections.
+set -eu
+ROOT=$(git rev-parse --show-toplevel)
+# The policy must already be in HEAD. GUARDGO_BIN should point to a trusted binary.
+if git -C "$ROOT" cat-file -e HEAD:.guardgo-baseline.json 2>/dev/null; then
+  set -- --baseline .guardgo-baseline.json "$@"
+fi
+exec "${GUARDGO_BIN:-guardgo}" check --root "$ROOT" --staged --policy-ref HEAD --changed "$@"

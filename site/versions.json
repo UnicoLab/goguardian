@@ -1,0 +1,10 @@
+{
+  "latest": "v1.0.0-rc.4",
+  "versions": [
+    {
+      "version": "v1.0.0-rc.4",
+      "ref": "docs/v1.0.0-rc.4",
+      "commit": "9b3f35990277b3d1974a9e3c77e94a12080fd1b0"
+    }
+  ]
+}

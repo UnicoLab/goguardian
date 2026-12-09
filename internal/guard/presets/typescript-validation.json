@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "name": "typescript-validation",
+  "validation_checks": [
+    {
+      "id": "eslint",
+      "description": "Run installed trusted ESLint.",
+      "command": [
+        "eslint",
+        ".",
+        "--max-warnings",
+        "0"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "tsc",
+      "description": "Check TypeScript types without emitting.",
+      "command": [
+        "tsc",
+        "--noEmit"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "standards": [
+    {
+      "id": "STD.TS_ACCEPTANCE",
+      "severity": "acceptance",
+      "instruction": "Lint and type checking must pass. Add project build and browser/integration tests to the policy.",
+      "reason": "Syntax-based analysis cannot prove frontend correctness.",
+      "requires_checks": [
+        "eslint",
+        "tsc"
+      ]
+    }
+  ]
+}

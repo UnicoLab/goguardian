@@ -1,0 +1,4 @@
+PASS approved structured logger — expected map[], actual map[] 
+PASS missing approved logger — expected map[STD.USE_SLOG:1], actual map[STD.USE_SLOG:1] 
+COVERED STD.USE_SLOG — positive: [approved structured logger]; negative: [missing approved logger]
+Rule lab checks static fixture behavior, not project acceptance.

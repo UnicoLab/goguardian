@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "PostToolUse": [{"matcher": "Edit|Write|MultiEdit", "hooks": [{"type": "command", "command": "guardgo agent-hook --policy-ref HEAD", "timeout": 120}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "guardgo agent-hook --policy-ref HEAD", "timeout": 120}]}]
+  }
+}

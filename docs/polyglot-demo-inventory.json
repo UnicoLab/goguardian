@@ -1,0 +1,112 @@
+{
+  "project": "polyglot-demo",
+  "snapshot": "worktree",
+  "languages": {
+    "Go": 1,
+    "Python": 2,
+    "TypeScript": 1
+  },
+  "frameworks": [
+    "MUI",
+    "Next.js",
+    "React",
+    "TanStack Query",
+    "fastapi (manifest hint)",
+    "ruff (manifest hint)"
+  ],
+  "manifests": [
+    "go.mod",
+    "ml/pyproject.toml",
+    "web/package.json"
+  ],
+  "tool_configs": [],
+  "directories": [
+    {
+      "path": "internal/domain",
+      "source_files": 1
+    },
+    {
+      "path": "ml/src/domain",
+      "source_files": 1
+    },
+    {
+      "path": "ml/tests",
+      "source_files": 1
+    },
+    {
+      "path": "web/src/features",
+      "source_files": 1
+    }
+  ],
+  "architecture_hints": [
+    {
+      "path": "internal",
+      "possible_role": "internal packages",
+      "evidence": "Observed source directory prefix; responsibility inferred from its name only."
+    },
+    {
+      "path": "internal/domain",
+      "possible_role": "domain/business rules",
+      "evidence": "Observed source directory prefix; responsibility inferred from its name only."
+    },
+    {
+      "path": "ml/src",
+      "possible_role": "source-root layout",
+      "evidence": "Observed source directory prefix; responsibility inferred from its name only."
+    },
+    {
+      "path": "ml/src/domain",
+      "possible_role": "domain/business rules",
+      "evidence": "Observed source directory prefix; responsibility inferred from its name only."
+    },
+    {
+      "path": "ml/tests",
+      "possible_role": "test suite",
+      "evidence": "Observed source directory prefix; responsibility inferred from its name only."
+    },
+    {
+      "path": "web/src",
+      "possible_role": "source-root layout",
+      "evidence": "Observed source directory prefix; responsibility inferred from its name only."
+    },
+    {
+      "path": "web/src/features",
+      "possible_role": "feature-oriented organization",
+      "evidence": "Observed source directory prefix; responsibility inferred from its name only."
+    }
+  ],
+  "naming_observations": [
+    {
+      "language": "Go",
+      "convention": "lowercase",
+      "files": 1
+    },
+    {
+      "language": "Python",
+      "convention": "snake_case",
+      "files": 2
+    },
+    {
+      "language": "TypeScript",
+      "convention": "PascalCase",
+      "files": 1
+    }
+  ],
+  "go_modules": [
+    {
+      "path": "go.mod",
+      "name": "example.com/polyglot"
+    }
+  ],
+  "test_files": 1,
+  "test_examples": [
+    "ml/tests/test_value.py"
+  ],
+  "recommendations": [
+    "Go: use native AST checks and go vet/go test; review import boundaries rather than automatically permitting all existing dependencies.",
+    "Python: pair with Ruff, a type checker and pytest; use an import-boundary checker for semantic architecture rules.",
+    "JS/TS: pair with ESLint, TypeScript checking, project tests and dependency-cruiser or another import graph tool.",
+    "Review candidate architecture hints, observed naming styles, manifest and test protections with a maintainer. Observed structure is not an approved architecture."
+  ],
+  "warnings": []
+}

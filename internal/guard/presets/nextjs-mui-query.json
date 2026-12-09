@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "name": "nextjs-mui-query",
+  "languages": [
+    "typescript"
+  ],
+  "standards": [
+    {
+      "id": "STD.TS_MUI",
+      "language": "typescript",
+      "paths": [
+        "src/features/**/*.tsx",
+        "app/**/*.tsx"
+      ],
+      "instruction": "Use approved MUI controls or shared UI components.",
+      "reason": "Keep interactive controls consistent and accessible.",
+      "severity": "error",
+      "forbid": [
+        {
+          "kind": "jsx",
+          "module_regex": "^<intrinsic>$",
+          "member_regex": "^(button|input|select|textarea)$"
+        }
+      ]
+    },
+    {
+      "id": "STD.TS_QUERY",
+      "language": "typescript",
+      "paths": [
+        "src/features/**/queries.ts",
+        "src/features/**/queries.tsx"
+      ],
+      "instruction": "Use TanStack Query or the approved query abstraction for client server state.",
+      "reason": "Avoid duplicate cache and data fetching logic.",
+      "severity": "error",
+      "require_any": [
+        {
+          "kind": "call",
+          "module_regex": "^@tanstack/react-query$",
+          "member_regex": "^(useQuery|useInfiniteQuery|queryOptions|infiniteQueryOptions)$"
+        },
+        {
+          "kind": "call",
+          "module_regex": "^@/shared/query$",
+          "member_regex": "^useAppQuery$"
+        }
+      ],
+      "require_scope": false
+    },
+    {
+      "id": "STD.TS_MUTATION",
+      "language": "typescript",
+      "paths": [
+        "src/features/**/mutations.ts"
+      ],
+      "instruction": "Use TanStack Query for client-side mutations.",
+      "reason": "Centralize cache invalidation and mutation lifecycle.",
+      "severity": "error",
+      "require_any": [
+        {
+          "kind": "call",
+          "module_regex": "^@tanstack/react-query$",
+          "member_regex": "^(useMutation|mutationOptions)$"
+        },
+        {
+          "kind": "call",
+          "module_regex": "^@/shared/query$",
+          "member_regex": "^useAppMutation$"
+        }
+      ]
+    },
+    {
+      "id": "STD.TS_API_BOUNDARY",
+      "language": "typescript",
+      "paths": [
+        "src/features/**/*.ts",
+        "src/features/**/*.tsx"
+      ],
+      "instruction": "Use the approved API client; do not call browser fetch directly in feature modules.",
+      "reason": "Centralize HTTP authentication, errors and tracing.",
+      "severity": "error",
+      "except": [
+        "src/features/**/server/**",
+        "src/features/**/api.ts"
+      ],
+      "forbid": [
+        {
+          "kind": "call",
+          "module_regex": "^<global>$",
+          "member_regex": "^(fetch|window\\.fetch)$"
+        },
+        {
+          "kind": "import",
+          "module_regex": "^axios(?:/|$)"
+        }
+      ]
+    }
+  ],
+  "protected_paths": [
+    "**/eslint.config.*",
+    "**/tsconfig.json",
+    "**/next.config.*"
+  ]
+}

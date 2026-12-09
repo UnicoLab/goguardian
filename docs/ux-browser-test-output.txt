@@ -1,0 +1,1 @@
+PASS: offline Chromium studio editing, draft dirty-state protection, additive pack composition, duplicate rejection, malformed JSON rejection, draft download + authoritative CLI schema validation, cockpit severity/search filters, mobile layout, no outbound network requests or page errors.

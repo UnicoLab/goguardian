@@ -1,0 +1,12 @@
+<div class="gg-grid">
+  {{ range (slice
+    (dict "n" "01 / DISCOVER" "t" "Understand any repository" "d" "Inventory languages, identify frameworks and propose a reviewable policy." "p" "/docs/guides/discovery")
+    (dict "n" "02 / DESIGN" "t" "Define your constitution" "d" "Compose rule packs, scoped API standards and component contracts." "p" "/docs/guides/engineering-standards")
+    (dict "n" "03 / VERIFY" "t" "Test the rules themselves" "d" "Prove positive and negative fixtures; simulate changes on the same commit." "p" "/docs/guides/policy-lifecycle")
+    (dict "n" "04 / GUIDE" "t" "Guide agents before they code" "d" "Expose approved instructions, blueprints and reuse candidates over CLI and MCP." "p" "/docs/guides/integrations")
+    (dict "n" "05 / ENFORCE" "t" "Verify the actual change" "d" "Combine AST checks, Git snapshots and mandatory independent validation." "p" "/docs/guides/task-acceptance")
+    (dict "n" "06 / EVOLVE" "t" "Keep engineering rules effective" "d" "Review findings, waivers and policy differences; turn mistakes into fixtures." "p" "/docs/guides/policy-lifecycle")
+  ) }}
+  <a class="gg-card" href="{{ (site.GetPage .p).RelPermalink }}"><small>{{ .n }}</small><strong>{{ .t }}</strong><span>{{ .d }}</span></a>
+  {{ end }}
+</div>

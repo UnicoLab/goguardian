@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "project": "Python service (illustrative)",
+  "ignore": [
+    "**/.venv/**",
+    "**/venv/**",
+    "**/__pycache__/**",
+    "**/.pytest_cache/**",
+    "**/.ruff_cache/**",
+    "**/.mypy_cache/**",
+    "**/dist/**"
+  ],
+  "protected_paths": [
+    ".guardgo.json",
+    ".guardgo-baseline.json",
+    "**/.github/workflows/**",
+    "**/.pre-commit-config.yaml",
+    "**/ruff.toml",
+    "**/.ruff.toml",
+    "**/pytest.ini",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "dependency_files": [
+    "**/pyproject.toml",
+    "**/requirements*.txt",
+    "**/uv.lock",
+    "**/poetry.lock",
+    "**/Pipfile",
+    "**/Pipfile.lock",
+    "**/pdm.lock"
+  ],
+  "protected_test_paths": [
+    "**/test_*.py",
+    "**/*_test.py",
+    "**/conftest.py",
+    "**/tests/**/*.py"
+  ],
+  "quality": {
+    "max_file_lines": 500,
+    "severity": "warning",
+    "paths": [
+      "**/*.py",
+      "**/*.pyi"
+    ]
+  },
+  "new_text_rules": [
+    {
+      "id": "CUSTOM.PY_SUPPRESSION",
+      "paths": [
+        "**/*.py",
+        "**/*.pyi"
+      ],
+      "regex": "#\\s*(?:noqa\\b|type:\\s*ignore\\b|ruff:\\s*noqa\\b)",
+      "severity": "error",
+      "message": "Review new Python lint or type suppression."
+    },
+    {
+      "id": "CUSTOM.PY_SKIP",
+      "paths": [
+        "**/test_*.py",
+        "**/*_test.py",
+        "**/tests/**/*.py"
+      ],
+      "regex": "\\b(?:pytest\\.mark\\.(?:skip|skipif|xfail)|pytest\\.skip\\s*\\(|unittest\\.skip\\b)",
+      "severity": "error",
+      "message": "Review new Python test skip or xfail."
+    }
+  ],
+  "analysis": {
+    "languages": [
+      "python"
+    ],
+    "python_roots": [
+      "src",
+      "."
+    ],
+    "duplicate_min_nodes": 45,
+    "duplicate_severity": "warning"
+  }
+}

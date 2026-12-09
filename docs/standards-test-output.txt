@@ -1,0 +1,110 @@
+=== RUN   TestAcceptCLI
+--- PASS: TestAcceptCLI (0.23s)
+=== RUN   TestMCPProtocol
+--- PASS: TestMCPProtocol (0.11s)
+=== RUN   TestPreflightCLI
+--- PASS: TestPreflightCLI (0.07s)
+=== RUN   TestCLI
+--- PASS: TestCLI (0.01s)
+=== RUN   TestTrustedPolicy
+--- PASS: TestTrustedPolicy (0.05s)
+=== RUN   TestHook
+--- PASS: TestHook (0.01s)
+=== RUN   TestBaselineCLI
+--- PASS: TestBaselineCLI (0.01s)
+=== RUN   TestDiscoveryCLI
+--- PASS: TestDiscoveryCLI (0.02s)
+=== RUN   TestStandardsAndComposeCLI
+--- PASS: TestStandardsAndComposeCLI (0.00s)
+=== RUN   TestMandatoryValidationCLI
+--- PASS: TestMandatoryValidationCLI (1.53s)
+PASS
+ok  	github.com/UnicoLab/goguardian/cmd/guardgo	3.095s
+=== RUN   TestPythonASTAndLayers
+--- PASS: TestPythonASTAndLayers (0.03s)
+=== RUN   TestTypeScriptASTAndAliases
+--- PASS: TestTypeScriptASTAndAliases (0.24s)
+=== RUN   TestDeepPolicyAndParserFailure
+--- PASS: TestDeepPolicyAndParserFailure (0.04s)
+=== RUN   TestNativeStagedSnapshot
+--- PASS: TestNativeStagedSnapshot (0.19s)
+=== RUN   TestGoIndexPackageImpact
+--- PASS: TestGoIndexPackageImpact (0.00s)
+=== RUN   TestTrustedPluginProtocol
+--- PASS: TestTrustedPluginProtocol (0.01s)
+=== RUN   TestLocalModelAdvisorAndEmbeddings
+--- PASS: TestLocalModelAdvisorAndEmbeddings (0.04s)
+=== RUN   TestSignedTaskEvidence
+--- PASS: TestSignedTaskEvidence (0.02s)
+=== RUN   TestSignedRelease
+--- PASS: TestSignedRelease (0.01s)
+=== RUN   TestSemanticDuplicates
+--- PASS: TestSemanticDuplicates (0.00s)
+=== RUN   TestTemplateDiscovery
+--- PASS: TestTemplateDiscovery (0.00s)
+=== RUN   TestComponentIndependentInstances
+--- PASS: TestComponentIndependentInstances (0.01s)
+=== RUN   TestComponentContentAndPlacement
+--- PASS: TestComponentContentAndPlacement (0.01s)
+=== RUN   TestComponentStagedDeletion
+--- PASS: TestComponentStagedDeletion (0.10s)
+=== RUN   TestComponentIgnoredAndEmpty
+--- PASS: TestComponentIgnoredAndEmpty (0.00s)
+=== RUN   TestComponentInvalidPolicy
+--- PASS: TestComponentInvalidPolicy (0.02s)
+=== RUN   TestComponentPythonIsolation
+--- PASS: TestComponentPythonIsolation (0.13s)
+=== RUN   TestComponentSpecialFile
+--- PASS: TestComponentSpecialFile (0.00s)
+=== RUN   TestComponentTemplateIsAdvisory
+--- PASS: TestComponentTemplateIsAdvisory (0.02s)
+=== RUN   TestDiscoverPolyglot
+--- PASS: TestDiscoverPolyglot (0.13s)
+=== RUN   TestPolyglotRegression
+--- PASS: TestPolyglotRegression (0.15s)
+=== RUN   TestUnknownLanguageStillGoverned
+--- PASS: TestUnknownLanguageStillGoverned (0.09s)
+=== RUN   TestGlob
+--- PASS: TestGlob (0.00s)
+=== RUN   TestInvalidPolicy
+--- PASS: TestInvalidPolicy (0.00s)
+=== RUN   TestArchitecture
+--- PASS: TestArchitecture (0.00s)
+=== RUN   TestCompliant
+--- PASS: TestCompliant (0.00s)
+=== RUN   TestCustomRules
+--- PASS: TestCustomRules (0.00s)
+=== RUN   TestStagedAndCommitSnapshots
+--- PASS: TestStagedAndCommitSnapshots (0.11s)
+=== RUN   TestGovernance
+--- PASS: TestGovernance (0.10s)
+=== RUN   TestBaselineCountAndSecurity
+--- PASS: TestBaselineCountAndSecurity (0.00s)
+=== RUN   TestExceptionExpiry
+--- PASS: TestExceptionExpiry (0.09s)
+=== RUN   TestSymlink
+--- PASS: TestSymlink (0.00s)
+=== RUN   TestDeletedLastTest
+--- PASS: TestDeletedLastTest (0.03s)
+=== RUN   TestPythonFrameworkStandards
+--- PASS: TestPythonFrameworkStandards (0.05s)
+=== RUN   TestGoFrameworkStandards
+--- PASS: TestGoFrameworkStandards (0.00s)
+=== RUN   TestTypeScriptFrameworkStandards
+--- PASS: TestTypeScriptFrameworkStandards (1.05s)
+=== RUN   TestStandardScopesConditionsAndStatus
+--- PASS: TestStandardScopesConditionsAndStatus (0.37s)
+=== RUN   TestStandardPolicyValidation
+--- PASS: TestStandardPolicyValidation (0.00s)
+=== RUN   TestStandardStagedEvidence
+--- PASS: TestStandardStagedEvidence (0.39s)
+=== RUN   TestRulePackComposition
+--- PASS: TestRulePackComposition (0.02s)
+=== RUN   TestValidationRunnerExactSnapshot
+--- PASS: TestValidationRunnerExactSnapshot (4.77s)
+=== RUN   TestValidationRunnerTimeoutAndEnv
+--- PASS: TestValidationRunnerTimeoutAndEnv (2.17s)
+=== RUN   TestPolicyBoundAcceptance
+--- PASS: TestPolicyBoundAcceptance (0.01s)
+PASS
+ok  	github.com/UnicoLab/goguardian/internal/guard	11.437s

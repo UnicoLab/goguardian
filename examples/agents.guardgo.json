@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "project": "Autonomous Python agents (reviewable example)",
+  "ignore": [
+    "**/.venv/**",
+    "**/venv/**",
+    "**/__pycache__/**",
+    "**/.pytest_cache/**",
+    "**/.ruff_cache/**",
+    "**/.mypy_cache/**",
+    "**/dist/**"
+  ],
+  "protected_paths": [
+    ".guardgo.json",
+    ".guardgo-baseline.json",
+    "**/.github/workflows/**",
+    "**/.pre-commit-config.yaml",
+    "**/ruff.toml",
+    "**/.ruff.toml",
+    "**/pytest.ini",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "dependency_files": [
+    "**/pyproject.toml",
+    "**/requirements*.txt",
+    "**/uv.lock",
+    "**/poetry.lock",
+    "**/Pipfile",
+    "**/Pipfile.lock",
+    "**/pdm.lock"
+  ],
+  "protected_test_paths": [
+    "**/test_*.py",
+    "**/*_test.py",
+    "**/conftest.py",
+    "**/tests/**/*.py"
+  ],
+  "new_text_rules": [
+    {
+      "id": "CUSTOM.PY_SUPPRESSION",
+      "paths": [
+        "**/*.py",
+        "**/*.pyi"
+      ],
+      "regex": "#\\s*(?:noqa\\b|type:\\s*ignore\\b|ruff:\\s*noqa\\b)",
+      "severity": "error",
+      "message": "Review new Python lint or type suppression."
+    },
+    {
+      "id": "CUSTOM.PY_SKIP",
+      "paths": [
+        "**/test_*.py",
+        "**/*_test.py",
+        "**/tests/**/*.py"
+      ],
+      "regex": "\\b(?:pytest\\.mark\\.(?:skip|skipif|xfail)|pytest\\.skip\\s*\\(|unittest\\.skip\\b)",
+      "severity": "error",
+      "message": "Review new Python test skip or xfail."
+    }
+  ],
+  "analysis": {
+    "languages": [
+      "python"
+    ],
+    "python_roots": [
+      "src"
+    ],
+    "duplicate_min_nodes": 45,
+    "duplicate_severity": "warning",
+    "forbid_dynamic_imports": true,
+    "require_resolved_local_imports": true
+  },
+  "component_contracts": [
+    {
+      "id": "autonomous-agent",
+      "roots": [
+        "src/agents/*"
+      ],
+      "severity": "error",
+      "name_regex": "^[a-z][a-z0-9_]*$",
+      "min_instances": 1,
+      "protect_instances": true,
+      "required": [
+        {
+          "id": "entrypoint",
+          "any_of": [
+            "agent.py"
+          ],
+          "max": 1,
+          "non_empty": true
+        },
+        {
+          "id": "system-prompt",
+          "any_of": [
+            "prompts/system.md",
+            "prompts/system.txt"
+          ],
+          "max": 1,
+          "non_empty": true
+        },
+        {
+          "id": "configuration",
+          "any_of": [
+            "config.py",
+            "config.yaml"
+          ],
+          "max": 1,
+          "non_empty": true
+        },
+        {
+          "id": "schemas",
+          "any_of": [
+            "schemas.py"
+          ],
+          "non_empty": true
+        },
+        {
+          "id": "tests",
+          "any_of": [
+            "tests/**/test_*.py"
+          ],
+          "non_empty": true
+        },
+        {
+          "id": "documentation",
+          "any_of": [
+            "README.md"
+          ],
+          "non_empty": true
+        },
+        {
+          "id": "tools-tests",
+          "when_present": [
+            "tools/**/*.py"
+          ],
+          "any_of": [
+            "tests/test_tools.py"
+          ],
+          "non_empty": true
+        }
+      ],
+      "allowed_files": [
+        "__init__.py",
+        "agent.py",
+        "config.py",
+        "config.yaml",
+        "schemas.py",
+        "README.md",
+        "prompts/**",
+        "tools/**",
+        "tests/**"
+      ],
+      "forbidden_files": [
+        "**/*.bak",
+        "**/.env",
+        "**/.env.*"
+      ],
+      "content": [
+        {
+          "id": "prompt-sections",
+          "paths": [
+            "prompts/system.md",
+            "prompts/system.txt"
+          ],
+          "require_regex": [
+            "(?m)^# Role\\s*$",
+            "(?m)^# Instructions\\s*$"
+          ],
+          "forbid_regex": [
+            "(?m)^\\s*(?:TODO|TBD)\\s*$"
+          ]
+        }
+      ],
+      "isolate_imports": true,
+      "shared_imports": [
+        "src/shared/**"
+      ]
+    },
+    {
+      "id": "inline-prompt-advisory",
+      "roots": [
+        "src/agents/*"
+      ],
+      "severity": "warning",
+      "content": [
+        {
+          "id": "inline-literals",
+          "paths": [
+            "agent.py",
+            "tools/**/*.py"
+          ],
+          "forbid_regex": [
+            "(?m)^\\s*(?:SYSTEM_PROMPT|USER_PROMPT)\\s*=\\s*[rRfF]*[\"']"
+          ]
+        }
+      ]
+    }
+  ]
+}

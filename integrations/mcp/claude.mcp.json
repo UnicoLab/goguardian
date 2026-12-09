@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "goguardian": {
+      "command": "guardgo",
+      "args": ["mcp", "--root", "/absolute/path/to/repo", "--policy-ref", "REPLACE_WITH_APPROVED_SHA", "--base", "REPLACE_WITH_BASE_SHA"]
+    }
+  }
+}

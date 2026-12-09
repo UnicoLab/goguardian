@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "name": "go-validation",
+  "validation_checks": [
+    {
+      "id": "go-vet",
+      "description": "Go vet checks.",
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "go-tests",
+      "description": "Run Go race-enabled tests.",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./..."
+      ],
+      "timeout_seconds": 900
+    }
+  ],
+  "standards": [
+    {
+      "id": "STD.GO_ACCEPTANCE",
+      "severity": "acceptance",
+      "instruction": "Go vet and race-enabled tests must pass.",
+      "reason": "Validate compile-time and behavioral expectations.",
+      "requires_checks": [
+        "go-vet",
+        "go-tests"
+      ]
+    }
+  ]
+}

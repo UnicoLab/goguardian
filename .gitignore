@@ -1,0 +1,11 @@
+/bin/
+/dist/
+
+__pycache__/
+*.pyc
+/.docs-preview/
+/.docs-public/
+/.docs-versioned/
+/site/public/
+/site/resources/
+/site/.hugo_build.lock

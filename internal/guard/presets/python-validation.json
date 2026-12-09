@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "name": "python-validation",
+  "validation_checks": [
+    {
+      "id": "ruff-lint",
+      "description": "Ruff linting (no automatic fixes).",
+      "command": [
+        "ruff",
+        "check",
+        "."
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "id": "ruff-format",
+      "description": "Ruff formatting validation.",
+      "command": [
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "id": "pytest",
+      "description": "Run project tests in isolated environment.",
+      "command": [
+        "python3",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "standards": [
+    {
+      "id": "STD.PY_ACCEPTANCE",
+      "severity": "acceptance",
+      "instruction": "All configured lint, formatting and Python tests must pass before acceptance.",
+      "reason": "Static architecture checks do not prove behavior.",
+      "requires_checks": [
+        "ruff-lint",
+        "ruff-format",
+        "pytest"
+      ]
+    }
+  ],
+  "protected_paths": [
+    "**/ruff.toml",
+    "**/.ruff.toml",
+    "**/pytest.ini",
+    "**/conftest.py",
+    "**/pyproject.toml",
+    "**/.pre-commit-config.yaml"
+  ]
+}

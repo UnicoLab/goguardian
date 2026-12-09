@@ -1,0 +1,112 @@
+{
+  "baseURL": "http://localhost:1313/",
+  "title": "GoGuardian",
+  "languageCode": "en-us",
+  "defaultContentLanguage": "en",
+  "enableRobotsTXT": false,
+  "disableKinds": [
+    "taxonomy",
+    "term"
+  ],
+  "module": {
+    "hugoVersion": {
+      "min": "0.146.0",
+      "extended": true
+    },
+    "imports": [
+      {
+        "path": "github.com/imfing/hextra"
+      }
+    ]
+  },
+  "markup": {
+    "goldmark": {
+      "renderer": {
+        "unsafe": false
+      }
+    },
+    "highlight": {
+      "noClasses": false
+    },
+    "tableOfContents": {
+      "startLevel": 2,
+      "endLevel": 4
+    }
+  },
+  "refLinksErrorLevel": "ERROR",
+  "menu": {
+    "main": [
+      {
+        "identifier": "docs",
+        "name": "Documentation",
+        "pageRef": "/docs",
+        "weight": 1
+      },
+      {
+        "identifier": "showcase",
+        "name": "See it in action",
+        "pageRef": "/showcase",
+        "weight": 2
+      },
+      {
+        "identifier": "versions",
+        "name": "Versions",
+        "pageRef": "/versions",
+        "weight": 3
+      },
+      {
+        "name": "Search",
+        "weight": 4,
+        "params": {
+          "type": "search"
+        }
+      },
+      {
+        "name": "GitHub",
+        "url": "https://github.com/UnicoLab/goguardian",
+        "weight": 5,
+        "params": {
+          "icon": "github"
+        }
+      }
+    ]
+  },
+  "params": {
+    "description": "Engineering governance for autonomous software development. Define standards once, guide agents, independently verify changes.",
+    "navbar": {
+      "displayTitle": true,
+      "displayLogo": true,
+      "logo": {
+        "path": "images/mark.svg",
+        "dark": "images/mark.svg",
+        "width": 32,
+        "height": 32
+      }
+    },
+    "theme": {
+      "default": "system",
+      "displayToggle": true
+    },
+    "page": {
+      "width": "wide",
+      "contextMenu": {
+        "enable": false
+      }
+    },
+    "search": {
+      "enable": true,
+      "type": "flexsearch",
+      "flexsearch": {
+        "index": "content",
+        "version": "0.8.143"
+      }
+    },
+    "footer": {
+      "displayCopyright": true,
+      "displayPoweredBy": false
+    },
+    "editURL": {
+      "enable": false
+    }
+  }
+}

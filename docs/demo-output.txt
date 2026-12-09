@@ -1,0 +1,40 @@
+
+--- Compliant repository ---
+GuardGo 0.2.0 | Demo | worktree | 5 repository files, 0 changed
+0 errors | 0 warnings | 0 suppressed
+PASS — configured error-level checks passed.
+
+--- Agent introduces forbidden import and weakens test ---
+GuardGo 0.2.0 | Demo | worktree | 5 repository files, 2 changed
+ERROR [ARCH.LAYER_IMPORT] internal/domain/value.go:2 — domain cannot import infrastructure (example.com/demo/internal/infra).
+  Fix: Depend on an allowed interface or move implementation to the proper layer.
+  Fingerprint: 3cc2a2863123551f13ccdd7d908985a9657f915650f1c535032a0e440d506cf4
+ERROR [TEST.MODIFIED] internal/domain/value_test.go:1 — Existing protected test file modified (including helpers, assertions or build tags).
+  Fix: Add new tests in a separate test file, or request reviewed approval for this exact change.
+  Fingerprint: a0621c1532a0f788cc1092597e5e4fc1a9becf2ba111871495d768e8516fd2cb
+ERROR [TEST.SKIP] internal/domain/value_test.go:3 — New test-skip call (syntactic check).
+  Fix: Remove the bypass or request independent approval.
+  Fingerprint: e70f3e022b52927721b2ab6b5bd1cc721e1469510be060730ba7cce39f38d77d
+3 errors | 0 warnings | 0 suppressed
+FAIL — fix violations before completion.
+
+--- Staging violations, then restoring only the working tree ---
+GuardGo 0.2.0 | Demo | worktree | 5 repository files, 0 changed
+0 errors | 0 warnings | 0 suppressed
+PASS — configured error-level checks passed.
+GuardGo 0.2.0 | Demo | staged | 5 repository files, 2 changed
+ERROR [ARCH.LAYER_IMPORT] internal/domain/value.go:2 — domain cannot import infrastructure (example.com/demo/internal/infra).
+  Fix: Depend on an allowed interface or move implementation to the proper layer.
+  Fingerprint: 3cc2a2863123551f13ccdd7d908985a9657f915650f1c535032a0e440d506cf4
+ERROR [TEST.MODIFIED] internal/domain/value_test.go:1 — Existing protected test file modified (including helpers, assertions or build tags).
+  Fix: Add new tests in a separate test file, or request reviewed approval for this exact change.
+  Fingerprint: a0621c1532a0f788cc1092597e5e4fc1a9becf2ba111871495d768e8516fd2cb
+ERROR [TEST.SKIP] internal/domain/value_test.go:3 — New test-skip call (syntactic check).
+  Fix: Remove the bypass or request independent approval.
+  Fingerprint: e70f3e022b52927721b2ab6b5bd1cc721e1469510be060730ba7cce39f38d77d
+3 errors | 0 warnings | 0 suppressed
+FAIL — fix violations before completion.
+
+--- Actual Git pre-commit hook rejects staged violations ---
+
+Demo verified: clean worktree passes; violating staged snapshot and actual Git commit fail.

@@ -1,0 +1,110 @@
+[
+  {
+    "source": "DISTRIBUTION.md",
+    "page": "docs/start/installation",
+    "title": "Installation & distribution",
+    "weight": 10
+  },
+  {
+    "source": "DISCOVERY.md",
+    "page": "docs/guides/discovery",
+    "title": "Repository discovery",
+    "weight": 10
+  },
+  {
+    "source": "POLICY_LIFECYCLE.md",
+    "page": "docs/guides/policy-lifecycle",
+    "title": "Policy Studio, simulation & Rule Lab",
+    "weight": 20
+  },
+  {
+    "source": "ENGINEERING_STANDARDS.md",
+    "page": "docs/guides/engineering-standards",
+    "title": "Engineering standards as code",
+    "weight": 30
+  },
+  {
+    "source": "COMPONENT_CONTRACTS.md",
+    "page": "docs/guides/component-contracts",
+    "title": "Component contracts",
+    "weight": 40
+  },
+  {
+    "source": "BRAIN.md",
+    "page": "docs/guides/brain",
+    "title": "Architecture Brain & reuse",
+    "weight": 50
+  },
+  {
+    "source": "INTEGRATION.md",
+    "page": "docs/guides/integrations",
+    "title": "Agent, Git & CI integration",
+    "weight": 60
+  },
+  {
+    "source": "TASK_ACCEPTANCE.md",
+    "page": "docs/guides/task-acceptance",
+    "title": "Independent task acceptance",
+    "weight": 70
+  },
+  {
+    "source": "CLI.md",
+    "page": "docs/reference/cli",
+    "title": "CLI command reference",
+    "weight": 5
+  },
+  {
+    "source": "RULES.md",
+    "page": "docs/reference/rules",
+    "title": "Policy & rule catalog",
+    "weight": 10
+  },
+  {
+    "source": "NATIVE_ANALYSIS.md",
+    "page": "docs/reference/native-analysis",
+    "title": "Native language analysis",
+    "weight": 20
+  },
+  {
+    "source": "ARCHITECTURE.md",
+    "page": "docs/reference/architecture",
+    "title": "Engine architecture",
+    "weight": 30
+  },
+  {
+    "source": "SECURITY.md",
+    "page": "docs/reference/security",
+    "title": "Security & trust model",
+    "weight": 40
+  },
+  {
+    "source": "TEST_REPORT.md",
+    "page": "docs/maintain/verification",
+    "title": "Verification & known limits",
+    "weight": 10
+  },
+  {
+    "source": "RELEASE_RC4.md",
+    "page": "docs/maintain/release-rc4",
+    "title": "RC.4 release notes",
+    "weight": 20
+  },
+  {
+    "source": "PUBLISH_PRIVATE.md",
+    "page": "docs/maintain/private-repo",
+    "title": "Private repository publishing",
+    "weight": 30
+  },
+  {
+    "source": "DOCUMENTATION.md",
+    "page": "docs/maintain/documentation",
+    "title": "Documentation & versioned deployment",
+    "weight": 40
+  },
+  {
+    "source": "DOCS_TEST_REPORT.md",
+    "page": "docs/maintain/docs-verification",
+    "title": "Documentation verification",
+    "weight": 50
+  }
+]

@@ -1,0 +1,9 @@
+- id: guardgo
+  name: GuardGo engineering policy
+  description: Validate the staged repository against the trusted HEAD policy.
+  entry: guardgo check --staged --policy-ref HEAD --changed
+  language: golang
+  pass_filenames: false
+  always_run: true
+  require_serial: true
+  stages: [pre-commit]

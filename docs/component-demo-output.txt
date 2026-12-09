@@ -1,0 +1,21 @@
+=== Compliant example ===
+GuardGo 1.0.0-rc.2 | Autonomous Python agents (reviewable example) | worktree | 7 repository files, 7 changed
+0 errors | 0 warnings | 0 suppressed
+PASS — configured error-level checks passed.
+
+=== Misplaced and empty prompt, unexpected file ===
+GuardGo 1.0.0-rc.2 | Autonomous Python agents (reviewable example) | worktree | 8 repository files, 8 changed
+ERROR [COMP.CONTENT_REQUIRED] src/agents/research_agent/prompts/system.txt:1 — [autonomous-agent] Missing required content (prompt-sections): (?m)^# Role\s*$
+  Fix: Add the required content.
+  Fingerprint: f14fa448ed0ba2eb57dab3f92cd15230d7670f76a2abfeb2604240cc691d70de
+ERROR [COMP.CONTENT_REQUIRED] src/agents/research_agent/prompts/system.txt:1 — [autonomous-agent] Missing required content (prompt-sections): (?m)^# Instructions\s*$
+  Fix: Add the required content.
+  Fingerprint: f4ab2f0bf920e7f6233b734ac981a5d7f9a862c7bfb502fc5c7a118b57d0633a
+ERROR [COMP.EMPTY_FILE] src/agents/research_agent/prompts/system.txt:1 — [autonomous-agent] Required file is empty (system-prompt).
+  Fix: Supply meaningful content.
+  Fingerprint: ecb1a1b96014a60941e4925ec13f2454cb388ef27ce1beaefd4ce4855753b736
+ERROR [COMP.UNEXPECTED_FILE] src/agents/research_agent/system.md:1 — [autonomous-agent] File is outside the component allowlist.
+  Fix: Move to an approved location.
+  Fingerprint: c5ff8ca85a1e8319c33e8ee8fdb7477b179ebfe4cbbafa00fa02a22418bfa325
+4 errors | 0 warnings | 0 suppressed
+FAIL — fix violations before completion.

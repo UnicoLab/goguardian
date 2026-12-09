@@ -1,0 +1,41 @@
+# Bootstrap this workflow AND tools/guardgo on the trusted target branch first.
+# For a tamper-resistant gate, put the workflow under an independently managed
+# organization ruleset / external CI, not solely in the candidate repository.
+name: GuardGo
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  architecture:
+    name: GuardGo architecture gate
+    runs-on: ubuntu-latest
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build only the trusted validator from the target branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          trusted="$RUNNER_TEMP/guardgo-trusted"
+          mkdir -p "$trusted"
+          git archive "$BASE_SHA" tools/guardgo | tar -xf - -C "$trusted"
+          go -C "$trusted/tools/guardgo" build -trimpath -o "$RUNNER_TEMP/guardgo" ./cmd/guardgo
+      - name: Analyze candidate commit as data using target branch policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          comparison=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          args=()
+          if git cat-file -e "$BASE_SHA:.guardgo-baseline.json" 2>/dev/null; then
+            args+=(--baseline .guardgo-baseline.json)
+          fi
+          "$RUNNER_TEMP/guardgo" check --root "$GITHUB_WORKSPACE" \
+            --head "$HEAD_SHA" --base "$comparison" --policy-ref "$BASE_SHA" "${args[@]}"

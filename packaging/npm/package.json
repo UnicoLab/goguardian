@@ -1,0 +1,13 @@
+{
+  "name": "@unicolab/goguardian",
+  "version": "1.0.0-rc.4",
+  "description": "Universal engineering governance for human and AI coding agents",
+  "license": "UNLICENSED",
+  "bin": {"guardgo": "cli.cjs", "goguardian": "cli.cjs"},
+  "files": ["cli.cjs", "bin/", "README.md"],
+  "engines": {"node": ">=18"},
+  "os": ["darwin", "linux", "win32"],
+  "cpu": ["x64", "arm64"],
+  "publishConfig": {"access": "restricted"},
+  "repository": {"type": "git", "url": "git+https://github.com/UnicoLab/goguardian.git"}
+}

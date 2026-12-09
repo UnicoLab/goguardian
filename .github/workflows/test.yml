@@ -1,0 +1,38 @@
+name: GoGuardian tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install trusted parser outside checkout
+        run: |
+          npm install --global --ignore-scripts typescript@5.8.3
+          compiler=$(node -p 'require("path").join(require("child_process").execSync("npm root -g", {encoding:"utf8"}).trim(),"typescript/lib/typescript.js")')
+          echo "GUARDGO_TYPESCRIPT=$compiler" >> "$GITHUB_ENV"
+      - run: go vet ./...
+      - run: go test -race -count=1 -v ./...
+      - run: go build -trimpath -o guardgo ./cmd/guardgo

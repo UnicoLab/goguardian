@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "name": "python-langgraph",
+  "languages": [
+    "python"
+  ],
+  "standards": [
+    {
+      "id": "STD.PY_LANGGRAPH",
+      "language": "python",
+      "paths": [
+        "src/agents/*/agent.py"
+      ],
+      "instruction": "Build agent orchestration with LangGraph or the approved shared factory.",
+      "reason": "Reuse a common orchestration lifecycle.",
+      "severity": "error",
+      "require_any": [
+        {
+          "kind": "call",
+          "module_regex": "^langgraph(?:\\.graph)?$",
+          "member_regex": "^(?:graph\\.)?StateGraph$"
+        },
+        {
+          "kind": "call",
+          "module_regex": "^shared\\.orchestration$",
+          "member_regex": "^build_agent$"
+        }
+      ],
+      "forbid": [
+        {
+          "kind": "import",
+          "module_regex": "^langchain\\.agents(?:\\.|$)"
+        }
+      ],
+      "require_scope": true
+    }
+  ],
+  "component_contracts": [
+    {
+      "id": "python-autonomous-agent",
+      "roots": [
+        "src/agents/*"
+      ],
+      "exclude_roots": [
+        "src/agents/shared"
+      ],
+      "severity": "error",
+      "min_instances": 1,
+      "protect_instances": true,
+      "required": [
+        {
+          "id": "entrypoint",
+          "any_of": [
+            "agent.py"
+          ],
+          "non_empty": true
+        },
+        {
+          "id": "prompt",
+          "any_of": [
+            "prompts/system.md",
+            "prompts/system.txt"
+          ],
+          "max": 1,
+          "non_empty": true
+        },
+        {
+          "id": "tests",
+          "any_of": [
+            "tests/**/test_*.py"
+          ],
+          "non_empty": true
+        },
+        {
+          "id": "tool-tests",
+          "when_present": [
+            "tools/**/*.py"
+          ],
+          "any_of": [
+            "tests/test_tools.py"
+          ],
+          "non_empty": true
+        }
+      ],
+      "isolate_imports": true,
+      "shared_imports": [
+        "src/shared/**"
+      ],
+      "content": [
+        {
+          "id": "prompt-role",
+          "paths": [
+            "prompts/system.md"
+          ],
+          "require_regex": [
+            "(?m)^# Role\\s*$"
+          ],
+          "forbid_regex": [
+            "(?m)^\\s*(?:TODO|TBD)\\s*$"
+          ]
+        }
+      ]
+    }
+  ]
+}

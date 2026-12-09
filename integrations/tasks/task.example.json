@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "feature-001",
+  "description": "Implement a validated domain feature without changing existing tests or infrastructure.",
+  "allowed_paths": ["internal/domain/**", "internal/application/**"],
+  "forbidden_paths": ["internal/domain/fixtures/**"],
+  "required_changes": ["internal/domain/**", "internal/domain/**/*_test.go"],
+  "required_tests": ["hidden-acceptance", "contracts", "performance"],
+  "max_changed_files": 15,
+  "public_key": "REPLACE_WITH_BASE64_ED25519_PUBLIC_KEY",
+  "max_evidence_age_hours": 24
+}

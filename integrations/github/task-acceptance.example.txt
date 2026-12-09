@@ -1,0 +1,11 @@
+# Illustrative step for independently managed CI. The trusted external runner
+# must produce and sign evidence in another isolated job/service. Never expose
+# the signing key to a candidate-controlled job or accept self-reported results.
+# BASE_SHA and HEAD_SHA are immutable event SHAs, TRUSTED_SHA is an independently
+# chosen approved policy/task commit, and EVIDENCE_FILE comes from trusted CI.
+name: Task acceptance command example
+# Adapt this step into your organization's protected required workflow.
+# run: |
+#   "$TRUSTED_GUARDGO" accept --root "$GITHUB_WORKSPACE" \
+#     --policy-ref "$TRUSTED_SHA" --base "$BASE_SHA" --head "$HEAD_SHA" \
+#     --task .guardgo/tasks/feature-001.json --evidence "$EVIDENCE_FILE"

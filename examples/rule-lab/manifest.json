@@ -1,0 +1,1 @@
+{"version":1,"require_covered_standards":["STD.USE_SLOG"],"cases":[{"name":"approved structured logger","fixture":"good","expect":{},"expect_evaluated":{"STD.USE_SLOG":1}},{"name":"missing approved logger","fixture":"bad","expect":{"STD.USE_SLOG":1},"expect_evaluated":{"STD.USE_SLOG":1}}]}

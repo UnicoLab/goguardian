@@ -1,0 +1,72 @@
+
+=== Clean approved repository ===
+GuardGo 1.0.0-rc.1 | polyglot-demo | worktree | 9 repository files, 0 changed
+WARNING [QUAL.STRUCTURAL_DUPLICATE] internal/domain/value.go:2 — Similar normalized AST: Save (internal/infra/save.go:2)
+  Fix: Review reuse; structural similarity is not proof of semantic equivalence.
+  Fingerprint: 44d75232c866d080e1a1af798e0805ea453e2b6097b8498587af1841257daa20
+WARNING [QUAL.STRUCTURAL_DUPLICATE] internal/infra/save.go:2 — Similar normalized AST: Value (internal/domain/value.go:2)
+  Fix: Review reuse; structural similarity is not proof of semantic equivalence.
+  Fingerprint: 6b938a5ff2324914840a29f7680678e238dd5c381ae353ec76e7ceaade32e636
+0 errors | 2 warnings | 0 suppressed
+PASS — configured error-level checks passed.
+
+=== Repository symbol search ===
+[
+  {
+    "symbol": {
+      "name": "calculate",
+      "kind": "function",
+      "file": "ml/src/domain/calc.py",
+      "language": "python",
+      "line": 1,
+      "end_line": 4,
+      "complexity": 2,
+      "nodes": 17,
+      "shape": "eafd133a11c7cd2dde433f1d0ec7413ebc9ae9ddd7738878a9944fdb2b6a39c2"
+    },
+    "score": 1,
+    "reason": "name/path token overlap"
+  },
+  {
+    "symbol": {
+      "name": "calculate",
+      "kind": "function",
+      "file": "web/src/domain/calc.ts",
+      "language": "typescript",
+      "line": 1,
+      "end_line": 1,
+      "complexity": 2,
+      "nodes": 17,
+      "shape": "d67667b17297ab07775ff0a07e0459ed8f713f0ba4f17f7523d4ba2a95a856f1"
+    },
+    "score": 1,
+    "reason": "name/path token overlap"
+  }
+]
+
+=== Stage three forbidden imports, then restore worktree ===
+GuardGo 1.0.0-rc.1 | polyglot-demo | staged | 9 repository files, 3 changed
+ERROR [ARCH.LAYER_IMPORT] internal/domain/value.go:2 — domain cannot import infra (example.com/demo/internal/infra).
+  Fix: Depend on an allowed interface or move implementation to the proper layer.
+  Fingerprint: 3cc2a2863123551f13ccdd7d908985a9657f915650f1c535032a0e440d506cf4
+ERROR [ARCH.LAYER_IMPORT] ml/src/domain/calc.py:1 — domain cannot import infra (infra.save).
+  Fix: Use an approved interface.
+  Fingerprint: 2682e022a2e9babf333ad0c0fd9f6c358b9750383b38a7b3ef07adb9c009787e
+ERROR [ARCH.LAYER_IMPORT] web/src/domain/calc.ts:1 — domain cannot import infra (@/infra/save).
+  Fix: Use an approved interface.
+  Fingerprint: 28931311fb9eb9ac2435f017ce6fa9955f7e9f9222fa6ad73a31cd5e9fa61ac3
+3 errors | 0 warnings | 0 suppressed
+FAIL — fix violations before completion.
+
+=== Worktree is clean but index remains noncompliant ===
+GuardGo 1.0.0-rc.1 | polyglot-demo | worktree | 9 repository files, 0 changed
+WARNING [QUAL.STRUCTURAL_DUPLICATE] internal/domain/value.go:2 — Similar normalized AST: Save (internal/infra/save.go:2)
+  Fix: Review reuse; structural similarity is not proof of semantic equivalence.
+  Fingerprint: 44d75232c866d080e1a1af798e0805ea453e2b6097b8498587af1841257daa20
+WARNING [QUAL.STRUCTURAL_DUPLICATE] internal/infra/save.go:2 — Similar normalized AST: Value (internal/domain/value.go:2)
+  Fix: Review reuse; structural similarity is not proof of semantic equivalence.
+  Fingerprint: 6b938a5ff2324914840a29f7680678e238dd5c381ae353ec76e7ceaade32e636
+0 errors | 2 warnings | 0 suppressed
+PASS — configured error-level checks passed.
+
+Demonstration passed: staged Python, TS and Go violations rejected.

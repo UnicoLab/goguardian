@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "PreToolUse": [{"matcher": "Edit|Write|MultiEdit", "hooks": [{"type": "command", "command": "guardgo pre-edit-hook --policy-ref REPLACE_WITH_APPROVED_SHA --task .guardgo/tasks/TASK.json", "timeout": 30}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "guardgo agent-hook --policy-ref REPLACE_WITH_APPROVED_SHA --base REPLACE_WITH_BASE_SHA", "timeout": 240}]}]
+  }
+}

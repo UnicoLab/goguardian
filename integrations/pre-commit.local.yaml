@@ -1,0 +1,13 @@
+# Merge into your existing .pre-commit-config.yaml after bootstrapping policy on HEAD.
+# Requires guardgo on PATH. Do not combine with the direct Git pre-commit hook.
+repos:
+  - repo: local
+    hooks:
+      - id: guardgo
+        name: GuardGo staged policy check
+        entry: guardgo check --staged --policy-ref HEAD --changed
+        language: system
+        pass_filenames: false
+        always_run: true
+        require_serial: true
+        stages: [pre-commit]

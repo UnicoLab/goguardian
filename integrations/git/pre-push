@@ -1,0 +1,20 @@
+#!/bin/sh
+# Check each pushed branch commit relative to the branch's previous remote tip.
+# For a new branch, the caller must supply GUARDGO_BASE, e.g. origin/main.
+set -eu
+ROOT=$(git rev-parse --show-toplevel)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  case "$local_ref" in refs/heads/*) ;; *) continue ;; esac
+  case "$remote_sha" in
+    *[!0]*) BASE=$(git -C "$ROOT" merge-base "$local_sha" "$remote_sha") ;;
+    *) BASE=$(git -C "$ROOT" merge-base "$local_sha" "${GUARDGO_BASE:?Set GUARDGO_BASE for new branches}") ;;
+  esac
+  # In CI, use the protected target branch policy rather than an arbitrary local ref.
+  POLICY=${GUARDGO_POLICY_REF:-$BASE}
+  set --
+  if git -C "$ROOT" cat-file -e "$POLICY:.guardgo-baseline.json" 2>/dev/null; then
+    set -- --baseline .guardgo-baseline.json
+  fi
+  "${GUARDGO_BIN:-guardgo}" check --root "$ROOT" --head "$local_sha" --base "$BASE" --policy-ref "$POLICY" --changed "$@" </dev/null
+ done

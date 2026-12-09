@@ -1,0 +1,5 @@
+{
+  "hooks": {
+    "Stop": [{"hooks": [{"type": "command", "command": "guardgo agent-hook --policy-ref HEAD", "timeout": 120}]}]
+  }
+}

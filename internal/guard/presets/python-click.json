@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "python-click",
+  "languages": [
+    "python"
+  ],
+  "standards": [
+    {
+      "id": "STD.PY_CLICK_CLI",
+      "language": "python",
+      "paths": [
+        "src/**/cli.py"
+      ],
+      "instruction": "Use Click for CLI entry points.",
+      "reason": "Provide consistent command groups and argument validation.",
+      "severity": "error",
+      "require_any": [
+        {
+          "kind": "call",
+          "module_regex": "^click$",
+          "member_regex": "^(?:command|group|Command|Group)$"
+        }
+      ],
+      "forbid": [
+        {
+          "kind": "import",
+          "module_regex": "^argparse(?:\\.|$)"
+        }
+      ],
+      "require_scope": true
+    }
+  ]
+}

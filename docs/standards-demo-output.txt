@@ -1,0 +1,37 @@
+=== COMPLIANT STATIC SNAPSHOT ===
+GuardGo 1.0.0-rc.3 | Reviewable Python agent example | worktree | 6 repository files, 6 changed
+STANDARD [STD.PY_LOGURU] static_pass | 3 selected, 3 evaluated, 0 condition-skipped, 0 unchanged-skipped, 0 findings
+STANDARD [STD.PY_LOGGING_ENTRY] static_pass | 1 selected, 1 evaluated, 0 condition-skipped, 0 unchanged-skipped, 0 findings
+STANDARD [STD.PY_CLICK_CLI] static_pass | 1 selected, 1 evaluated, 0 condition-skipped, 0 unchanged-skipped, 0 findings
+STANDARD [STD.PY_LANGGRAPH] static_pass | 1 selected, 1 evaluated, 0 condition-skipped, 0 unchanged-skipped, 0 findings
+STANDARD [STD.PY_ACCEPTANCE] pending_acceptance | 0 selected, 0 evaluated, 0 condition-skipped, 0 unchanged-skipped, 0 findings
+PENDING independent validation: ruff-lint, ruff-format, pytest (static check is not task acceptance).
+0 errors | 0 warnings | 0 suppressed
+PASS — configured error-level checks passed.
+
+=== NONCOMPLIANT STATIC SNAPSHOT ===
+GuardGo 1.0.0-rc.3 | Reviewable Python agent example | worktree | 6 repository files, 6 changed
+ERROR [COMP.REQUIRED] src/agents/research:1 — [python-autonomous-agent] Requirement prompt: found 0 regular files; expected 1–1 matching prompts/system.md or prompts/system.txt.
+  Fix: Create or move files into required locations.
+  Fingerprint: 6f49138383acb05e5d12652be87cdc50f9b9ebfc9acbbddfcfb4f439e2fce678
+ERROR [STD.PY_LANGGRAPH] src/agents/research/agent.py:1 — Missing one of the required syntax patterns. Reuse a common orchestration lifecycle.
+  Fix: Build agent orchestration with LangGraph or the approved shared factory.
+  Fingerprint: 958c9c639f47b29dfa78ed247fb797c05216d2b8545c5cc69e88300572af80de
+ERROR [STD.PY_LOGURU] src/agents/research/agent.py:1 — Forbidden import: logging . Keep application logs consistent and structured.
+  Fix: Use Loguru for application logging; do not use standard logging or print.
+  Fingerprint: 6e9599954e36d8867c2ce4270b2f9536134fc126d3edfa84b19c0e4d1048364a
+ERROR [STD.PY_CLICK_CLI] src/cli.py:1 — Missing one of the required syntax patterns. Provide consistent command groups and argument validation.
+  Fix: Use Click for CLI entry points.
+  Fingerprint: 1198bdba56c40c721e72b28550fe6e4e5ac8ae0048772c9643521d923268bba0
+ERROR [STD.PY_CLICK_CLI] src/cli.py:1 — Forbidden import: argparse . Provide consistent command groups and argument validation.
+  Fix: Use Click for CLI entry points.
+  Fingerprint: 1fd571fa760a2deb31e77576951e4cac675fd754586573501ee12f887e5e9cfe
+STANDARD [STD.PY_LOGURU] findings | 3 selected, 3 evaluated, 0 condition-skipped, 0 unchanged-skipped, 1 findings
+STANDARD [STD.PY_LOGGING_ENTRY] static_pass | 1 selected, 1 evaluated, 0 condition-skipped, 0 unchanged-skipped, 0 findings
+STANDARD [STD.PY_CLICK_CLI] findings | 1 selected, 1 evaluated, 0 condition-skipped, 0 unchanged-skipped, 2 findings
+STANDARD [STD.PY_LANGGRAPH] findings | 1 selected, 1 evaluated, 0 condition-skipped, 0 unchanged-skipped, 1 findings
+STANDARD [STD.PY_ACCEPTANCE] pending_acceptance | 0 selected, 0 evaluated, 0 condition-skipped, 0 unchanged-skipped, 0 findings
+PENDING independent validation: ruff-lint, ruff-format, pytest (static check is not task acceptance).
+5 errors | 0 warnings | 0 suppressed
+FAIL — fix violations before completion.
+Rejected with exit code 1
