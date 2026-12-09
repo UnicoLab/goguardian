@@ -1,6 +1,6 @@
 {
   "name": "@unicolab/goguardian",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Universal engineering governance for human and AI coding agents",
   "license": "UNLICENSED",
   "bin": {"guardgo": "cli.cjs", "goguardian": "cli.cjs"},

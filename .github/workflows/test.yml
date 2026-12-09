@@ -47,3 +47,4 @@ jobs:
       - run: python -m playwright install --with-deps chromium --only-shell
       - run: ./scripts/demo-ux.sh "$RUNNER_TEMP/demo"
       - run: python scripts/test-ux-browser.py "$RUNNER_TEMP/demo"
+      - run: python scripts/test-studio-live.py

@@ -45,11 +45,11 @@ function markDirty() {
   notice(
     "Unsaved editor changes. Apply this edit before switching or exporting.",
   );
-  $("download").disabled = true;
+  $("download").disabled = true; if($("save-now")) $("save-now").disabled=true;
 }
 function clearDirty() {
   dirty = false;
-  $("download").disabled = false;
+  $("download").disabled = false; if($("save-now")) $("save-now").disabled=false;
 }
 function safeToSwitch() {
   if (!dirty) return true;
@@ -67,6 +67,12 @@ function checkShape(o) {
     throw new Error(
       "Expected a policy object with version 1 and project name.",
     );
+  if(o.delivery_flow!==undefined && o.delivery_flow!==null){
+    const f=o.delivery_flow, ids=new Set();
+    if(!Array.isArray(f.nodes)||f.nodes.length<3||f.nodes.length>32)throw Error("A delivery flow needs 3 to 32 nodes.");
+    for(const n of f.nodes){if(!n||typeof n.id!=="string"||!/^[a-z][a-z0-9_-]{0,47}$/.test(n.id)||ids.has(n.id))throw Error("Invalid or duplicate delivery node.");ids.add(n.id);}
+    if(!ids.has(f.before_merge)||!ids.has(f.after_merge))throw Error("Each delivery route needs a start node.");
+  }
   for (const k of [
     "standards",
     "component_contracts",
@@ -229,14 +235,19 @@ function navigate(next, index = -1) {
   if (window.innerWidth <= 680) $("workspace").focus();
 }
 function render() {
+  window.rememberDraft?.();
   renderSummary();
   for (const b of document.querySelectorAll("[data-tab]")) {
     if (b.dataset.tab === tab) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
   const group = itemTabs.includes(tab) ? "item" : tab;
-  for (const section of ["setup", "item", "paths", "packs", "json"])
+  if(["item","json","paths"].includes(group)) $("more-editors").open=true;
+  for (const section of ["setup", "item", "paths", "packs", "json","composer","results","files","flow"])
     $(section + "-section").hidden = section !== group;
+  if (tab === "composer") {renderGraph();return;}
+  if (tab === "results") {renderResults();return;}
+  if (tab === "flow") {renderFlow();return;}
   if (tab === "json") {
     $("raw").value = JSON.stringify(draft, null, 2);
     return;
@@ -317,7 +328,7 @@ function renderPaths() {
       remove.onclick = () => {
         if (window.confirm("Remove " + value + " from this draft?")) {
           draft[key].splice(i, 1);
-          renderPaths();
+          render();
           notice("Path removed from draft.");
         }
       };
@@ -501,7 +512,7 @@ $("stack").textContent =
 $("footer").textContent =
   "GoGuardian v" +
   model.version +
-  " · Local browser session · No network, server, or repository writes. The Go CLI is the authoritative validator.";
+  (model.live ? " · Connected to this project on your machine." : " · Portable editor · No network or repository writes.");
 for (const b of document.querySelectorAll("[data-tab]"))
   b.onclick = () =>
     navigate(b.dataset.tab, array(draft, b.dataset.tab).length ? 0 : -1);
@@ -661,7 +672,8 @@ $("wizard-form").onsubmit = (e) => {
         : r.section,
       array(draft, r.section).length - 1,
     );
-    notice(r.title + " added. Your approved policy is unchanged.", "success");
+    if (window.fromComposer) { window.fromComposer=false; graphGroup=r.section; graphIndex=array(draft,r.section).length-1; navigate("composer"); }
+    notice(r.title + " added to your draft.", "success");
   } catch (err) {
     $("wizard-error").textContent = err.message;
   }

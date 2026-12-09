@@ -4,7 +4,7 @@ weight: 2
 toc: false
 ---
 
-The screenshots below come from the released interfaces, using a synthetic Python research-agent repository. They are not a live connected project or a production performance benchmark.
+Open the examples below to try the editor and explore a report. Both use a small sample project. To check your own files, run **`guardgo studio`** in your project folder.
 
 {{< gg-showcase >}}
 

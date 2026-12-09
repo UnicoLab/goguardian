@@ -37,6 +37,17 @@ with tempfile.TemporaryDirectory() as work:
             native.write_bytes(f.extractfile(name).read())
         native.chmod(native.stat().st_mode | stat.S_IXUSR)
     check(native, "version")
+    project = tmp / "bookshop"
+    project.mkdir()
+    subprocess.run([native, "setup", "--ci"], cwd=project, check=True, stdout=subprocess.DEVNULL)
+    team = project / "team.yaml"
+    team.write_text("version: 1\nproject: Bookshop\nrequired_paths: [README.md]\n")
+    subprocess.run([native, "import", team], cwd=project, check=True, stdout=subprocess.DEVNULL)
+    preview = [native, "report", "--draft"]
+    assert subprocess.run(preview, cwd=project, stdout=subprocess.DEVNULL).returncode == 1
+    (project / "README.md").write_text("# Bookshop\n")
+    subprocess.run(preview, cwd=project, check=True, stdout=subprocess.DEVNULL)
+    assert (project / ".guardgo/local/draft-report.html").is_file()
     subprocess.run([sys.executable, "-m", "venv", tmp / "env"], check=True)
     env_bin = tmp / "env" / ("Scripts" if windows else "bin")
     # Let pip's native wheel tags select the matching release file.

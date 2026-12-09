@@ -11,3 +11,5 @@ for example in policy-studio validation-cockpit; do
   cp "$tmp/demo/$example.html" site/static/demo/
   cp "$tmp/demo/$example-preview.png" site/static/images/
 done
+"${PYTHON:-python3}" scripts/test-studio-live.py --screenshots "$tmp/demo"
+cp "$tmp/demo/rule-composer.png" "$tmp/demo/studio-results.png" "$tmp/demo/delivery-flow.png" site/static/images/

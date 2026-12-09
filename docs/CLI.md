@@ -1,25 +1,25 @@
 # CLI reference
 
-## First commands
+For everyday use, start with [the command cheat sheet](EVERYDAY.md). Run `guardgo help` for the short menu or `guardgo help all` for the complete list. Each command has its own `--help`.
 
 | Task | Command |
 |---|---|
-| Open the guided browser editor | `guardgo studio --open` |
-| Generate the editor on a headless host | `guardgo studio --out studio.html` |
-| Open the terminal workspace | `guardgo tui [--out draft.guardgo.json]` |
-| List available local models | `guardgo models --provider openai [--endpoint http://127.0.0.1:8000/v1]` |
-| Ask a chat model for a reviewed-by-human proposal | `guardgo brain --provider openai --model <id>` |
+| Check the current directory | `guardgo check` or `guardgo check .` |
+| Save project rules and optionally add CI | `guardgo setup`, `guardgo setup --ci`, `guardgo ci` |
+| Create a named report | `guardgo report [--draft] [--open] [--format FORMAT]` |
+| Work visually | `guardgo studio`; use `--serve` to print the local URL |
+| Export a standalone editor | `guardgo studio --out studio.html [--with-results]` |
+| Import, compare and adopt a saved draft | `guardgo import FILE`, `guardgo simulate`, `guardgo apply` |
+| Verify a commit, pull request and project rules | `guardgo delivery [--pr NUMBER] [--phase before/after] [--policy-ref SHA]` |
+| Work in a terminal | `guardgo tui` |
 
-See [guided workspaces](WORKSPACES.md) and [the oMLX tutorial](LOCAL_MODELS.md). Native Ollama uses the default provider. The provider and endpoint flags also apply to model-backed `similar` and `duplicates`.
-
-
-The binary is `guardgo`. This reference covers RC.4. Use `guardgo <command> --help` for all command-specific flags.
+Use [the oMLX guide](LOCAL_MODELS.md) for optional chat and embedding models.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `guardgo onboard / studio / doctor` | Guided repository discovery, offline policy authoring, tool availability |
+| `guardgo onboard / studio / doctor` | Guided repository discovery, interactive or portable policy editing, tool availability |
 | `guardgo policy-diff / simulate` | Review policy changes; compare on the same immutable Git commit |
 | `guardgo rule-lab` | Positive/negative fixture tests for configured static rules, optional explicit coverage |
 | `guardgo scaffold / explain` | Read-only component blueprint and exact configured rule definition |

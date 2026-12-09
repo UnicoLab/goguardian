@@ -1,4 +1,4 @@
-# Engineering standards as code (RC.3)
+# Engineering standards as code
 
 GoGuardian is the project-specific engineering gate. It complements Ruff, ESLint, TypeScript, Go vet, compilers, security tools and test frameworks. It does not duplicate their general-purpose rules. A project can be Go, Python, TypeScript/JavaScript, a polyglot monorepo or another language. Native Go, Python and TS/JS adapters expose normalized syntactic API usage. Other languages can use generic structure/content/governance checks, external validation commands or a trusted digest-pinned native adapter implementing the usage protocol.
 

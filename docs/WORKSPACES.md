@@ -1,58 +1,35 @@
-# Build a draft in the browser or terminal
+# Add a rule in Studio
 
-Start from the repository you want to configure. Both interfaces open the existing policy if present or discover a starting draft if it is missing. Your first exercise is to require a contributor guide. It works in any language and needs no parser setup.
+Open a terminal in your project and run **`guardgo studio`**. Your browser connects to the checker on this computer. Keep that terminal open while you work.
 
-## Browser walkthrough
+## See the effect of one change
 
-1. Run `guardgo studio --open`. For a headless machine, run `guardgo studio --out studio.html` and open that file in a browser. The output path must be new.
-2. Under **Start here**, choose **Require a file**. Replace the sample path with `CONTRIBUTING.md` and choose **Add to draft**.
-3. In **File rules**, check the new entry. To undo it, use **Remove** next to that path.
-4. Choose **Rule packs** to find language presets. A suggestion means GoGuardian observed a relevant tool or framework. Add the pack only if the convention matches your team.
-5. Under **Standards**, select a rule to edit its instruction, rationale, language or enforcement level. Choose **Apply edit** or **Discard edit** before switching sections. Expand **Advanced definition** to see its complete JSON representation.
-6. Choose **Download draft JSON**. The browser does not write your approved policy. Run the CLI validator on the downloaded file.
+1. Open **Add a rule → Require a file** and enter `CONTRIBUTING.md`.
+2. Select **Add to draft**, then **Test draft**. Results show the file, the rule and a suggested fix.
+3. Select **Show rule** beside a finding to jump back to its node. Edit the path, or fix the file in your own editor and test again.
+4. Choose **Save draft**. The next time you open Studio in this project, your draft is there.
 
-```sh
-draft="$HOME/Downloads/draft.guardgo.json"
-guardgo validate-policy --config "$draft"
-guardgo review --config "$draft" --static-only --format html > review.html
-```
+**Ready for the team?** Choose **Project files → Use as project policy**. Studio asks for confirmation, saves the policy and keeps the previous copy. Commit the policy through your normal review process.
 
-Open the report. Choose **Errors** to focus the queue, click a rule under **Priority by rule** to isolate it, or search for a filename. Open **Evidence fingerprint** when comparing two findings. A missing required file is an expected result in this exercise.
+## Read the rule map
 
-## What the guided actions make
+The left column is the project, the middle column contains rules, and the right column shows what the selected rule applies to. Search by filename or instruction. Use **Undo** to reverse the last draft change.
 
-| Action | Try this | Effect |
-|---|---|---|
-| Require a file | `CONTRIBUTING.md` | Report a missing file during a scan. |
-| Protect a path | `.github/workflows/**` | Flag changes when comparing against a trusted base. A static-only audit cannot evaluate change integrity. |
-| Add team guidance | “Add a test for changed behavior.” | Include an advisory instruction in generated guidance. |
-| Block an import | Go, `log`, files `**`, severity `warning` | Enable Go analysis and match that import literally. Python and TypeScript need their trusted parser runtimes. |
-| Define a component | Folders `src/features/*`, file `README.md` | Require that file to have content in each matching component. |
-| Add a validation check | Executable `go`, arguments `test, ./...` | Record an independent test obligation. The form never executes the command. |
-| Define a layer | `domain`, directories `internal/domain/**` | Add an architecture boundary. Reference existing layer names when allowing imports. |
+Select **Architecture layers** to connect two existing layers. Select the layer that imports, choose an **Allowed layer**, then click **Connect**. The connection changes the policy’s allowed dependencies. Select a connected layer to inspect its own rules. A standard can also link to a configured independent check where its severity permits it.
 
-## Terminal walkthrough
+Use **Compare with project policy** in Results to see which findings a draft introduced or removed. Removing a rule can remove a finding even when no code changed. **Pending** means an independent command still needs to run. Studio never runs imported executable plugins or validation commands during a test.
 
-```sh
-guardgo tui --out ./draft.guardgo.json
-```
+## Open an existing policy
 
-Choose **Require a file** with Enter. Type `CONTRIBUTING.md` to replace the suggested value, then press Enter again. Press **3** to inspect the draft, **r** to run its static preview, and **e**, then Enter to validate and export it. Export refuses existing files. An active terminal is required.
+In **Project files**, choose a JSON or YAML file. Test it, then use **Save draft** or **Use as project policy**. If someone changed the file outside Studio, Studio preserves it and asks you to reload. Download your editor copy first if you want to keep both.
 
-| Key | Action |
+## Other ways to work
+
+| Situation | Command |
 |---|---|
-| 1 through 5, Tab, Shift+Tab | Switch among setup, packs, draft, readiness and findings |
-| ↑ / ↓ or k / j | Select an item and read its detail |
-| Enter | Open the selected action, add a pack or advance a field |
-| ← / → inside a choice field | Cycle through supported values |
-| Type / Ctrl+U / Shift+Tab | Replace a default, clear a field or revisit the previous form field |
-| / then Enter | Filter the current list |
-| Esc | Cancel a form or clear a filter |
-| r / u / e | Run a static preview, undo a change or export a validated draft |
-| q | Exit, with confirmation if changes have not been exported |
+| You prefer a keyboard or SSH | `guardgo tui` opens the terminal editor. Use **Enter** to choose, **r** to preview and **e**, then **Enter**, to save the shared project draft. |
+| Your browser didn’t open | `guardgo studio --serve` prints a private loopback URL. Open it on the same machine. |
+| You need a portable HTML copy | `guardgo studio --out studio.html --with-results` writes an offline editor with findings from that moment. |
+| You’re using the public demo | Explore the sample rules and results. The local app is needed to test your own files. |
 
-Readiness checks locate tools without executing them. Static preview runs configured built-in parsers and refuses external analysis plugins. Validation commands require a separate runner. Restart the TUI to discover files created since opening the workspace.
-
-## Approve a change
-
-In an existing project, run `guardgo policy-diff --from .guardgo.json --to draft.guardgo.json`. Review enforcement, exemptions and external checks before a maintainer commits the approved policy. See [policy simulation and Rule Lab](POLICY_LIFECYCLE.md) for a same-commit comparison.
+See [everyday commands](EVERYDAY.md) for the draft, report and backup locations.

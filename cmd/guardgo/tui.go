@@ -22,6 +22,8 @@ type terminalUI struct {
 	p                            guard.Policy
 	snapshot                     *guard.Snapshot
 	source, root, target         string
+	draftRevision                string
+	sharedDraft                  bool
 	packs                        []guard.RulePack
 	recipes                      []guard.Recipe
 	recommended                  map[string]bool
@@ -42,6 +44,22 @@ func runTerminal(p guard.Policy, d guard.Discovery, s *guard.Snapshot, root, tar
 		return err
 	}
 	t := terminalUI{p: p, root: root, snapshot: s, target: target, source: source, packs: packs, recipes: guard.Recipes(), recommended: map[string]bool{}, message: "Choose a guided action to start. Your approved policy stays unchanged."}
+	if filepath.Clean(target) == filepath.Join(root, draftFile) {
+		raw, revision, e := workspaceRead(root, draftFile)
+		if e != nil {
+			return e
+		}
+		if raw != nil {
+			saved, e := guard.DecodePolicy(strings.NewReader(string(raw)))
+			if e != nil {
+				return e
+			}
+			t.p = saved
+			t.source = "Saved project draft"
+		}
+		t.sharedDraft = true
+		t.draftRevision = revision
+	}
 	for _, r := range guard.RecommendPacks(d) {
 		t.recommended[r.Name] = true
 	}
@@ -172,7 +190,16 @@ func (t *terminalUI) applyInput() {
 		}
 		b, err := json.MarshalIndent(t.p, "", "  ")
 		if err == nil {
-			err = writeNew(name, append(b, '\n'))
+			data := append(b, '\n')
+			if t.sharedDraft && filepath.Clean(name) == filepath.Join(t.root, draftFile) {
+				var rev string
+				rev, _, err = savePolicy(t.root, draftFile, data, t.draftRevision)
+				if err == nil {
+					t.draftRevision = rev
+				}
+			} else {
+				err = writeNew(name, data)
+			}
 		}
 		if err != nil {
 			t.message = "Export failed: " + err.Error()
@@ -209,7 +236,18 @@ func (t *terminalUI) scan() {
 		t.message = "Terminal preview cannot run external plugins."
 		return
 	}
-	r := guard.Run(t.p, t.snapshot, nil, map[string]bool{}, guard.Options{StaticOnly: true, Today: time.Now().UTC()})
+	s := t.snapshot
+	if s != nil && s.Kind == "worktree" {
+		_, e := guard.GitRoot(t.root)
+		latest, err := guard.NewSnapshot(t.root, "worktree", "", e == nil)
+		if err != nil {
+			t.message = err.Error()
+			return
+		}
+		defer latest.Close()
+		s = latest
+	}
+	r := guard.Run(t.p, s, nil, map[string]bool{}, guard.Options{StaticOnly: true, Today: time.Now().UTC()})
 	t.tab, t.cursor, t.filter, t.report = 4, 0, "", &r
 	t.message = fmt.Sprintf("Static preview: %d errors, %d warnings. External validation checks were not run.", r.Errors, r.Warnings)
 }

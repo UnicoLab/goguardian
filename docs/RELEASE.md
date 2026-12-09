@@ -1,11 +1,15 @@
-# GoGuardian 1.0.0
+# GoGuardian 1.1.0
 
-The first public release brings project policy design, static review and independent acceptance into one local CLI.
+This release shortens the path from opening a folder to seeing a useful result.
 
-- Open `guardgo studio --open` to build a draft with seven guided actions. Use the validation cockpit to filter findings, inspect repairs and distinguish pending checks from verified evidence.
-- Run `guardgo tui` for keyboard-driven setup, pack selection, search, undo, static findings and validated draft export.
-- Connect to oMLX or another local OpenAI-compatible API for structured architecture advice and semantic search. Native Ollama remains supported.
-- Install a native binary, Python wheel or bundled npm tarball from this release. The checksum manifest and downloadable assets have GitHub build provenance.
-- macOS path handling now treats logical checkout aliases consistently when checking edit paths and external tool locations.
+- Run `guardgo check` without configuration. `guardgo setup` saves the discovered defaults.
+- Run `guardgo studio` for a local visual rule composer. Connect layers, edit rules, test against current files, compare findings, and save or reload a draft in the same window.
+- Run `guardgo report --open` for a named HTML report. Reports, drafts and backups live under `.guardgo/local/`.
+- Import a YAML or JSON policy with `guardgo import`. Use `guardgo simulate` to compare with the current policy on HEAD and `guardgo apply` to adopt a reviewed draft.
+- Design an agent delivery flow with connected Yes/No decisions in Studio. Try sample cases, then use `guardgo delivery` to verify an actual GitHub commit, PR and project rules. After-merge audits record the resulting SHA and merger.
+- Generate a pinned GitHub Actions pull request check with `guardgo setup --ci`.
+- The new [first-check tutorial](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/) needs one command to start. Advanced workflows have separate guides.
 
-[Get started](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/) · [Try the editor](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [Verify a download](https://github.com/UnicoLab/goguardian/blob/v1.0.0/docs/DISTRIBUTION.md)
+Existing JSON policies and stdout-based automation remain supported. `studio --out studio.html` still produces a portable offline editor. The project’s active file remains `.guardgo.json`.
+
+[Install](https://unicolab.github.io/goguardian/latest/docs/start/installation/) · [Try the editor](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [Previous release](https://github.com/UnicoLab/goguardian/releases/tag/v1.0.0)

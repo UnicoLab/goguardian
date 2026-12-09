@@ -2,110 +2,62 @@
 
 # 🛡️ GoGuardian
 
-**Give contributors and coding agents the same project rules. See exactly what a change passes, breaks, or still needs to prove.**
+Give your project a few rules and check them from the terminal or browser. For example, require a contributor guide, keep a package independent, or use your team’s logging library.
 
-GoGuardian is a local CLI called `guardgo`. Use a guided browser editor or a keyboard-driven terminal to build a policy. Run it against your code and open a report with file locations and suggested repairs. The core workflow works without an AI model.
+[**Try the browser demo**](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [**Your first check**](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/) · [**Download v1.1.0**](https://github.com/UnicoLab/goguardian/releases/tag/v1.1.0)
 
-[**📚 Documentation**](https://unicolab.github.io/goguardian/) · [**🧪 Try Policy Studio**](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [**🔎 Explore a sample report**](https://unicolab.github.io/goguardian/latest/demo/validation-cockpit.html) · [**⬇️ Download v1.0.0**](https://github.com/UnicoLab/goguardian/releases/tag/v1.0.0)
+## 🚀 Start in your project folder
 
-## 🚀 Get your first result
-
-**Install with Go 1.23 or newer.** If you do not have Go, download a [native executable for your platform](docs/DISTRIBUTION.md).
+[Install a native executable](docs/DISTRIBUTION.md), or install with Go 1.23+:
 
 ```sh
-go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.0.0
-export PATH="$(go env GOPATH)/bin:$PATH"
-guardgo version
+go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.1.0
 ```
 
-**Open your repository and launch the editor.** GoGuardian discovers the project and starts a draft, even if it has no existing configuration.
+Open a terminal in your project and run:
 
 ```sh
-cd /path/to/your/repository
-guardgo studio --open
+guardgo check
 ```
 
-1. Choose **Require a file**, enter `CONTRIBUTING.md`, and click **Add to draft**.
-2. Click **Download draft JSON**. Leave your existing project policy in place.
-3. Validate the downloaded file and generate a report. Adjust the download path for your browser.
+You get findings with file locations and suggested fixes. The first run works without a config file, AI model or CI setup. If your shell can’t find the command, [add the Go bin directory to PATH](docs/DISTRIBUTION.md).
 
-```sh
-draft="$HOME/Downloads/draft.guardgo.json"
-guardgo validate-policy --config "$draft"
-guardgo review --config "$draft" --static-only --format html > review.html
-```
+## 🎛️ Create your first rule
 
-Open `review.html`. If the file is missing, the report shows the finding and the command exits **1**. Add the file and rerun to see the result change. **0** means the configured static gate passed. **2** means the tool could not complete the run. [Follow the full tutorial →](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/)
+Run **`guardgo studio`**. Choose **Add a rule → Require a file**, enter `CONTRIBUTING.md`, and click **Test draft**. Create the missing file in your editor and test again to see the finding disappear. **Save draft** keeps your experiment. **Use as project policy** makes those rules active.
 
-## 🧭 Choose a starting point
-
-| I want to… | Start here |
-|---|---|
-| Set up common rules without writing JSON | [Guided browser and terminal walkthrough](docs/WORKSPACES.md) |
-| Work in a terminal or over SSH | Run `guardgo tui`. Press **Enter** to choose, **r** to preview findings, **e** to export. |
-| Require tests, prompts or docs for every component | [Component contracts](docs/COMPONENT_CONTRACTS.md) |
-| Use a small model on my Mac | [oMLX tutorial with real chat and embedding tests](docs/LOCAL_MODELS.md) |
-| Connect a coding agent, Git hook or CI job | [Integration guide](docs/INTEGRATION.md) |
-| Verify an autonomous task independently | [Task acceptance and signed evidence](docs/TASK_ACCEPTANCE.md) |
-
-## 🗺️ How a change moves through GoGuardian
+[![Visual rule composer for the Bookshop example](site/static/images/rule-composer.png)](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html)
 
 ```mermaid
 flowchart LR
-    A["Discover repository"] --> B["Draft rules in Studio or TUI"]
-    B --> C["Maintainer reviews and approves"]
-    C --> D["Check a candidate commit"]
-    D --> E["Findings and pending checks"]
-    E --> F["Independent tests and signed evidence"]
-    F --> G["Task acceptance decision"]
+    A["Add a rule"] --> B["Test on your files"]
+    B --> C["Read the finding"]
+    C --> B
+    B --> D["Save and use your rules"]
 ```
 
-A policy describes **what should be true**. A static review shows **what the engine observed**. A task contract and independently signed results establish **which external checks passed for a specific commit**. A passing static report alone cannot accept a task.
+## 🧭 Everyday commands
 
-<details>
-<summary><b>📄 See the smallest useful policy</b></summary>
-
-```json
-{
-  "version": 1,
-  "project": "Example service",
-  "required_paths": ["CONTRIBUTING.md"]
-}
-```
-
-Once reviewed, save the policy as `.guardgo.json` in your repository. Add [scoped standards](docs/ENGINEERING_STANDARDS.md), [architecture boundaries](docs/RULES.md) or [validation commands](docs/TASK_ACCEPTANCE.md) as your team needs them.
-</details>
-
-## 🎛️ Two ways to work
-
-| Policy Studio | Validation cockpit |
+| To… | Run |
 |---|---|
-| [![Policy Studio guided setup](site/static/images/policy-studio-preview.png)](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) | [![Report showing findings, repairs and checks](site/static/images/validation-cockpit-preview.png)](https://unicolab.github.io/goguardian/latest/demo/validation-cockpit.html) |
-| Start with a task, answer a few questions, and export a draft. | Filter by severity or rule, open the relevant file location, and inspect pending obligations. |
+| Save an HTML report and open it | `guardgo report --open` |
+| Create a policy and GitHub Actions checks | `guardgo setup --ci` |
+| Import a team policy as a draft | `guardgo import team.yaml` (JSON works too) |
+| Compare the saved draft against the active rules on HEAD | `guardgo simulate` |
+| Verify a submitted commit, PR and project rules | `guardgo delivery` |
+| Use the keyboard-driven terminal editor | `guardgo tui` |
 
-Both links open a synthetic example you can explore without installing anything. Your own Studio and review files are self-contained and make no network requests.
+The project policy is **`.guardgo.json`**. Local drafts, reports and backups go in **`.guardgo/local/`**. [Everyday guide](docs/EVERYDAY.md) · [Set up pull request checks](docs/PROJECT_CI.md) · [Explore a sample report](https://unicolab.github.io/goguardian/latest/demo/validation-cockpit.html)
 
-## 🧠 Optional local models
+## ⑂ Follow an agent delivery
 
-```sh
-guardgo models --provider openai
-guardgo brain --provider openai --model YOUR_CHAT_MODEL
-guardgo similar --provider openai --model YOUR_EMBEDDING_MODEL --query "calculate a sale price"
-```
+In Studio, open **Delivery flow**, select a decision and try its Yes and No branches. The simulation explains where a delivery would stop. The GitHub Actions gate independently checks the submitted commit, pull request and project rules. A second job verifies the actual merge. [Build and debug a delivery flow](docs/DELIVERY.md).
 
-The OpenAI-compatible provider defaults to oMLX at `http://127.0.0.1:8000/v1`. Ollama remains available through `--provider ollama`. Models supply reviewable advice and similarity candidates. Enforcement and task acceptance run independently. [Setup, tested model IDs and troubleshooting →](docs/LOCAL_MODELS.md)
+## 📚 When you need more
 
-## 🧰 Developing and verifying releases
-
-```sh
-make build
-go vet ./...
-go test -race -count=1 ./...
-make docs-lint docs-test
-```
-
-For the full parser suite, install trusted Python, Node and TypeScript as described in [native analysis](docs/NATIVE_ANALYSIS.md). Pull requests exercise the CLI, browser interfaces, terminal workflow and rendered documentation. Release tags additionally build and smoke-test distribution packages.
-
-[Release notes](docs/RELEASE.md) · [Downloads and provenance](docs/DISTRIBUTION.md) · [Release and Pages runbook](docs/DOCUMENTATION.md) · [Verification limits](docs/TEST_REPORT.md) · [Security model](docs/SECURITY.md)
+- [Use oMLX or another local OpenAI-compatible endpoint](docs/LOCAL_MODELS.md) for advice and semantic search.
+- [Require files and tests per component](docs/COMPONENT_CONTRACTS.md) or [connect your coding agent](docs/INTEGRATION.md).
+- [Verify independent test results](docs/TASK_ACCEPTANCE.md) when a project needs evidence beyond a static check.
+- [Build and test releases](docs/DOCUMENTATION.md) · [Release notes](docs/RELEASE.md) · [Security model](docs/SECURITY.md)
 
 © UnicoLab. This repository has no open-source license.

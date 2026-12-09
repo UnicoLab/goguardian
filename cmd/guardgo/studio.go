@@ -9,6 +9,9 @@ import (
 )
 
 type StudioModel struct {
+	DefaultFlow     guard.DeliveryFlow         `json:"default_flow"`
+	Preview         *guard.Report              `json:"preview,omitempty"`
+	Live            *liveInfo                  `json:"live,omitempty"`
 	Recipes         []guard.Recipe             `json:"recipes"`
 	Policy          guard.Policy               `json:"policy"`
 	Inventory       guard.Discovery            `json:"inventory"`
@@ -20,11 +23,18 @@ type StudioModel struct {
 }
 
 func writeStudio(out io.Writer, p guard.Policy, d guard.Discovery, source, sha string) error {
+	return studioPage(out, p, d, source, sha, nil)
+}
+func studioPage(out io.Writer, p guard.Policy, d guard.Discovery, source, sha string, live *liveInfo, previews ...*guard.Report) error {
+	var preview *guard.Report
+	if len(previews) > 0 {
+		preview = previews[0]
+	}
 	packs, e := guard.BuiltinPacks()
 	if e != nil {
 		return e
 	}
-	return uiTemplates.ExecuteTemplate(out, "studio.html", StudioModel{Recipes: guard.Recipes(), Policy: p, Inventory: d, Packs: packs, Recommendations: guard.RecommendPacks(d), Source: source, PolicySHA: sha, Version: version})
+	return uiTemplates.ExecuteTemplate(out, "studio.html", StudioModel{DefaultFlow: guard.DefaultDeliveryFlow(), Preview: preview, Live: live, Recipes: guard.Recipes(), Policy: p, Inventory: d, Packs: packs, Recommendations: guard.RecommendPacks(d), Source: source, PolicySHA: sha, Version: version})
 }
 
 //go:embed ui/*.html ui/*.css ui/*.js
@@ -41,8 +51,10 @@ func asset(name string) string {
 }
 
 var uiTemplates = template.Must(template.New("workspace").Funcs(template.FuncMap{
-	"css":          func() template.CSS { return template.CSS(asset("workspace.css")) },
-	"studioScript": func() template.JS { return template.JS(asset("studio.js")) },
-	"reviewScript": func() template.JS { return template.JS(asset("review.js")) },
-	"status":       statusFor,
+	"css":            func() template.CSS { return template.CSS(asset("workspace.css")) },
+	"studioScript":   func() template.JS { return template.JS(asset("studio.js")) },
+	"flowScript":     func() template.JS { return template.JS(asset("flow.js")) },
+	"composerScript": func() template.JS { return template.JS(asset("composer.js")) },
+	"reviewScript":   func() template.JS { return template.JS(asset("review.js")) },
+	"status":         statusFor,
 }).ParseFS(uiFiles, "ui/*.html"))

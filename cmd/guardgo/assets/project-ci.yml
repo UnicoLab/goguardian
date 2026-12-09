@@ -1,0 +1,76 @@
+name: GoGuardian
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  policy:
+    name: Project policy
+    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Install the released checker outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: GOWORK=off GOBIN="$RUNNER_TEMP" go install github.com/UnicoLab/goguardian/cmd/guardgo@v__VERSION__
+      - name: Verify the submitted delivery
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: '"$RUNNER_TEMP/guardgo" delivery --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$CANDIDATE" --policy-ref "$BASE" --out "$RUNNER_TEMP/delivery.json"'
+      - name: Check the published branch snapshot
+        if: github.event_name != 'pull_request'
+        run: '"$RUNNER_TEMP/guardgo" check --policy-ref "$GITHUB_SHA" --head "$GITHUB_SHA" --base none --static-only'
+      - name: Keep the delivery trace and project findings
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: delivery-before-merge
+          path: ${{ runner.temp }}/delivery.json
+          retention-days: 14
+  audit:
+    name: Audit merged delivery
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Install the released checker
+        working-directory: ${{ runner.temp }}
+        run: GOWORK=off GOBIN="$RUNNER_TEMP" go install github.com/UnicoLab/goguardian/cmd/guardgo@v__VERSION__
+      - name: Verify the actual merge and its resulting code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          MERGED: ${{ github.event.pull_request.merge_commit_sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: '"$RUNNER_TEMP/guardgo" delivery --phase after --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$MERGED" --policy-ref "$BASE" --out "$RUNNER_TEMP/delivery.json"'
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: delivery-after-merge
+          path: ${{ runner.temp }}/delivery.json
+          retention-days: 14

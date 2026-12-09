@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/UnicoLab/goguardian/internal/guard"
@@ -60,6 +61,19 @@ func policyCommand(args []string, out, errOut io.Writer) int {
 			return fail(err)
 		}
 		return 0
+	}
+	explicit := false
+	f.Visit(func(opt *flag.Flag) {
+		if opt.Name == "config" {
+			explicit = true
+		}
+	})
+	if !explicit {
+		root, _, err := projectRoot(".")
+		if err != nil {
+			return fail(err)
+		}
+		*cfg = filepath.Join(root, activeFile)
 	}
 	base, err := guard.LoadPolicy(*cfg)
 	if err != nil {

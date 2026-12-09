@@ -3,30 +3,20 @@ title: Documentation
 weight: 1
 ---
 
-GoGuardian is a programmable engineering control plane for AI-assisted development. It lets you define your project's architectural and behavioral expectations and independently evaluate a candidate change against them.
+**Start in a project folder and run `guardgo check`.** It looks at your files and tells you which rules need attention. You can try it before creating a configuration.
 
-## Start here
+[Follow your first check]({{< relref "/docs/start/quickstart" >}}) to add one rule, see a finding, and fix it.
 
-- [Install GoGuardian]({{< relref "/docs/start/installation" >}}) — native binary, source, Python and npm distributions.
-- [First repository in ten minutes]({{< relref "/docs/start/quickstart" >}}) — discover, configure, check, review.
-- [How the engine works]({{< relref "/docs/start/concepts" >}}) — distinguish guidance, static rules and independent acceptance.
+## What do you want to do next?
 
-- [Build rules in the browser or terminal]({{< relref "/docs/start/workspaces" >}})
-- [Connect to local models with oMLX]({{< relref "/docs/guides/local-models" >}})
+| I want to… | Go here |
+|---|---|
+| Get the command on my machine | [Install GoGuardian]({{< relref "/docs/start/installation" >}}) |
+| Add a rule without editing configuration | [Use the visual rule composer]({{< relref "/docs/start/workspaces" >}}) |
+| Save a report or use a teammate’s policy | [Everyday commands]({{< relref "/docs/start/everyday" >}}) |
+| Check each pull request | [Add GitHub Actions]({{< relref "/docs/guides/project-ci" >}}) |
+| Use an AI model on my Mac | [Connect oMLX]({{< relref "/docs/guides/local-models" >}}) |
 
-## Build your engineering constitution
+## When you need more control
 
-- [Policy lifecycle]({{< relref "/docs/guides/policy-lifecycle" >}}) — Policy Studio, rule tests and simulation.
-- [Standards as code]({{< relref "/docs/guides/engineering-standards" >}}) — preferred libraries and approved abstractions.
-- [Component contracts]({{< relref "/docs/guides/component-contracts" >}}) — folder structure, prompts and tests.
-- [Language recipes]({{< relref "/docs/guides/recipes" >}}) — Python, Go and Next.js examples.
-
-## Trust an autonomous workflow
-
-- [Agent, Git & CI integration]({{< relref "/docs/guides/integrations" >}})
-- [Independent task acceptance]({{< relref "/docs/guides/task-acceptance" >}})
-- [Security and trust model]({{< relref "/docs/reference/security" >}})
-
-## Reference
-
-The [CLI reference]({{< relref "/docs/reference/cli" >}}) and [policy catalog]({{< relref "/docs/reference/rules" >}}) are versioned with the source. Read the [release verification and known limits]({{< relref "/docs/maintain/verification" >}}) before relying on a release.
+[Language presets]({{< relref "/docs/guides/recipes" >}}) cover common team conventions. [Follow an agent delivery]({{< relref "/docs/guides/delivery" >}}) to verify a commit, pull request, and merge. [Independent validation]({{< relref "/docs/guides/task-acceptance" >}}) is for teams that need proof a separate test runner passed. The [command reference]({{< relref "/docs/reference/cli" >}}) lists the available switches. None of these are prerequisites for your first check.

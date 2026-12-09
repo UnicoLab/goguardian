@@ -5,11 +5,10 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"golang.org/x/term"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 
@@ -34,6 +33,8 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 	from := f.String("from", "", "old policy file (policy-diff, simulate); read from --policy-ref if supplied")
 	failOnChange := f.Bool("fail-on-change", false, "exit 1 for any decoded-policy change (policy-diff/simulate only)")
 	to := f.String("to", "", "proposed policy file (policy-diff, simulate)")
+	withResults := f.Bool("with-results", false, "include a static result snapshot in standalone Studio HTML")
+	serve := f.Bool("serve", false, "serve interactive Studio on loopback and print its URL")
 	openPage := f.Bool("open", false, "open the local Policy Studio in your default browser")
 	output := f.String("out", "", "new output file for onboard, studio or tui (never overwrite)")
 	lab := f.String("manifest", "", "rule lab manifest JSON; fixtures relative to its directory")
@@ -49,7 +50,9 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 		}
 		return 2
 	}
-	if f.NArg() != 0 {
+	if (cmd == "simulate" || cmd == "policy-diff") && f.NArg() == 1 && *to == "" {
+		*to = f.Arg(0)
+	} else if f.NArg() != 0 {
 		return fail(fmt.Errorf("unexpected positional arguments"))
 	}
 	if cmd == "studio" && *format == "json" {
@@ -78,18 +81,29 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 		}
 		return 0
 	}
-	root, e := filepath.Abs(*rootArg)
+	root, inGit, e := projectRoot(*rootArg)
 	if e != nil {
 		return fail(e)
 	}
-	root, e = filepath.EvalSymlinks(root)
-	if e != nil {
-		return fail(e)
+	if *withResults && cmd != "studio" {
+		return fail(fmt.Errorf("--with-results is for studio"))
 	}
-	gitRoot, ge := guard.GitRoot(root)
-	inGit := ge == nil
-	if inGit {
-		root = gitRoot
+	if *serve && cmd != "studio" {
+		return fail(fmt.Errorf("--serve is for studio"))
+	}
+	if cmd == "studio" {
+		writable := !*withResults && *output == "" && *refArg == "" && *headArg == "" && *cfg == activeFile && *format == "text"
+		if *serve && !writable {
+			return fail(fmt.Errorf("--serve uses the working directory and its project policy; omit snapshot, output and config options"))
+		}
+		dst, _ := out.(*os.File)
+		terminal := dst != nil && term.IsTerminal(int(dst.Fd()))
+		if writable && (*serve || *openPage || terminal) {
+			if e := serveStudio(root, inGit, *openPage || (!*serve && terminal), out, errOut); e != nil {
+				return fail(e)
+			}
+			return 0
+		}
 	}
 	local := func(p string) string {
 		if filepath.IsAbs(p) {
@@ -106,8 +120,11 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 		return p, raw, e
 	}
 	if cmd == "policy-diff" || cmd == "simulate" {
-		if *from == "" || *to == "" {
-			return fail(fmt.Errorf("--from and --to are required"))
+		if *from == "" {
+			*from = activeFile
+		}
+		if *to == "" {
+			*to = draftFile
 		}
 		var a guard.Policy
 		var ar []byte
@@ -436,6 +453,9 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 			target := *output
 			if target == "" {
 				target = "draft.guardgo.json"
+				if trust == nil && *headArg == "" && *cfg == activeFile {
+					target = draftFile
+				}
 			}
 			err := runTerminal(p, d, s, root, local(target), source)
 			if err != nil {
@@ -443,9 +463,20 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 			}
 			return 0
 		}
+		var preview *guard.Report
+		if *withResults {
+			if len(p.Analysis.Plugins) > 0 {
+				return fail(fmt.Errorf("standalone previews cannot run executable analysis plugins"))
+			}
+			rep := guard.Run(p, s, nil, nil, guard.Options{StaticOnly: true})
+			rep.Index = nil
+			rep.Edges = nil
+			rep.Packages = nil
+			preview = &rep
+		}
 		if *openPage || *output != "" {
 			var html bytes.Buffer
-			if e := writeStudio(&html, p, d, source, sha); e != nil {
+			if e := studioPage(&html, p, d, source, sha, nil, preview); e != nil {
 				return fail(e)
 			}
 			var name string
@@ -463,23 +494,13 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 			}
 			fmt.Fprintln(out, name)
 			if *openPage {
-				var opener *exec.Cmd
-				switch runtime.GOOS {
-				case "darwin":
-					opener = exec.Command("open", name)
-				case "windows":
-					opener = exec.Command("rundll32", "url.dll,FileProtocolHandler", name)
-				default:
-					opener = exec.Command("xdg-open", name)
+				if err := openBrowser(name); err != nil {
+					return fail(err)
 				}
-				if err := opener.Start(); err != nil {
-					return fail(fmt.Errorf("open %s in a browser: %w", name, err))
-				}
-				_ = opener.Process.Release()
 			}
 			return 0
 		}
-		if e := writeStudio(out, p, d, source, sha); e != nil {
+		if e := studioPage(out, p, d, source, sha, nil, preview); e != nil {
 			return fail(e)
 		}
 		return 0
