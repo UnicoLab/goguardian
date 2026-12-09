@@ -4,14 +4,14 @@
 
 Give your project a few rules and check them from the terminal or browser. For example, require a contributor guide, keep a package independent, or use your team’s logging library.
 
-[**Try the browser demo**](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [**Your first check**](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/) · [**Download v1.1.0**](https://github.com/UnicoLab/goguardian/releases/tag/v1.1.0)
+[**Try the browser demo**](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [**Your first check**](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/) · [**Download v1.1.1**](https://github.com/UnicoLab/goguardian/releases/tag/v1.1.1)
 
 ## 🚀 Start in your project folder
 
 [Install a native executable](docs/DISTRIBUTION.md), or install with Go 1.23+:
 
 ```sh
-go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.1.0
+go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.1.1
 ```
 
 Open a terminal in your project and run:

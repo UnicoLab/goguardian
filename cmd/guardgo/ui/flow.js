@@ -83,4 +83,6 @@ $("flow-sim").onclick=()=>task(async()=>{const phase=$("flow-phase").value,facts
  flowResult=live?(await api("flow",{policy:draft,phase,facts})).trace:offlineTrace(flowData(),phase,facts);flowAt=JSON.stringify(draft);flowProvenance="Practice · simulated facts";renderFlow();notice("Simulation finished. CI uses independent GitHub evidence.","success");});
 if(live)$("flow-last").onclick=()=>task(async()=>{const r=await api("last-delivery",{});flowResult=r.trace;flowAt="";flowProvenance="Saved local report · "+r.commit.slice(0,12)+(r.pull_request?" · PR #"+r.pull_request:"");drawFlowTrace();notice("Opened the last CLI report. A saved report does not authorize a merge.");});
 new ResizeObserver(flowWires).observe($("flow-map"));
-if(location.hash==="#flow")navigate("flow");
+function openLinkedFlow(){if(location.hash==="#flow")navigate("flow");}
+window.addEventListener("hashchange",openLinkedFlow);
+openLinkedFlow();
