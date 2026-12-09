@@ -1,10 +1,15 @@
 {
-  "latest": "v1.0.0",
+  "latest": "v1.1.0",
   "versions": [
     {
       "version": "v1.0.0",
       "ref": "docs/v1.0.0",
       "commit": "225596d3211e02f0975d150fd63c6764575251dd"
+    },
+    {
+      "version": "v1.1.0",
+      "ref": "docs/v1.1.0",
+      "commit": "b9e5197241ad97640c6deb446deef6cf3ad60d54"
     }
   ]
 }
