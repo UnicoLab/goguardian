@@ -1,4 +1,9 @@
-# GoGuardian 1.1.0
+# GoGuardian 1.1.1
+
+The delivery map now scrolls inside its own panel on phones. The editor and surrounding controls stay within the screen width. Opening a link to the flow also works when the same editor is already open. Regression tests exercise both live Studio and the offline example at 320, 375 and 430 pixels.
+
+## Included from v1.1.0
+
 
 This release shortens the path from opening a folder to seeing a useful result.
 
@@ -12,4 +17,4 @@ This release shortens the path from opening a folder to seeing a useful result.
 
 Existing JSON policies and stdout-based automation remain supported. `studio --out studio.html` still produces a portable offline editor. The project’s active file remains `.guardgo.json`.
 
-[Install](https://unicolab.github.io/goguardian/latest/docs/start/installation/) · [Try the editor](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [Previous release](https://github.com/UnicoLab/goguardian/releases/tag/v1.0.0)
+[Install](https://unicolab.github.io/goguardian/latest/docs/start/installation/) · [Try the editor](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [Previous release](https://github.com/UnicoLab/goguardian/releases/tag/v1.1.0)

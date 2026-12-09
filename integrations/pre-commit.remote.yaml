@@ -1,6 +1,6 @@
 # Example only: requires the private repo and tag to exist, plus Git credentials.
 repos:
   - repo: https://github.com/UnicoLab/goguardian
-    rev: v1.1.0
+    rev: v1.1.1
     hooks:
       - id: guardgo

@@ -17,7 +17,7 @@ import (
 	"github.com/UnicoLab/goguardian/internal/guard"
 )
 
-const version = "1.1.0"
+const version = "1.1.1"
 const starter = `{
   "version": 1,
   "project": "my-project",

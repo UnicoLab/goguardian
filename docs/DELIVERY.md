@@ -1,6 +1,6 @@
 # Check an agent’s delivery
 
-[Try the sample flow in your browser](https://unicolab.github.io/goguardian/versions/v1.1.0/demo/policy-studio.html#flow), or open **Delivery flow** in your local Studio. Follow the green Yes branch from the commit to **Allow delivery**. A dashed No branch leads to **Hold delivery**. Click a node to inspect or change its connections.
+[Try the sample flow in your browser](https://unicolab.github.io/goguardian/versions/v1.1.1/demo/policy-studio.html#flow), or open **Delivery flow** in your local Studio. Follow the green Yes branch from the commit to **Allow delivery**. A dashed No branch leads to **Hold delivery**. Click a node to inspect or change its connections.
 
 ## Try a failure first
 
@@ -41,3 +41,10 @@ For a private repository, export a read-only `GH_TOKEN` or `GITHUB_TOKEN` with r
 A practice trace uses the sample facts you selected. The CLI and CI obtain their own evidence. A downloaded JSON report is a record of a run. GitHub account attribution alone cannot prove which person or AI process wrote the code. Passing the delivery gate also leaves external tests, deployment and [signed task acceptance](TASK_ACCEPTANCE.md) separate.
 
 This integration reads pull requests from GitHub.com and never commits, opens a PR or merges one on an agent’s behalf. Teams that must defend against edits to the workflow itself should enforce the check independently, for example with an organization-required workflow controlled outside the candidate branch.
+
+
+## See it running on GoGuardian
+
+[Pull request #5](https://github.com/UnicoLab/goguardian/pull/5) enabled the gate in this repository. Open its [before-merge check](https://github.com/UnicoLab/goguardian/actions/runs/48418913049) or [after-merge audit](https://github.com/UnicoLab/goguardian/actions/runs/48419468386) to inspect the recorded decisions.
+
+This repository requires **Project policy** alongside its eight release checks. It also protects its own policy file. A deliberate change to that protected policy needs a separately authorized maintainer promotion. Changing the candidate’s copy cannot approve itself.

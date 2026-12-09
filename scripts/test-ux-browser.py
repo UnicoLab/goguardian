@@ -82,6 +82,15 @@ with sync_playwright() as pw:
             page.keyboard.press("Escape")
             assert not page.locator("#wizard").is_visible()
         page.screenshot(path=str(demo / ("mobile-" + filename.replace(".html", ".png"))))
+    page.goto((demo / "policy-studio.html").as_uri()+"#flow")
+    page.locator("#flow-section").wait_for(state="visible")
+    for width in (320,375,430):
+        page.set_viewport_size({"width":width,"height":812})
+        assert page.locator("#flow-section").is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator(".flow-map-wrap").evaluate("e => e.scrollWidth > e.clientWidth")
+    page.locator("#flow-sim").click()
+    assert "Allow delivery" in page.locator("#flow-trace").inner_text()
     assert not errors, errors
     assert not network, network
     browser.close()
