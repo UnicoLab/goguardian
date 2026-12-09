@@ -1,0 +1,51 @@
+"""Exercise the Hugo preview at its configured project prefix in Chromium."""
+import argparse
+import mimetypes
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+from playwright.sync_api import sync_playwright
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("site", type=Path)
+parser.add_argument("--screenshots", type=Path)
+args = parser.parse_args()
+root = args.site.resolve()
+base = "https://preview.invalid/goguardian/"
+errors = []
+
+def serve(route):
+    url = urlsplit(route.request.url)
+    if url.netloc != "preview.invalid" or not url.path.startswith("/goguardian/"):
+        errors.append("Unexpected request: " + route.request.url)
+        return route.abort()
+    target = (root / unquote(url.path[len("/goguardian/"):])).resolve()
+    if target.is_dir(): target /= "index.html"
+    if not target.is_relative_to(root) or not target.is_file():
+        errors.append("Missing local file: " + url.path)
+        return route.fulfill(status=404, body="missing")
+    route.fulfill(path=target, content_type=mimetypes.guess_type(target)[0] or "application/octet-stream")
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={"width": 1380, "height": 900}, color_scheme="light")
+    page.route("**/*", serve)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base)
+    assert "Project rules" in page.locator("h1").inner_text()
+    if args.screenshots: page.screenshot(path=str(args.screenshots / "docs-desktop.png"))
+    page.get_by_role("link", name="Start the tutorial").click()
+    assert page.url.endswith("/docs/start/quickstart/")
+    page.locator(".hextra-search-trigger:visible").first.click()
+    page.locator(".hextra-search-input:visible").fill("oMLX")
+    page.locator('.hextra-search-results a[href*="/local-models/"]:visible').first.click(timeout=10000)
+    assert page.url.split("#")[0].endswith("/docs/guides/local-models/")
+    page.set_viewport_size({"width": 375, "height": 812})
+    page.goto(base)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if args.screenshots: page.screenshot(path=str(args.screenshots / "docs-mobile.png"))
+    page.get_by_role("link", name="Try the editor").click()
+    page.locator("#recipes button").first.click()
+    assert page.locator("#wizard-path").is_visible()
+    assert not errors, errors
+    browser.close()
+print("PASS · tutorial navigation, live search result, mobile homepage, interactive sample")

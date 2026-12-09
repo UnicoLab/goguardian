@@ -1,70 +1,64 @@
-# Private repo does NOT imply private GitHub Pages. Publish only after
-# explicitly reviewing content, Pages access control and the authorized URL.
 name: Documentation
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: 'Publish reviewed docs to the explicitly authorized Pages site'
-        type: boolean
-        required: true
-        default: false
 permissions:
   contents: read
 jobs:
   build:
+    name: Build and check documentation
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version-file: .go-version
           cache: false
-      - uses: peaceiris/actions-hugo@v3
-        with:
-          hugo-version: '0.167.0'
-          extended: true
-      - name: Validate content pipeline and current docs preview
+      - run: ./scripts/install-hugo-ci.sh
+      - run: make docs-lint docs-test
+      - name: Render proposed content and check project-site links
         run: |
-          set -euo pipefail
-          hugo version
-          make docs-lint docs-test
-          go run ./tools/docsite preview --out "$RUNNER_TEMP/docs-preview" --base-url https://example.invalid/goguardian/
-      - name: Upload preview for review (does not publish)
-        uses: actions/upload-artifact@v4
+          go run ./tools/docsite preview --out "$RUNNER_TEMP/preview" --base-url https://preview.invalid/goguardian/
+          python3 scripts/check-site.py "$RUNNER_TEMP/preview" https://preview.invalid/goguardian/
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          name: docs-preview
-          path: ${{ runner.temp }}/docs-preview
-          if-no-files-found: error
-      - name: Require explicit publication opt-in and build pinned versions
-        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+          python-version: '3.13'
+      - name: Exercise search, mobile navigation and the linked editor
+        run: |
+          python -m pip install -r scripts/requirements-browser.txt
+          python -m playwright install --with-deps chromium --only-shell
+          python scripts/test-docs-browser.py "$RUNNER_TEMP/preview"
+      - name: Read Pages URL
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Rebuild the pinned documentation catalog
         env:
-          PUBLISH_ENABLED: ${{ vars.DOCS_PUBLISH_ENABLED }}
-          BASE_URL: ${{ vars.DOCS_BASE_URL }}
+          PAGES_URL: ${{ steps.pages.outputs.base_url || 'https://preview.invalid/goguardian/' }}
         run: |
-          set -euo pipefail
-          if [[ "$PUBLISH_ENABLED" != true || "$BASE_URL" != https://* ]]; then
-            echo 'Publication disabled or authorized HTTPS DOCS_BASE_URL not configured.' >&2
-            exit 1
-          fi
-          go run ./tools/docsite build --out "$RUNNER_TEMP/pages" --base-url "$BASE_URL"
-      - name: Upload reviewed Pages artifact
-        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && vars.DOCS_PUBLISH_ENABLED == 'true'
-        uses: actions/upload-pages-artifact@v3
+          go run ./tools/docsite build --out "$RUNNER_TEMP/pages" --base-url "$PAGES_URL"
+          python3 scripts/check-site.py "$RUNNER_TEMP/pages" "$PAGES_URL"
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ runner.temp }}/pages
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && vars.DOCS_PUBLISH_ENABLED == 'true'
+    name: Publish to GitHub Pages
     needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
-      group: goguardian-docs-pages
+      group: documentation-pages
       cancel-in-progress: false
     permissions:
       pages: write
@@ -73,6 +67,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy reviewed documentation
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

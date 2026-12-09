@@ -1,5 +1,18 @@
 # CLI reference
 
+## First commands
+
+| Task | Command |
+|---|---|
+| Open the guided browser editor | `guardgo studio --open` |
+| Generate the editor on a headless host | `guardgo studio --out studio.html` |
+| Open the terminal workspace | `guardgo tui [--out draft.guardgo.json]` |
+| List available local models | `guardgo models --provider openai [--endpoint http://127.0.0.1:8000/v1]` |
+| Ask a chat model for a reviewed-by-human proposal | `guardgo brain --provider openai --model <id>` |
+
+See [guided workspaces](WORKSPACES.md) and [the oMLX tutorial](LOCAL_MODELS.md). Native Ollama uses the default provider. The provider and endpoint flags also apply to model-backed `similar` and `duplicates`.
+
+
 The binary is `guardgo`. This reference covers RC.4. Use `guardgo <command> --help` for all command-specific flags.
 
 ## Commands

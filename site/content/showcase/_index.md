@@ -4,7 +4,7 @@ weight: 2
 toc: false
 ---
 
-The screenshots below come from the actual RC.4 interfaces, using a synthetic Python research-agent repository. They are not a live connected project or a production performance benchmark.
+The screenshots below come from the released interfaces, using a synthetic Python research-agent repository. They are not a live connected project or a production performance benchmark.
 
 {{< gg-showcase >}}
 

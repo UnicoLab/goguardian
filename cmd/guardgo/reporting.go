@@ -1,10 +1,8 @@
 package main
 
 import (
-	_ "embed"
 	"encoding/json"
 	"fmt"
-	"html/template"
 	"io"
 	"net/url"
 	"sort"
@@ -264,7 +262,7 @@ func reportContext(raw []byte, trust, head string, static, changed, warnings boo
 func renderReview(w io.Writer, format string, v ReviewView) error {
 	switch format {
 	case "html":
-		return reviewTemplate.Execute(w, v)
+		return uiTemplates.ExecuteTemplate(w, "review.html", v)
 	case "markdown":
 		return markdownReport(w, v)
 	case "sarif":
@@ -272,8 +270,3 @@ func renderReview(w io.Writer, format string, v ReviewView) error {
 	}
 	return fmt.Errorf("unsupported report format %q", format)
 }
-
-//go:embed ui/review.html
-var reviewHTML string
-
-var reviewTemplate = template.Must(template.New("review").Funcs(template.FuncMap{"status": statusFor}).Parse(reviewHTML))

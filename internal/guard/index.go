@@ -156,8 +156,19 @@ func outsideRepository(root, executable string) error {
 	if err != nil {
 		return err
 	}
+	root, err = filepath.Abs(root)
+	if err != nil {
+		return err
+	}
+	root, err = filepath.EvalSymlinks(root)
+	if err != nil {
+		return err
+	}
 	rel, err := filepath.Rel(root, resolved)
-	if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+	if err != nil {
+		return err
+	}
+	if rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return fmt.Errorf("trusted parser must be installed outside candidate repository")
 	}
 	return nil

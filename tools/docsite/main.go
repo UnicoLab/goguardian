@@ -127,6 +127,13 @@ func previewIdentity(repo string, c Catalog) (string, error) {
 	} else if !os.IsNotExist(err) {
 		return "", err
 	}
+	// GitHub source archives expand this marker even for the first snapshot,
+	// whose own commit cannot be embedded in the catalog before it exists.
+	if raw, err := os.ReadFile(filepath.Join(repo, "site", "archive-commit")); err == nil {
+		if sha := strings.TrimSpace(string(raw)); shaRE.MatchString(sha) {
+			return sha, nil
+		}
+	}
 	for _, v := range c.Versions {
 		if v.Version == c.Latest && shaRE.MatchString(v.Commit) {
 			return v.Commit, nil

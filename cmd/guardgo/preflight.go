@@ -74,6 +74,26 @@ func preflightCommand(args []string, in io.Reader, out, errOut io.Writer, hook b
 	if e != nil {
 		return fail(e)
 	}
+	// Git returns the physical checkout path. Map a logical checkout alias
+	// (such as macOS /var) to that root, preserving symlinks inside it for
+	// the Lstat checks below. New target files need not exist.
+	logical, e := filepath.Abs(*rootArg)
+	if e != nil {
+		return fail(e)
+	}
+	alias := root
+	for dir := logical; ; dir = filepath.Dir(dir) {
+		physical, err := filepath.EvalSymlinks(dir)
+		if err == nil && physical == root {
+			alias = dir
+		}
+		if filepath.Dir(dir) == dir {
+			break
+		}
+	}
+	if suffix, err := filepath.Rel(alias, target); err == nil && filepath.IsLocal(suffix) {
+		target = filepath.Join(root, suffix)
+	}
 	rel, e := filepath.Rel(root, target)
 	if e != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return fail(fmt.Errorf("target outside repository"))

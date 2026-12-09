@@ -1,90 +1,47 @@
-# Dispatch only on an approved, protected v* tag. Configure the release-signing
-# environment with independent reviewers and restricted deployment refs first.
-name: Build and sign private release
+name: Release
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  build:
+  checks:
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    uses: ./.github/workflows/test.yml
+  packages:
+    needs: checks
+    uses: ./.github/workflows/packages.yml
+  publish:
+    needs: packages
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Test and build approved tag
-        run: |
-          set -euo pipefail
-          npm install --global --ignore-scripts typescript@5.8.3
-          export GUARDGO_TYPESCRIPT="$(npm root -g)/typescript/lib/typescript.js"
-          go vet ./...
-          go test -race -count=1 ./...
-          make build
-          test "v$(./bin/guardgo version)" = "$GITHUB_REF_NAME"
-          make release
-          python3 scripts/package-release.py --version "${GITHUB_REF_NAME#v}"
-          (cd dist && sha256sum -c SHA256SUMS)
-      - name: Verify Linux wheel and npm package
-        run: ./scripts/test-packages.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-assets
-          path: dist/
-          if-no-files-found: error
-  sign-and-draft:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: release-signing
+    timeout-minutes: 15
     permissions:
       contents: write
+      attestations: write
+      id-token: write
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-assets
-          path: dist/
-      - name: Build trusted signing command
-        run: make build
-      - name: Sign release manifest
-        env:
-          PRIVATE_KEY: ${{ secrets.RELEASE_ED25519_PRIVATE_KEY }}
-          PUBLIC_KEY: ${{ vars.RELEASE_ED25519_PUBLIC_KEY }}
-        run: |
-          set -euo pipefail
-          test -n "$PRIVATE_KEY"; test -n "$PUBLIC_KEY"
-          umask 077
-          key=$(mktemp); pub=$(mktemp)
-          trap 'rm -f "$key" "$pub"' EXIT
-          printf '%s\n' "$PRIVATE_KEY" > "$key"
-          printf '%s\n' "$PUBLIC_KEY" > "$pub"
-          ./bin/guardgo release-sign --dir dist --key "$key"
-          ./bin/guardgo release-verify --dir dist --key "$pub"
-      - name: Create draft release (no public registries)
+          path: dist
+      - run: cd dist && sha256sum --strict -c SHA256SUMS
+      - name: Attest the downloadable files and checksum manifest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Publish verified files together
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           set -euo pipefail
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo 'Release already exists; refusing overwrite' >&2; exit 1
-          fi
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/docs/RELEASE.md?ref=$GITHUB_SHA" > "$RUNNER_TEMP/notes.md"
           extra=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then extra+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" --verify-tag --draft "${extra[@]}" \
-            --title "GoGuardian $GITHUB_REF_NAME" --generate-notes dist/*
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft "${extra[@]}" \
+            --title "GoGuardian $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" dist/*
+          gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft=false

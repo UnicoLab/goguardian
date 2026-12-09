@@ -33,3 +33,7 @@ docs-preview:
 
 docs-build:
 	go run ./tools/docsite build --out "$(DOCS_OUT)" --base-url "$(DOCS_BASE_URL)"
+
+.PHONY: refresh-demo
+refresh-demo:
+	./scripts/refresh-demo.sh

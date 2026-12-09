@@ -65,7 +65,7 @@ A maintainer may use a narrowly scoped exception for a necessary change (e.g. a 
 ```json
 {
   "rule": "TEST.MODIFIED",
-  "path": "internal/reasoning/verify_test.go",
+  "path": "internal/catalog/item_test.go",
   "fingerprint": "REPLACE_WITH_EXACT_64_CHARACTER_SHA256",
   "reason": "Approved test refactor, review ticket ENG-42",
   "expires": "2027-01-15"

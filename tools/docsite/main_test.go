@@ -284,3 +284,13 @@ func TestRealRepositoryContentPreparation(t *testing.T) {
 		t.Fatal("raw logs were copied")
 	}
 }
+
+func TestSourceArchiveCommitMarker(t *testing.T) {
+	r := t.TempDir()
+	sha := strings.Repeat("b", 40)
+	put(t, r, "site/archive-commit", sha+"\n")
+	got, err := previewIdentity(r, Catalog{})
+	if err != nil || got != sha {
+		t.Fatal(got, err)
+	}
+}

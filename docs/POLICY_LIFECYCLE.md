@@ -1,6 +1,8 @@
-# Policy lifecycle and maintainer UX (RC.4)
+# Policy lifecycle
 
 GoGuardian separates **draft authoring**, **policy verification**, **code validation**, and **task acceptance**. None of the new authoring/reporting tools changes approved policy, installs hooks, executes candidate validation commands, or writes generated source code. The only explicit write is `onboard --out`, which creates a new file without overwriting an existing one. Browser export is user initiated.
+
+For a first policy, follow the [guided browser or terminal walkthrough](WORKSPACES.md).
 
 ## 1. Discover, choose, customize
 

@@ -1,7 +1,7 @@
 {
   "baseURL": "http://localhost:1313/",
   "title": "GoGuardian",
-  "languageCode": "en-us",
+  "locale": "en-US",
   "defaultContentLanguage": "en",
   "enableRobotsTXT": false,
   "disableKinds": [
@@ -98,7 +98,8 @@
       "type": "flexsearch",
       "flexsearch": {
         "index": "content",
-        "version": "0.8.143"
+        "version": "0.8.143",
+        "js": "vendor/flexsearch/flexsearch.bundle.min.js"
       }
     },
     "footer": {

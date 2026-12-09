@@ -1,24 +1,12 @@
-<section class="gg-hero">
-  <div>
-    <p class="gg-kicker">UnicoLab · Engineering governance</p>
-    <h1>Let agents code.<br>Keep control.</h1>
-    <p class="gg-lede">Turn your engineering expectations into executable standards. Guide every developer and coding agent, then independently verify every change before it is accepted.</p>
-    <div class="gg-actions">
-      <a class="gg-primary" href="{{ (site.GetPage "/docs/start/quickstart").RelPermalink }}">Get started →</a>
-      <a href="{{ (site.GetPage "/showcase").RelPermalink }}">See it in action</a>
-    </div>
-    <p class="gg-note">{{ site.Params.docsversion }} · One Go engine · Go, Python, TypeScript and polyglot projects.<br>Local-first validation. Optional AI advice. Independently controlled acceptance.</p>
-  </div>
-  <div class="gg-terminal" aria-label="Illustrative validation report based on the RC.4 demo">
-    <div class="gg-terminal-header"><span>GUARDGO / INDEPENDENT REVIEW</span><span>DEMO</span></div>
-    <pre>$ guardgo review --format markdown
-<span class="gg-ok">✓</span> Policy evaluated against candidate
-<span class="gg-fail">✗</span> COMP.REQUIRED · missing prompt
-<span class="gg-fail">✗</span> STD.PY_LANGGRAPH · missing API
-<span class="gg-fail">✗</span> STD.PY_LOGURU · forbidden import
-<span class="gg-pending">…</span> Ruff · pytest · evidence pending
-
-<span class="gg-fail">BLOCKED</span> — repair before acceptance</pre>
-    <p class="gg-note">Illustrative excerpt from a deliberately non-compliant demo; static checks do not prove behavioral correctness.</p>
-  </div>
+<section class="gg-hero"><div class="gg-copy"><p class="gg-kicker"><span></span> GoGuardian / Developer guide</p>
+<h1>Project rules<br>you can <em>run.</em></h1>
+<p class="gg-lede">Give your team and coding agents one rulebook. Build a policy, check the change, and see exactly what still needs to pass.</p>
+<div class="gg-actions"><a class="gg-primary" href="{{ (site.GetPage "/docs/start/quickstart").RelPermalink }}">Start the tutorial <span aria-hidden="true">→</span></a><a href="{{ "demo/policy-studio.html" | relURL }}">Try the editor <span aria-hidden="true">↗</span></a></div>
+<p class="gg-note">Local-first CLI <span>·</span> {{ site.Params.docsversion }}</p></div>
+<div class="gg-example"><div class="gg-example-head"><span>POLICY PREVIEW</span><span class="gg-light">● &nbsp; SAMPLE</span></div>
+<div class="gg-example-body"><div class="gg-stamp">01 / RULE</div><h2>Require a contributor guide</h2><p>Every repository includes instructions for its contributors.</p><pre><code><span>{</span>
+  <b>"required_paths"</b>: [
+    <i>"CONTRIBUTING.md"</i>
+  ]
+<span>}</span></code></pre><div class="gg-result"><span>Missing file</span><small>1 finding</small></div></div></div>
 </section>

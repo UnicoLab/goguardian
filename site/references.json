@@ -84,18 +84,6 @@
     "weight": 10
   },
   {
-    "source": "RELEASE_RC4.md",
-    "page": "docs/maintain/release-rc4",
-    "title": "RC.4 release notes",
-    "weight": 20
-  },
-  {
-    "source": "PUBLISH_PRIVATE.md",
-    "page": "docs/maintain/private-repo",
-    "title": "Private repository publishing",
-    "weight": 30
-  },
-  {
     "source": "DOCUMENTATION.md",
     "page": "docs/maintain/documentation",
     "title": "Documentation & versioned deployment",
@@ -106,5 +94,23 @@
     "page": "docs/maintain/docs-verification",
     "title": "Documentation verification",
     "weight": 50
+  },
+  {
+    "source": "WORKSPACES.md",
+    "page": "docs/start/workspaces",
+    "title": "Guided setup in Studio and the terminal",
+    "weight": 25
+  },
+  {
+    "source": "LOCAL_MODELS.md",
+    "page": "docs/guides/local-models",
+    "title": "Run local models with oMLX",
+    "weight": 4
+  },
+  {
+    "source": "RELEASE.md",
+    "page": "docs/maintain/release",
+    "title": "Version 1.0.0 release notes",
+    "weight": 5
   }
 ]

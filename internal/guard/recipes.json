@@ -1,0 +1,231 @@
+[
+  {
+    "title": "Require a file",
+    "description": "Report a missing document, test fixture or configuration file.",
+    "section": "required_paths",
+    "fields": [
+      {
+        "key": "path",
+        "label": "File to require",
+        "value": "README.md"
+      }
+    ],
+    "pack": {
+      "required_paths": [
+        "@path"
+      ]
+    }
+  },
+  {
+    "title": "Protect a path",
+    "description": "Flag changes to a file or folder when compared with a trusted base.",
+    "section": "protected_paths",
+    "fields": [
+      {
+        "key": "path",
+        "label": "Path to protect",
+        "value": ".github/workflows/**"
+      }
+    ],
+    "pack": {
+      "protected_paths": [
+        "@path"
+      ]
+    }
+  },
+  {
+    "title": "Add team guidance",
+    "description": "Give contributors a written instruction with a reason.",
+    "section": "standards",
+    "fields": [
+      {
+        "key": "instruction",
+        "label": "What should contributors do?",
+        "value": "Add a test for changed behavior."
+      },
+      {
+        "key": "reason",
+        "label": "Why does it matter?",
+        "value": "Cover the change with a repeatable check."
+      }
+    ],
+    "pack": {
+      "standards": [
+        {
+          "id": "@id",
+          "instruction": "@instruction",
+          "reason": "@reason",
+          "severity": "advisory"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Block an import",
+    "description": "Report use of a specific library in the selected files.",
+    "section": "standards",
+    "fields": [
+      {
+        "key": "language",
+        "label": "Language",
+        "value": "go",
+        "options": [
+          "go",
+          "python",
+          "typescript"
+        ]
+      },
+      {
+        "key": "module",
+        "label": "Import to block",
+        "value": "log"
+      },
+      {
+        "key": "scope",
+        "label": "Files to check",
+        "value": "**"
+      },
+      {
+        "key": "instruction",
+        "label": "What should the author do instead?",
+        "value": "Use the approved logging library."
+      },
+      {
+        "key": "severity",
+        "label": "When found",
+        "value": "error",
+        "options": [
+          "error",
+          "warning"
+        ]
+      }
+    ],
+    "pack": {
+      "languages": [
+        "@language"
+      ],
+      "standards": [
+        {
+          "id": "@id",
+          "instruction": "@instruction",
+          "reason": "Use the library approved by the team.",
+          "severity": "@severity",
+          "language": "@language",
+          "paths": [
+            "@scope"
+          ],
+          "forbid": [
+            {
+              "kind": "import",
+              "module_regex": "@modulePattern"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "title": "Define a component",
+    "description": "Require a file inside each matching feature or service directory.",
+    "section": "component_contracts",
+    "fields": [
+      {
+        "key": "root",
+        "label": "Component folders",
+        "value": "src/features/*"
+      },
+      {
+        "key": "file",
+        "label": "Required file in each folder",
+        "value": "README.md"
+      }
+    ],
+    "pack": {
+      "component_contracts": [
+        {
+          "id": "@id",
+          "roots": [
+            "@root"
+          ],
+          "severity": "error",
+          "required": [
+            {
+              "id": "required-file",
+              "any_of": [
+                "@file"
+              ],
+              "non_empty": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "title": "Add a validation check",
+    "description": "Describe a command for your independent test runner. Adding it never runs it.",
+    "section": "validation_checks",
+    "fields": [
+      {
+        "key": "description",
+        "label": "Check name",
+        "value": "Go tests"
+      },
+      {
+        "key": "program",
+        "label": "Executable",
+        "value": "go"
+      },
+      {
+        "key": "args",
+        "label": "Arguments (comma separated)",
+        "value": "test, ./...",
+        "optional": true
+      }
+    ],
+    "pack": {
+      "validation_checks": [
+        {
+          "id": "@id",
+          "description": "@description",
+          "command": "@command",
+          "timeout_seconds": 120
+        }
+      ]
+    }
+  },
+  {
+    "title": "Define a layer",
+    "description": "Group a set of directories and list which other layers they may import.",
+    "section": "layers",
+    "fields": [
+      {
+        "key": "name",
+        "label": "Layer name",
+        "value": "domain"
+      },
+      {
+        "key": "scope",
+        "label": "Directories in this layer",
+        "value": "internal/domain/**"
+      },
+      {
+        "key": "imports",
+        "label": "Allowed layer names (comma separated)",
+        "value": "",
+        "optional": true
+      }
+    ],
+    "pack": {
+      "layers": [
+        {
+          "name": "@name",
+          "paths": [
+            "@scope"
+          ],
+          "may_import": "@importsList"
+        }
+      ]
+    }
+  }
+]

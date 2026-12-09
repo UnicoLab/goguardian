@@ -1,12 +1,8 @@
-<div class="gg-grid">
-  {{ range (slice
-    (dict "n" "01 / DISCOVER" "t" "Understand any repository" "d" "Inventory languages, identify frameworks and propose a reviewable policy." "p" "/docs/guides/discovery")
-    (dict "n" "02 / DESIGN" "t" "Define your constitution" "d" "Compose rule packs, scoped API standards and component contracts." "p" "/docs/guides/engineering-standards")
-    (dict "n" "03 / VERIFY" "t" "Test the rules themselves" "d" "Prove positive and negative fixtures; simulate changes on the same commit." "p" "/docs/guides/policy-lifecycle")
-    (dict "n" "04 / GUIDE" "t" "Guide agents before they code" "d" "Expose approved instructions, blueprints and reuse candidates over CLI and MCP." "p" "/docs/guides/integrations")
-    (dict "n" "05 / ENFORCE" "t" "Verify the actual change" "d" "Combine AST checks, Git snapshots and mandatory independent validation." "p" "/docs/guides/task-acceptance")
-    (dict "n" "06 / EVOLVE" "t" "Keep engineering rules effective" "d" "Review findings, waivers and policy differences; turn mistakes into fixtures." "p" "/docs/guides/policy-lifecycle")
-  ) }}
-  <a class="gg-card" href="{{ (site.GetPage .p).RelPermalink }}"><small>{{ .n }}</small><strong>{{ .t }}</strong><span>{{ .d }}</span></a>
-  {{ end }}
-</div>
+<section class="gg-routes"><p class="gg-kicker">Field guide / Start here</p><h2>Pick your next step</h2><div class="gg-grid">
+{{ range (slice
+(dict "n" "01" "t" "Build a policy" "d" "Choose a rule in Policy Studio or the terminal. Export a validated, reviewable draft." "p" "/docs/start/workspaces")
+(dict "n" "02" "t" "Read a report" "d" "Explore six real findings from a synthetic project and follow each suggested repair." "p" "/showcase")
+(dict "n" "03" "t" "Connect a local model" "d" "Use oMLX for architecture advice and semantic search on your own Mac." "p" "/docs/guides/local-models")
+(dict "n" "04" "t" "Set up an independent gate" "d" "Bind a task, candidate commit and approved policy to signed test evidence." "p" "/docs/guides/task-acceptance")
+) }}<a class="gg-card" href="{{ (site.GetPage .p).RelPermalink }}"><small>{{ .n }} <span aria-hidden="true">↗</span></small><strong>{{ .t }}</strong><span>{{ .d }}</span></a>{{ end }}
+</div></section>

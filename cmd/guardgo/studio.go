@@ -1,7 +1,7 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
 	"html/template"
 	"io"
 
@@ -9,6 +9,7 @@ import (
 )
 
 type StudioModel struct {
+	Recipes         []guard.Recipe             `json:"recipes"`
 	Policy          guard.Policy               `json:"policy"`
 	Inventory       guard.Discovery            `json:"inventory"`
 	Packs           []guard.RulePack           `json:"packs"`
@@ -23,10 +24,25 @@ func writeStudio(out io.Writer, p guard.Policy, d guard.Discovery, source, sha s
 	if e != nil {
 		return e
 	}
-	return studioTemplate.Execute(out, StudioModel{Policy: p, Inventory: d, Packs: packs, Recommendations: guard.RecommendPacks(d), Source: source, PolicySHA: sha, Version: version})
+	return uiTemplates.ExecuteTemplate(out, "studio.html", StudioModel{Recipes: guard.Recipes(), Policy: p, Inventory: d, Packs: packs, Recommendations: guard.RecommendPacks(d), Source: source, PolicySHA: sha, Version: version})
 }
 
-//go:embed ui/studio.html
-var studioHTML string
+//go:embed ui/*.html ui/*.css ui/*.js
+var uiFiles embed.FS
 
-var studioTemplate = template.Must(template.New("studio").Parse(studioHTML))
+// Only checked-in stylesheet and script files use these trusted template types.
+// All repository data continues to pass through html/template contextual escaping.
+func asset(name string) string {
+	data, err := uiFiles.ReadFile("ui/" + name)
+	if err != nil {
+		panic(err)
+	}
+	return string(data)
+}
+
+var uiTemplates = template.Must(template.New("workspace").Funcs(template.FuncMap{
+	"css":          func() template.CSS { return template.CSS(asset("workspace.css")) },
+	"studioScript": func() template.JS { return template.JS(asset("studio.js")) },
+	"reviewScript": func() template.JS { return template.JS(asset("review.js")) },
+	"status":       statusFor,
+}).ParseFS(uiFiles, "ui/*.html"))

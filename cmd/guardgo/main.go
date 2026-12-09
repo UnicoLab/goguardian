@@ -17,7 +17,7 @@ import (
 	"github.com/UnicoLab/goguardian/internal/guard"
 )
 
-const version = "1.0.0-rc.4"
+const version = "1.0.0"
 const starter = `{
   "version": 1,
   "project": "my-project",
@@ -44,7 +44,8 @@ Usage: guardgo check|map|baseline|init|inspect|propose|advise|index|plan|impact|
   check      Validate source and changes; 0=pass, 1=violations, 2=tool/config error
   review     Check with a maintainer-ready Markdown report (or HTML/SARIF)
   onboard    Discover repository, recommend packs, emit an unapproved draft
-  studio     Generate an offline browser policy editor (HTML)
+  studio     Generate a guided offline policy editor (HTML)
+  tui        Open the interactive terminal policy workspace
   doctor     Check parser/tool availability without executing repository code
   policy-diff Compare policy sections and rule IDs (review required)
   simulate   Compare two policies on the same immutable Git commit
@@ -71,7 +72,8 @@ Usage: guardgo check|map|baseline|init|inspect|propose|advise|index|plan|impact|
   plan       Pre-implementation advice, existing symbols and impacted files
   impact     Transitive reverse dependency search
   similar    Lexical or local embedding-based reuse search
-  brain      Local Ollama architecture advisor, validated draft only
+  models     List installed models on a local Ollama or OpenAI-compatible server
+  brain      Get reviewable architecture advice from a local model
   accept     Trusted task scope + architecture + signed test evidence gate
   attest     Sign independent test results for exact base/head/task
   keygen     Create Ed25519 signing key (private file, public stdout)
@@ -96,11 +98,11 @@ Run guardgo check --help for snapshot and policy options.`)
 		cmd = "check"
 	}
 	switch cmd {
-	case "onboard", "studio", "doctor", "policy-diff", "simulate", "rule-lab", "scaffold", "explain":
+	case "onboard", "studio", "tui", "doctor", "policy-diff", "simulate", "rule-lab", "scaffold", "explain":
 		return uxCommand(args, out, errOut)
 	case "packs", "pack", "compose", "validate-policy":
 		return policyCommand(args, out, errOut)
-	case "standards", "validation-plan", "run-checks", "index", "templates", "duplicates", "plan", "impact", "similar", "brain", "accept", "attest", "keygen":
+	case "standards", "validation-plan", "run-checks", "index", "templates", "duplicates", "plan", "impact", "similar", "brain", "models", "accept", "attest", "keygen":
 		return advanced(args, out, errOut)
 	case "preflight", "pre-edit-hook":
 		return preflightCommand(args[1:], os.Stdin, out, errOut, cmd == "pre-edit-hook")

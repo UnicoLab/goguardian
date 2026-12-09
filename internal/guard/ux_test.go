@@ -113,3 +113,18 @@ func TestReadinessNeverExecutesCandidateTool(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestReadinessWithCheckoutAlias(t *testing.T) {
+	root := t.TempDir()
+	alias := filepath.Join(t.TempDir(), "checkout")
+	if err := os.Symlink(root, alias); err != nil {
+		t.Fatal(err)
+	}
+	candidate := filepath.Join(root, "tool")
+	if err := os.WriteFile(candidate, []byte("fixture"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := outsideRepository(alias, candidate); err == nil {
+		t.Fatal("candidate tool was classified as external")
+	}
+}

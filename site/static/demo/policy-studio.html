@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>:root {
+  color-scheme: light;
+  --ink: #172e29;
+  --muted: #52665e;
+  --accent: #175c48;
+  --pale: #e7f2e9;
+  --line: #cdd8cf;
+  --paper: #f3f5ef;
+  --dark: #112e26;
+  --lime: #d2ed86;
+  --red: #a43432;
+  --amber: #865212;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font:
+    15px/1.53 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+}
+main,
+.top-inner {
+  width: min(1360px, 100%);
+  margin: auto;
+  padding-inline: clamp(16px, 4vw, 60px);
+}
+main {
+  padding-bottom: 32px;
+}
+.top {
+  background: var(--dark);
+  color: white;
+}
+.top-inner,
+.identity,
+.actions,
+.crumb,
+.section-head,
+.toolbar,
+.rank,
+.pack-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.top-inner {
+  min-height: 64px;
+  justify-content: space-between;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -0.055em;
+}
+.brand svg {
+  width: 29px;
+  height: 29px;
+  color: var(--lime);
+}
+.product {
+  border-left: 1px solid #718a7e;
+  padding-left: 14px;
+  color: #c9d8cd;
+  font-size: 13px;
+}
+.actions,
+.toolbar,
+.crumb {
+  flex-wrap: wrap;
+}
+.actions {
+  gap: 8px;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+.btn {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 9px 14px;
+  font-weight: 620;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+button:hover,
+.btn:hover {
+  border-color: var(--accent);
+  background: #eff5ed;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.primary,
+.primary:hover {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.lime,
+.lime:hover {
+  color: var(--dark);
+  background: var(--lime);
+  border-color: var(--lime);
+}
+.quiet,
+.quiet:hover {
+  background: transparent;
+  color: #e5eee7;
+  border-color: #587066;
+}
+.icon {
+  line-height: 1;
+  padding: 6px 10px;
+  font-size: 20px;
+}
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 5;
+  background: white;
+  padding: 8px;
+}
+.skip:focus {
+  top: 8px;
+}
+:focus-visible {
+  outline: 3px solid #388f75;
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+}
+h1 {
+  font-size: clamp(33px, 4vw, 57px);
+  font-weight: 690;
+}
+h2 {
+  font-size: clamp(22px, 2.1vw, 30px);
+  margin: 7px 0 8px;
+}
+h3 {
+  font-size: 18px;
+  margin: 6px 0;
+}
+.eyebrow,
+.label,
+.badge,
+.tag {
+  font: 650 11px/1.4 var(--mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 34px);
+  margin: 24px 0 20px;
+  border-radius: 16px;
+  background-color: #1b4236;
+  color: #f5f8ee;
+  background-image:
+    linear-gradient(100deg, #183d32 46%, transparent),
+    linear-gradient(#42605260 1px, transparent 1px),
+    linear-gradient(90deg, #42605260 1px, transparent 1px);
+  background-size:
+    auto,
+    24px 24px,
+    24px 24px;
+}
+.banner .eyebrow {
+  color: var(--lime);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  background: var(--lime);
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+}
+.sep {
+  opacity: 0.55;
+}
+.banner h1 {
+  margin: 8px 0;
+}
+.banner p {
+  color: #d8e5d9;
+  max-width: 72ch;
+}
+.art {
+  position: absolute;
+  height: 140%;
+  right: 0;
+  top: -16%;
+  color: #93b377;
+  opacity: 0.5;
+  z-index: -1;
+  pointer-events: none;
+}
+.crumb {
+  font-size: 13px;
+  color: #e0e9dd;
+  margin-top: 12px;
+}
+.badge,
+.tag {
+  display: inline-block;
+  background: var(--pale);
+  color: var(--accent);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+.banner .badge {
+  color: #f3f5c5;
+  background: #3e5844;
+}
+.panel,
+.navpanel,
+.metric {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.panel {
+  padding: clamp(17px, 2.2vw, 28px);
+}
+.studio-layout {
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.navpanel {
+  padding: 16px 10px;
+  position: sticky;
+  top: 10px;
+}
+.label {
+  color: var(--muted);
+  padding: 6px 10px;
+}
+.navpanel nav {
+  display: grid;
+  gap: 2px;
+}
+.navpanel nav .label {
+  margin-top: 12px;
+}
+.navpanel nav button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 570;
+}
+.navpanel nav button:hover,
+.navpanel nav button[aria-current="page"] {
+  background: var(--pale);
+  color: var(--accent);
+}
+.navpanel nav button[aria-current="page"] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.navpanel nav button span {
+  font: 11px var(--mono);
+  padding: 2px 6px;
+  background: #f2f5ef;
+  border-radius: 4px;
+}
+.context {
+  margin: 16px 8px 0;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.context p,
+.small,
+footer {
+  font-size: 12px;
+  color: var(--muted);
+}
+.context p,
+code,
+.crumb,
+.rank,
+.finding,
+.next,
+.edit-pane h3 {
+  overflow-wrap: anywhere;
+}
+.context p {
+  margin-top: 8px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+summary:hover {
+  color: var(--accent);
+}
+.context summary {
+  font-size: 13px;
+}
+.muted {
+  color: var(--muted);
+}
+.recipes,
+.packs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.recipe,
+.pack {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.recipe {
+  display: grid;
+  grid-template-columns: 32px 1fr 14px;
+  text-align: left;
+  align-items: start;
+  gap: 10px;
+  min-height: 84px;
+}
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--pale);
+  color: var(--accent);
+  border-radius: 7px;
+  font: 650 15px var(--mono);
+}
+.recipe strong,
+.item b {
+  display: block;
+}
+.recipe small,
+.item small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  margin-top: 4px;
+}
+.recipe .arrow {
+  color: var(--accent);
+}
+.section-head,
+.pack-title,
+.rank {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.pack-title code {
+  font-size: 13px;
+  font-weight: 650;
+}
+.pack-title button {
+  padding: 5px 9px;
+}
+.recommended {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.editor {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.3fr);
+  gap: 18px;
+  margin-top: 16px;
+}
+.items {
+  display: grid;
+  gap: 6px;
+  max-height: 510px;
+  overflow: auto;
+  margin-top: 8px;
+}
+.item {
+  text-align: left;
+  font-size: 12px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.item b {
+  font: 650 12px var(--mono);
+}
+.item[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--pale);
+}
+.edit-pane {
+  padding: 14px;
+  background: #f7f9f4;
+  border-radius: 9px;
+  min-width: 0;
+}
+.field-row,
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+label,
+.field-label {
+  font-size: 13px;
+  font-weight: 650;
+  display: block;
+  margin: 12px 0 4px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid #aebfb4;
+  background: white;
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  font: 13px/1.5 var(--mono);
+  min-height: 65px;
+}
+.raw,
+.edit-json {
+  min-height: 240px;
+}
+pre {
+  background: #18382f;
+  color: #e8f4dc;
+  padding: 14px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.6 var(--mono);
+}
+code {
+  font: 13px/1.5 var(--mono);
+}
+.notice {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  background: #e6ece3;
+  color: #354c40;
+}
+.notice.error,
+.error,
+.bad {
+  background: #fbe4df;
+  color: var(--red);
+}
+.notice.success,
+.ok {
+  background: #e2f1e4;
+  color: #235740;
+}
+.warning,
+.pending {
+  background: #fff0d4;
+  color: var(--amber);
+}
+.waived {
+  background: #edeff2;
+  color: #435362;
+}
+.danger {
+  color: var(--red);
+}
+.next {
+  font-size: 14px;
+}
+.next summary span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 10px;
+}
+.next p {
+  margin-top: 8px;
+}
+footer {
+  margin-top: 20px;
+}
+.empty {
+  padding: 16px;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+.path-row,
+.rank {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.path-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.path-row button {
+  font-size: 12px;
+}
+.rank:last-child {
+  border: 0;
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 20px 70px #102f2633;
+  padding: 24px;
+  width: min(460px, calc(100% - 24px));
+  color: var(--ink);
+  max-height: 90vh;
+}
+dialog::backdrop {
+  background: #0b241cca;
+}
+dialog .actions {
+  margin-top: 20px;
+}
+#wizard-error {
+  color: var(--red);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.metric {
+  text-align: left;
+  padding: 14px 16px;
+}
+.metric b {
+  display: block;
+  font: 650 29px/1.2 var(--mono);
+}
+.metric span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.metric.err b {
+  color: var(--red);
+}
+.metric.warn b {
+  color: var(--amber);
+}
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(240px, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+.review-layout aside,
+.review-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.toolbar {
+  margin: 16px 0 8px;
+  align-items: end;
+}
+.toolbar label {
+  flex: 1;
+  min-width: 120px;
+}
+.toolbar label:nth-child(2) {
+  flex: 0 1 152px;
+}
+.toolbar label input,
+.toolbar label select {
+  display: block;
+  margin-top: 4px;
+}
+.finding {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.finding:last-child {
+  border: 0;
+}
+.finding h3 {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.finding .tag {
+  margin-right: 8px;
+}
+.finding details {
+  margin-top: 7px;
+  font-size: 12px;
+}
+.fix {
+  font-size: 13px;
+  margin: 8px 0;
+  color: var(--accent);
+  border-left: 2px solid #7ba591;
+  padding-left: 8px;
+}
+.meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 12px;
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+.meta dt,
+.counts {
+  color: var(--muted);
+}
+.meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.counts {
+  font-size: 12px;
+}
+.tablewrap {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+}
+td,
+th {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+th {
+  font-size: 12px;
+}
+ul {
+  padding-left: 20px;
+}
+.outcome {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 5px;
+}
+.report h1 {
+  font-size: clamp(28px, 3.8vw, 48px);
+  overflow-wrap: anywhere;
+}
+.rank button {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  padding: 0;
+  text-align: left;
+}
+.shortcuts a {
+  color: var(--accent);
+  font-weight: 620;
+}
+.identity {
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  .studio-layout {
+    grid-template-columns: 165px minmax(0, 1fr);
+  }
+  .review-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(200px, 1fr);
+  }
+  .recipes {
+    grid-template-columns: 1fr;
+  }
+  .editor {
+    grid-template-columns: 1fr;
+  }
+  .items {
+    max-height: 180px;
+  }
+  .banner .art {
+    opacity: 0.28;
+  }
+}
+@media (max-width: 680px) {
+  .top-inner {
+    padding-block: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .top .actions button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .product {
+    display: none;
+  }
+  .studio-layout,
+  .review-layout,
+  .columns,
+  .packs {
+    grid-template-columns: 1fr;
+  }
+  .banner {
+    margin: 12px 0;
+    padding: 18px;
+  }
+  .banner .art {
+    opacity: 0.12;
+  }
+  .navpanel {
+    position: static;
+    padding: 8px;
+  }
+  .navpanel > .label,
+  .navpanel nav .label,
+  .context {
+    display: none;
+  }
+  .navpanel nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .navpanel nav button {
+    font-size: 12px;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .navpanel nav button span {
+    padding: 0 3px;
+  }
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .metric {
+    padding: 9px;
+  }
+  .metric b {
+    font-size: 22px;
+  }
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+  .section-head {
+    flex-wrap: wrap;
+  }
+  .recipes {
+    margin-top: 12px;
+  }
+  .recipe {
+    min-height: 70px;
+  }
+  .crumb {
+    margin-top: 8px;
+  }
+  .next summary span {
+    display: block;
+    margin-left: 0;
+  }
+  .review-layout aside {
+    grid-row: auto;
+  }
+}
+@media print {
+  body {
+    background: white;
+  }
+  .top .actions,
+  .toolbar,
+  .shortcuts,
+  .skip,
+  .art,
+  .rank button::after {
+    display: none !important;
+  }
+  main,
+  .top-inner {
+    width: 100%;
+    padding: 0;
+  }
+  .review-layout {
+    display: block;
+  }
+  .banner,
+  .top {
+    background: white;
+    color: black;
+    border: 0;
+  }
+  .banner p,
+  .banner .eyebrow,
+  .brand svg,
+  .crumb {
+    color: black;
+  }
+  .panel,
+  .finding,
+  .metric {
+    break-inside: avoid;
+  }
+  .finding[hidden] {
+    display: block !important;
+  }
+  #empty-filter,
+  #shown,
+  .filter-action {
+    display: none !important;
+  }
+}
+</style><title>Policy Studio · GoGuardian</title></head>
+<body><a class="skip" href="#workspace">Skip to editor</a>
+<header class="top"><div class="top-inner"><div class="identity"><span class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3 27 7v9c0 6-7 11-11 13C12 27 5 22 5 16V7z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m10.5 15.5 4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>GoGuardian</span><span class="product">Policy Studio</span></div><div class="actions"><button id="reset" class="quiet">Reset draft</button><button id="download" class="lime">Download draft JSON <span aria-hidden="true">↓</span></button></div></div></header>
+<main><section class="banner"><svg class="art" viewBox="0 0 280 150" fill="none" aria-hidden="true"><g stroke="currentColor"><circle cx="206" cy="69" r="95"/><circle cx="206" cy="69" r="75"/><circle cx="206" cy="69" r="55"/><circle cx="206" cy="69" r="35"/><path d="M30 69h250M206 0v150M110 145 256 0"/></g><g fill="currentColor"><circle cx="131" cy="69" r="3"/><circle cx="206" cy="14" r="3"/><circle cx="243" cy="31" r="3"/></g></svg><div class="eyebrow"><span class="dot"></span> Local workspace <span class="sep">/</span> Policy design</div><h1>Policy Studio</h1><p>Choose what your team expects. Build a draft one decision at a time.</p><div class="crumb"><span id="project"></span><span class="badge">Unapproved draft</span></div></section>
+<div class="studio-layout"><aside class="navpanel"><div class="label">Workspace</div><nav id="sections" aria-label="Policy sections">
+<button data-tab="setup">Start here <span>↗</span></button><button data-tab="packs">Rule packs <span id="pack-total"></span></button>
+<div class="label">Policy editor</div>
+<button data-tab="standards">Standards <span id="count-standards"></span></button><button data-tab="component_contracts">Components <span id="count-components"></span></button><button data-tab="validation_checks">Validation <span id="count-checks"></span></button><button data-tab="layers">Architecture <span id="count-layers"></span></button><button data-tab="paths">File rules</button><button data-tab="json">Full JSON</button></nav>
+<details class="context"><summary>Source details</summary><p id="source"></p><p id="stack"></p></details></aside>
+<div id="workspace" tabindex="-1">
+<section class="panel" id="setup-section"><div class="eyebrow">01 / Build your draft</div><h2>What would you like to do?</h2><p class="muted">Pick an action. Each form starts with a working example you can change.</p><div id="recipes" class="recipes"></div></section>
+<section class="panel" id="packs-section" hidden><div class="eyebrow">Preset library</div><h2>Rule packs</h2><p class="muted">Add a set of related rules. Suggested packs match tools found in this repository.</p><label for="pack-search">Find a pack</label><input id="pack-search" type="search" placeholder="Language, framework or pack name"><div id="packs" class="packs"></div></section>
+<section class="panel" id="item-section" hidden><div class="eyebrow">Policy editor</div><div class="section-head"><div><h2 id="section-title"></h2><p id="section-help" class="muted"></p></div><button id="add-item" class="primary">Add rule</button></div><div class="editor"><div><label for="rule-search">Find a rule</label><input id="rule-search" type="search" placeholder="Filter by name or text"><div class="items" id="items"></div></div><div class="edit-pane" id="edit-pane"></div></div></section>
+<section class="panel" id="paths-section" hidden><div class="eyebrow">Policy editor</div><h2>File rules</h2><p class="muted">Review required files and paths protected against changes.</p><div class="actions"><button data-recipe="0">Require a file</button><button data-recipe="1">Protect a path</button></div><div id="path-list"></div></section>
+<section class="panel" id="json-section" hidden><div class="eyebrow">Advanced editor</div><h2>Full policy JSON</h2><p class="muted">Edit any field in the draft. After exporting, run guardgo validate-policy to check the complete policy.</p><label for="raw">Policy JSON</label><textarea id="raw" class="raw" spellcheck="false"></textarea><div class="actions"><button id="apply-json" class="primary">Apply JSON</button><button id="discard-json">Discard JSON edit</button></div></section>
+<div id="notice" class="notice" role="status">Edits stay in this session. Download the draft to keep a copy.</div>
+<details class="panel next"><summary>After export <span>Validate and review your draft</span></summary><p>Run the validator in your repository. Review the changes before adopting the policy.</p><pre>guardgo validate-policy --config draft.guardgo.json
+guardgo review --config draft.guardgo.json --static-only --format html &gt; review.html</pre><p class="small">If you have an approved policy, run <code>guardgo policy-diff --from .guardgo.json --to draft.guardgo.json</code> before replacing it.</p></details></div></div>
+<footer id="footer"></footer></main>
+<dialog id="wizard" aria-labelledby="wizard-title"><form id="wizard-form"><div class="section-head"><div class="eyebrow">Guided setup</div><button type="button" class="icon" id="close-wizard" aria-label="Close form">×</button></div><h2 id="wizard-title"></h2><p id="wizard-help" class="muted"></p><div id="wizard-fields"></div><p id="wizard-error" role="alert"></p><div class="actions"><button class="primary" type="submit">Add to draft</button><button type="button" id="cancel-wizard">Cancel</button></div></form></dialog>
+<script>const model={"recipes":[{"title":"Require a file","description":"Report a missing document, test fixture or configuration file.","section":"required_paths","fields":[{"key":"path","label":"File to require","value":"README.md"}],"pack":{"required_paths":["@path"]}},{"title":"Protect a path","description":"Flag changes to a file or folder when compared with a trusted base.","section":"protected_paths","fields":[{"key":"path","label":"Path to protect","value":".github/workflows/**"}],"pack":{"protected_paths":["@path"]}},{"title":"Add team guidance","description":"Give contributors a written instruction with a reason.","section":"standards","fields":[{"key":"instruction","label":"What should contributors do?","value":"Add a test for changed behavior."},{"key":"reason","label":"Why does it matter?","value":"Cover the change with a repeatable check."}],"pack":{"standards":[{"id":"@id","instruction":"@instruction","reason":"@reason","severity":"advisory"}]}},{"title":"Block an import","description":"Report use of a specific library in the selected files.","section":"standards","fields":[{"key":"language","label":"Language","value":"go","options":["go","python","typescript"]},{"key":"module","label":"Import to block","value":"log"},{"key":"scope","label":"Files to check","value":"**"},{"key":"instruction","label":"What should the author do instead?","value":"Use the approved logging library."},{"key":"severity","label":"When found","value":"error","options":["error","warning"]}],"pack":{"languages":["@language"],"standards":[{"forbid":[{"kind":"import","module_regex":"@modulePattern"}],"id":"@id","instruction":"@instruction","language":"@language","paths":["@scope"],"reason":"Use the library approved by the team.","severity":"@severity"}]}},{"title":"Define a component","description":"Require a file inside each matching feature or service directory.","section":"component_contracts","fields":[{"key":"root","label":"Component folders","value":"src/features/*"},{"key":"file","label":"Required file in each folder","value":"README.md"}],"pack":{"component_contracts":[{"id":"@id","required":[{"any_of":["@file"],"id":"required-file","non_empty":true}],"roots":["@root"],"severity":"error"}]}},{"title":"Add a validation check","description":"Describe a command for your independent test runner. Adding it never runs it.","section":"validation_checks","fields":[{"key":"description","label":"Check name","value":"Go tests"},{"key":"program","label":"Executable","value":"go"},{"key":"args","label":"Arguments (comma separated)","value":"test, ./...","optional":true}],"pack":{"validation_checks":[{"command":"@command","description":"@description","id":"@id","timeout_seconds":120}]}},{"title":"Define a layer","description":"Group a set of directories and list which other layers they may import.","section":"layers","fields":[{"key":"name","label":"Layer name","value":"domain"},{"key":"scope","label":"Directories in this layer","value":"internal/domain/**"},{"key":"imports","label":"Allowed layer names (comma separated)","value":"","optional":true}],"pack":{"layers":[{"may_import":"@importsList","name":"@name","paths":["@scope"]}]}}],"policy":{"validation_checks":[{"id":"ruff-lint","description":"Ruff linting (no automatic fixes).","command":["ruff","check","."],"timeout_seconds":120},{"id":"ruff-format","description":"Ruff formatting validation.","command":["ruff","format","--check","."],"timeout_seconds":120},{"id":"pytest","description":"Run project tests in isolated environment.","command":["python3","-m","pytest","-q"],"timeout_seconds":600}],"standards":[{"id":"STD.PY_LOGURU","instruction":"Use Loguru for application logging; do not use standard logging or print.","reason":"Keep application logs consistent and structured.","severity":"error","language":"python","paths":["src/**/*.py"],"except":["src/**/cli.py","src/**/logging_bridge.py"],"forbid":[{"kind":"import","module_regex":"^logging(?:\\.|$)"},{"kind":"call","module_regex":"^\u003cbuiltin\u003e$","member_regex":"^print$"}]},{"id":"STD.PY_LOGGING_ENTRY","instruction":"Configure the approved Loguru logging pipeline.","reason":"Centralize logging configuration.","severity":"error","language":"python","paths":["src/**/logging_setup.py"],"require_any":[{"kind":"call","module_regex":"^loguru$","member_regex":"^(?:logger\\.)?(?:add|configure)$"}]},{"id":"STD.PY_CLICK_CLI","instruction":"Use Click for CLI entry points.","reason":"Provide consistent command groups and argument validation.","severity":"error","language":"python","paths":["src/**/cli.py"],"require_scope":true,"require_any":[{"kind":"call","module_regex":"^click$","member_regex":"^(?:command|group|Command|Group)$"}],"forbid":[{"kind":"import","module_regex":"^argparse(?:\\.|$)"}]},{"id":"STD.PY_LANGGRAPH","instruction":"Build agent orchestration with LangGraph or the approved shared factory.","reason":"Reuse a common orchestration lifecycle.","severity":"error","language":"python","paths":["src/agents/*/agent.py"],"require_scope":true,"require_any":[{"kind":"call","module_regex":"^langgraph(?:\\.graph)?$","member_regex":"^(?:graph\\.)?StateGraph$"},{"kind":"call","module_regex":"^shared\\.orchestration$","member_regex":"^build_agent$"}],"forbid":[{"kind":"import","module_regex":"^langchain\\.agents(?:\\.|$)"}]},{"id":"STD.PY_ACCEPTANCE","instruction":"All configured lint, formatting and Python tests must pass before acceptance.","reason":"Static architecture checks do not prove behavior.","severity":"acceptance","requires_checks":["ruff-lint","ruff-format","pytest"]}],"component_contracts":[{"id":"python-autonomous-agent","roots":["src/agents/*"],"exclude_roots":["src/agents/shared"],"severity":"error","min_instances":1,"protect_instances":true,"required":[{"id":"entrypoint","any_of":["agent.py"],"non_empty":true},{"id":"prompt","any_of":["prompts/system.md","prompts/system.txt"],"max":1,"non_empty":true},{"id":"tests","any_of":["tests/**/test_*.py"],"non_empty":true},{"id":"tool-tests","any_of":["tests/test_tools.py"],"when_present":["tools/**/*.py"],"non_empty":true}],"content":[{"id":"prompt-role","paths":["prompts/system.md"],"require_regex":["(?m)^# Role\\s*$"],"forbid_regex":["(?m)^\\s*(?:TODO|TBD)\\s*$"]}],"isolate_imports":true,"shared_imports":["src/shared/**"]}],"analysis":{"languages":["python"],"python_roots":[".","src"],"duplicate_min_nodes":45,"duplicate_severity":"warning"},"version":1,"project":"Research Agents — sample project","go_module":"","ignore":["**/vendor/**","**/node_modules/**","**/.next/**","**/dist/**","**/build/**","**/coverage/**","**/.venv/**","**/venv/**","**/__pycache__/**","**/.pytest_cache/**","**/.ruff_cache/**","**/.mypy_cache/**","**/target/**","**/.gradle/**","**/.tox/**"],"protected_paths":[".guardgo.json",".guardgo-baseline.json","**/.github/workflows/**","**/.github/actions/**","**/.gitignore","**/.gitattributes","**/.gitmodules","**/.pre-commit-hooks.yaml","**/.pre-commit-config.yaml","**/.claude/settings.json","**/.codex/hooks.json","**/AGENTS.md","**/CLAUDE.md","tools/guardgo/**","**/ruff.toml","**/.ruff.toml","**/eslint.config.*","**/.eslintrc*","**/tsconfig*.json","**/mypy.ini","**/pytest.ini","**/.golangci.*","**/vitest.config.*","**/jest.config.*","**/tox.ini","**/biome.json*",".guardgo/tasks/**",".guardgo/keys/**",".guardgo/architecture/**","**/conftest.py","**/pyproject.toml"],"dependency_files":["**/go.mod","**/go.sum","**/go.work","**/go.work.sum","**/pyproject.toml","**/requirements*.txt","**/requirements/*.txt","**/uv.lock","**/poetry.lock","**/Pipfile","**/Pipfile.lock","**/setup.py","**/setup.cfg","**/pdm.lock","**/package.json","**/package-lock.json","**/pnpm-lock.yaml","**/pnpm-workspace.yaml","**/yarn.lock","**/bun.lock","**/bun.lockb","**/Cargo.toml","**/Cargo.lock","**/pom.xml","**/build.gradle","**/build.gradle.kts","**/gradle.lockfile","**/*.csproj","**/packages.lock.json","**/Directory.Packages.props","**/Gemfile","**/Gemfile.lock","**/composer.json","**/composer.lock","**/Package.swift","**/Package.resolved","**/pubspec.yaml","**/pubspec.lock","**/mix.exs","**/mix.lock","**/CMakeLists.txt","**/vcpkg.json"],"protected_test_paths":["**/*_test.go","**/test_*.py","**/*_test.py","**/conftest.py","**/tests/**/*.py","**/test/**/*.py","**/*.test.ts","**/*.test.tsx","**/*.spec.ts","**/*.spec.tsx","**/*.test.js","**/*.test.jsx","**/*.spec.js","**/*.spec.jsx","**/__tests__/**","**/*.test.mts","**/*.spec.mts","**/src/test/**","**/*_spec.rb","**/tests/**/*.rs","**/*Tests.cs"],"layers":null,"require_layer_for":null,"go":{"forbid_cgo":false,"forbidden_imports":null,"forbidden_calls":null,"require_package_tests":null,"protect_existing_tests":false,"forbid_test_skips":false,"forbid_new_suppressions":false,"forbid_cycles":false},"quality":{"max_file_lines":500,"max_function_lines":80,"max_complexity":15,"severity":"warning","paths":["**/*.c","**/*.cc","**/*.cjs","**/*.cpp","**/*.cs","**/*.cts","**/*.dart","**/*.ex","**/*.exs","**/*.go","**/*.h","**/*.hpp","**/*.java","**/*.js","**/*.jsx","**/*.kt","**/*.kts","**/*.lua","**/*.mjs","**/*.mts","**/*.php","**/*.ps1","**/*.py","**/*.pyi","**/*.r","**/*.rb","**/*.rs","**/*.scala","**/*.sh","**/*.sql","**/*.svelte","**/*.swift","**/*.tf","**/*.ts","**/*.tsx","**/*.vue","**/*.zig"]},"file_rules":null,"text_rules":null,"new_text_rules":[{"id":"CUSTOM.PY_SUPPRESSION","paths":["**/*.py","**/*.pyi"],"regex":"#\\s*(?:noqa\\b|type:\\s*ignore\\b|ruff:\\s*noqa\\b)","severity":"warning","message":"Review newly introduced Python lint/type suppression."},{"id":"CUSTOM.PY_TEST_SKIP","paths":["**/test_*.py","**/*_test.py","**/tests/**/*.py","**/test/**/*.py"],"regex":"\\b(?:pytest\\.mark\\.(?:skip|skipif|xfail)|pytest\\.skip\\s*\\(|unittest\\.skip\\b)","severity":"warning","message":"Review newly introduced Python test skip/xfail."}],"required_paths":null,"exceptions":null},"inventory":{"project":"research-agents","snapshot":"commit","languages":{"Python":6},"frameworks":["click (manifest hint)","langgraph (manifest hint)","loguru (manifest hint)","pytest (manifest hint)","ruff (manifest hint)"],"manifests":["pyproject.toml"],"tool_configs":[],"directories":[{"path":"src/agents/planner","source_files":1},{"path":"src/agents/planner/tests","source_files":1},{"path":"src/agents/research","source_files":1},{"path":"src/agents/research/tests","source_files":1},{"path":"src/agents/research/tools","source_files":1},{"path":"src/cli","source_files":1}],"architecture_hints":[{"path":"src","possible_role":"source-root layout","evidence":"Observed source directory prefix; responsibility inferred from its name only."},{"path":"src/agents/planner/tests","possible_role":"test suite","evidence":"Observed source directory prefix; responsibility inferred from its name only."},{"path":"src/agents/research/tests","possible_role":"test suite","evidence":"Observed source directory prefix; responsibility inferred from its name only."}],"naming_observations":[{"language":"Python","convention":"lowercase","files":4},{"language":"Python","convention":"snake_case","files":2}],"go_modules":[],"test_files":2,"test_examples":["src/agents/planner/tests/test_agent.py","src/agents/research/tests/test_agent.py"],"recommendations":["Python: pair with Ruff, a type checker and pytest; use an import-boundary checker for semantic architecture rules.","Review candidate architecture hints, observed naming styles, manifest and test protections with a maintainer. Observed structure is not an approved architecture."],"warnings":[]},"packs":[{"version":1,"name":"go-structured-logging","languages":["go"],"standards":[{"id":"STD.GO_LOGGING","instruction":"Use structured slog or the approved application logger.","reason":"Keep log fields and observability consistent.","severity":"error","language":"go","paths":["internal/**/*.go"],"except":["**/*_test.go","internal/logging/**"],"forbid":[{"kind":"import","module_regex":"^log$"},{"kind":"call","module_regex":"^fmt$","member_regex":"^Print(?:f|ln)?$"}]},{"id":"STD.GO_LOG_SETUP","instruction":"Initialize structured logging using slog or a shared logging initializer.","reason":"Configure the common logging pipeline once.","severity":"error","language":"go","paths":["cmd/**/main.go"],"require_any":[{"kind":"call","module_regex":"^log/slog$","member_regex":"^(New|SetDefault)$"},{"kind":"call","module_regex":"/internal/logging$","member_regex":"^(New|Setup|Configure)$"}]}]},{"version":1,"name":"go-validation","standards":[{"id":"STD.GO_ACCEPTANCE","instruction":"Go vet and race-enabled tests must pass.","reason":"Validate compile-time and behavioral expectations.","severity":"acceptance","requires_checks":["go-vet","go-tests"]}],"validation_checks":[{"id":"go-vet","description":"Go vet checks.","command":["go","vet","./..."],"timeout_seconds":300},{"id":"go-tests","description":"Run Go race-enabled tests.","command":["go","test","-race","-count=1","./..."],"timeout_seconds":900}]},{"version":1,"name":"nextjs-mui-query","languages":["typescript"],"standards":[{"id":"STD.TS_MUI","instruction":"Use approved MUI controls or shared UI components.","reason":"Keep interactive controls consistent and accessible.","severity":"error","language":"typescript","paths":["src/features/**/*.tsx","app/**/*.tsx"],"forbid":[{"kind":"jsx","module_regex":"^\u003cintrinsic\u003e$","member_regex":"^(button|input|select|textarea)$"}]},{"id":"STD.TS_QUERY","instruction":"Use TanStack Query or the approved query abstraction for client server state.","reason":"Avoid duplicate cache and data fetching logic.","severity":"error","language":"typescript","paths":["src/features/**/queries.ts","src/features/**/queries.tsx"],"require_any":[{"kind":"call","module_regex":"^@tanstack/react-query$","member_regex":"^(useQuery|useInfiniteQuery|queryOptions|infiniteQueryOptions)$"},{"kind":"call","module_regex":"^@/shared/query$","member_regex":"^useAppQuery$"}]},{"id":"STD.TS_MUTATION","instruction":"Use TanStack Query for client-side mutations.","reason":"Centralize cache invalidation and mutation lifecycle.","severity":"error","language":"typescript","paths":["src/features/**/mutations.ts"],"require_any":[{"kind":"call","module_regex":"^@tanstack/react-query$","member_regex":"^(useMutation|mutationOptions)$"},{"kind":"call","module_regex":"^@/shared/query$","member_regex":"^useAppMutation$"}]},{"id":"STD.TS_API_BOUNDARY","instruction":"Use the approved API client; do not call browser fetch directly in feature modules.","reason":"Centralize HTTP authentication, errors and tracing.","severity":"error","language":"typescript","paths":["src/features/**/*.ts","src/features/**/*.tsx"],"except":["src/features/**/server/**","src/features/**/api.ts"],"forbid":[{"kind":"call","module_regex":"^\u003cglobal\u003e$","member_regex":"^(fetch|window\\.fetch)$"},{"kind":"import","module_regex":"^axios(?:/|$)"}]}],"protected_paths":["**/eslint.config.*","**/tsconfig.json","**/next.config.*"]},{"version":1,"name":"python-click","languages":["python"],"standards":[{"id":"STD.PY_CLICK_CLI","instruction":"Use Click for CLI entry points.","reason":"Provide consistent command groups and argument validation.","severity":"error","language":"python","paths":["src/**/cli.py"],"require_scope":true,"require_any":[{"kind":"call","module_regex":"^click$","member_regex":"^(?:command|group|Command|Group)$"}],"forbid":[{"kind":"import","module_regex":"^argparse(?:\\.|$)"}]}]},{"version":1,"name":"python-langgraph","languages":["python"],"standards":[{"id":"STD.PY_LANGGRAPH","instruction":"Build agent orchestration with LangGraph or the approved shared factory.","reason":"Reuse a common orchestration lifecycle.","severity":"error","language":"python","paths":["src/agents/*/agent.py"],"require_scope":true,"require_any":[{"kind":"call","module_regex":"^langgraph(?:\\.graph)?$","member_regex":"^(?:graph\\.)?StateGraph$"},{"kind":"call","module_regex":"^shared\\.orchestration$","member_regex":"^build_agent$"}],"forbid":[{"kind":"import","module_regex":"^langchain\\.agents(?:\\.|$)"}]}],"component_contracts":[{"id":"python-autonomous-agent","roots":["src/agents/*"],"exclude_roots":["src/agents/shared"],"severity":"error","min_instances":1,"protect_instances":true,"required":[{"id":"entrypoint","any_of":["agent.py"],"non_empty":true},{"id":"prompt","any_of":["prompts/system.md","prompts/system.txt"],"max":1,"non_empty":true},{"id":"tests","any_of":["tests/**/test_*.py"],"non_empty":true},{"id":"tool-tests","any_of":["tests/test_tools.py"],"when_present":["tools/**/*.py"],"non_empty":true}],"content":[{"id":"prompt-role","paths":["prompts/system.md"],"require_regex":["(?m)^# Role\\s*$"],"forbid_regex":["(?m)^\\s*(?:TODO|TBD)\\s*$"]}],"isolate_imports":true,"shared_imports":["src/shared/**"]}]},{"version":1,"name":"python-loguru","languages":["python"],"standards":[{"id":"STD.PY_LOGURU","instruction":"Use Loguru for application logging; do not use standard logging or print.","reason":"Keep application logs consistent and structured.","severity":"error","language":"python","paths":["src/**/*.py"],"except":["src/**/cli.py","src/**/logging_bridge.py"],"forbid":[{"kind":"import","module_regex":"^logging(?:\\.|$)"},{"kind":"call","module_regex":"^\u003cbuiltin\u003e$","member_regex":"^print$"}]},{"id":"STD.PY_LOGGING_ENTRY","instruction":"Configure the approved Loguru logging pipeline.","reason":"Centralize logging configuration.","severity":"error","language":"python","paths":["src/**/logging_setup.py"],"require_any":[{"kind":"call","module_regex":"^loguru$","member_regex":"^(?:logger\\.)?(?:add|configure)$"}]}]},{"version":1,"name":"python-validation","standards":[{"id":"STD.PY_ACCEPTANCE","instruction":"All configured lint, formatting and Python tests must pass before acceptance.","reason":"Static architecture checks do not prove behavior.","severity":"acceptance","requires_checks":["ruff-lint","ruff-format","pytest"]}],"validation_checks":[{"id":"ruff-lint","description":"Ruff linting (no automatic fixes).","command":["ruff","check","."],"timeout_seconds":120},{"id":"ruff-format","description":"Ruff formatting validation.","command":["ruff","format","--check","."],"timeout_seconds":120},{"id":"pytest","description":"Run project tests in isolated environment.","command":["python3","-m","pytest","-q"],"timeout_seconds":600}],"protected_paths":["**/ruff.toml","**/.ruff.toml","**/pytest.ini","**/conftest.py","**/pyproject.toml","**/.pre-commit-config.yaml"]},{"version":1,"name":"typescript-validation","standards":[{"id":"STD.TS_ACCEPTANCE","instruction":"Lint and type checking must pass. Add project build and browser/integration tests to the policy.","reason":"Syntax-based analysis cannot prove frontend correctness.","severity":"acceptance","requires_checks":["eslint","tsc"]}],"validation_checks":[{"id":"eslint","description":"Run installed trusted ESLint.","command":["eslint",".","--max-warnings","0"],"timeout_seconds":300},{"id":"tsc","description":"Check TypeScript types without emitting.","command":["tsc","--noEmit"],"timeout_seconds":300}]}],"recommendations":[{"name":"python-loguru","evidence":["Loguru manifest hint"],"note":"Review exemptions for CLI output and tests."},{"name":"python-click","evidence":["Click manifest hint"],"note":"Review entry point paths; the default is a template."},{"name":"python-langgraph","evidence":["LangGraph manifest hint"],"note":"Review agent roots, approved factories and shared imports."},{"name":"python-validation","evidence":["Ruff or pytest manifest hint"],"note":"Review installed commands and project working directories."}],"source":"Pinned policy cfe1240fa9db767eb56b81c5d5048076100a24d7; all edits are drafts","policy_sha256":"02d05328f80aefafe416aed218cb560ebcb0643857b38e62d440f9e6be22afe7","version":"1.0.0"};</script><script>"use strict";
+
+const $ = (id) => document.getElementById(id),
+  copy = (x) => JSON.parse(JSON.stringify(x));
+const original = copy(model.policy);
+let draft = copy(original),
+  tab = "setup",
+  selected = -1,
+  dirty = false;
+const recs = new Map((model.recommendations || []).map((r) => [r.name, r]));
+const descriptions = {
+  standards: [
+    "Engineering standards",
+    "Set the intended behavior, enforcement severity, scopes and evidence patterns.",
+  ],
+  component_contracts: [
+    "Component contracts",
+    "Require files, prompts, tests, naming and isolation for every matching component.",
+  ],
+  validation_checks: [
+    "Independent validation",
+    "Specify the command argv, working directory and timeout. Execution requires an externally isolated runner.",
+  ],
+  layers: [
+    "Architecture boundaries",
+    "Define matching paths and allowed dependency direction.",
+  ],
+};
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function array(o, k) {
+  return Array.isArray(o[k]) ? o[k] : [];
+}
+function notice(text, kind = "") {
+  const n = $("notice");
+  n.textContent = text;
+  n.className = "notice" + (kind ? " " + kind : "");
+}
+function markDirty() {
+  dirty = true;
+  notice(
+    "Unsaved editor changes. Apply this edit before switching or exporting.",
+  );
+  $("download").disabled = true;
+}
+function clearDirty() {
+  dirty = false;
+  $("download").disabled = false;
+}
+function safeToSwitch() {
+  if (!dirty) return true;
+  notice("Apply or discard your unsaved editor changes first.", "error");
+  return false;
+}
+function checkShape(o) {
+  if (
+    !o ||
+    typeof o !== "object" ||
+    Array.isArray(o) ||
+    o.version !== 1 ||
+    typeof o.project !== "string"
+  )
+    throw new Error(
+      "Expected a policy object with version 1 and project name.",
+    );
+  for (const k of [
+    "standards",
+    "component_contracts",
+    "validation_checks",
+    "layers",
+  ]) {
+    if (o[k] !== undefined && o[k] !== null && !Array.isArray(o[k]))
+      throw new Error(k + " must be an array.");
+    const ids = new Set();
+    for (const item of array(o, k)) {
+      const id = k === "layers" ? item?.name : item?.id;
+      if (typeof id !== "string" || !id || ids.has(id))
+        throw new Error("Missing or duplicate identifier in " + k + ": " + id);
+      ids.add(id);
+    }
+  }
+}
+function renderSummary() {
+  $("project").textContent = draft.project || "Project";
+  for (const [id, k] of [
+    ["standards", "standards"],
+    ["components", "component_contracts"],
+    ["checks", "validation_checks"],
+    ["layers", "layers"],
+  ])
+    $("count-" + id).textContent = array(draft, k).length;
+}
+function mergePack(pack) {
+  const next = copy(draft);
+  if (pack.version !== 1) throw new Error("Unsupported rule pack version.");
+  if (
+    !next.analysis ||
+    typeof next.analysis !== "object" ||
+    Array.isArray(next.analysis)
+  )
+    next.analysis = {};
+  for (const [a, b] of [
+    ["languages", "languages"],
+    ["python_roots", "python_roots"],
+  ]) {
+    if (array(pack, a).length)
+      next.analysis[b] = [
+        ...new Set([...array(next.analysis, b), ...array(pack, a)]),
+      ];
+  }
+  if (pack.typescript_aliases) {
+    const aliases = Object.assign(
+      Object.create(null),
+      next.analysis.typescript_aliases || {},
+    );
+    for (const [k, v] of Object.entries(pack.typescript_aliases)) {
+      if (Object.hasOwn(aliases, k) && aliases[k] !== v)
+        throw new Error("Conflicting TypeScript alias: " + k);
+      aliases[k] = v;
+    }
+    next.analysis.typescript_aliases = aliases;
+  }
+  for (const k of [
+    "standards",
+    "component_contracts",
+    "validation_checks",
+    "layers",
+    "file_rules",
+    "text_rules",
+    "new_text_rules",
+  ])
+    if (array(pack, k).length) {
+      const old = array(next, k),
+        field = k === "layers" ? "name" : "id",
+        ids = new Set(old.map((v) => v[field]));
+      for (const x of pack[k]) {
+        if (ids.has(x[field]))
+          throw new Error(
+            "Rule already exists: " +
+              x[field] +
+              ". Edit the existing rule instead.",
+          );
+        ids.add(x[field]);
+      }
+      next[k] = [...old, ...copy(pack[k])];
+    }
+  for (const k of [
+    "protected_paths",
+    "dependency_files",
+    "protected_test_paths",
+    "required_paths",
+    "require_layer_for",
+  ])
+    if (array(pack, k).length)
+      next[k] = [...new Set([...array(next, k), ...pack[k]])];
+  checkShape(next);
+  draft = next;
+}
+function addPack(pack) {
+  if (!safeToSwitch()) return;
+  try {
+    mergePack(pack);
+    render();
+    notice("Added " + pack.name + " to the draft.", "success");
+  } catch (e) {
+    notice(e.message, "error");
+  }
+}
+function renderPacks() {
+  const list = $("packs");
+  list.replaceChildren();
+  for (const pack of [...model.packs].sort(
+    (a, b) =>
+      Number(recs.has(b.name)) - Number(recs.has(a.name)) ||
+      a.name.localeCompare(b.name),
+  )) {
+    if (
+      !pack.name
+        .toLowerCase()
+        .includes($("pack-search").value.toLowerCase().trim())
+    )
+      continue;
+    const block = el("div", undefined, "pack"),
+      title = el("div", undefined, "pack-title"),
+      name = el("code", pack.name),
+      btn = el("button", "Add");
+    btn.setAttribute("aria-label", "Add " + pack.name);
+    btn.onclick = () => addPack(pack);
+    title.append(name, btn);
+    block.append(title);
+    const rec = recs.get(pack.name);
+    if (rec) {
+      block.append(
+        el("div", "Suggested · " + rec.evidence.join(" · "), "recommended"),
+        el("p", rec.note, "muted small"),
+      );
+    } else {
+      block.append(
+        el("p", "Optional preset · review applicability", "muted small"),
+      );
+    }
+    block.append(
+      el(
+        "div",
+        [
+          array(pack, "standards").length + " standards",
+          array(pack, "component_contracts").length + " contracts",
+          array(pack, "validation_checks").length + " checks",
+        ].join(" · "),
+        "small muted",
+      ),
+    );
+    list.append(block);
+  }
+  if (!list.children.length)
+    list.append(el("p", "No matching packs. Try another name.", "empty"));
+}
+const itemTabs = Object.keys(descriptions);
+function navigate(next, index = -1) {
+  if (!safeToSwitch()) return;
+  tab = next;
+  selected = index;
+  $("rule-search").value = "";
+  render();
+  if (window.innerWidth <= 680) $("workspace").focus();
+}
+function render() {
+  renderSummary();
+  for (const b of document.querySelectorAll("[data-tab]")) {
+    if (b.dataset.tab === tab) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  const group = itemTabs.includes(tab) ? "item" : tab;
+  for (const section of ["setup", "item", "paths", "packs", "json"])
+    $(section + "-section").hidden = section !== group;
+  if (tab === "json") {
+    $("raw").value = JSON.stringify(draft, null, 2);
+    return;
+  }
+  if (tab === "paths") {
+    renderPaths();
+    return;
+  }
+  if (tab === "packs") {
+    renderPacks();
+    return;
+  }
+  if (!itemTabs.includes(tab)) return;
+  $("section-title").textContent = descriptions[tab][0];
+  $("section-help").textContent = descriptions[tab][1];
+  $("add-item").textContent = {
+    standards: "Add a standard",
+    component_contracts: "Add a component",
+    validation_checks: "Add a check",
+    layers: "Add a layer",
+  }[tab];
+  renderList();
+  renderEditor();
+}
+function renderList() {
+  const list = $("items");
+  list.replaceChildren();
+  const entries = array(draft, tab),
+    q = $("rule-search").value.trim().toLowerCase();
+  entries.forEach((v, i) => {
+    if (q && !JSON.stringify(v).toLowerCase().includes(q)) return;
+    const b = el("button", undefined, "item");
+    b.setAttribute("aria-current", String(i === selected));
+    b.append(
+      el("b", v.id || v.name || "(unnamed)"),
+      el(
+        "small",
+        v.instruction ||
+          v.description ||
+          array(v, "roots").join(", ") ||
+          array(v, "paths").join(", "),
+      ),
+    );
+    b.onclick = () => {
+      if (safeToSwitch()) {
+        selected = i;
+        render();
+        $("edit-pane").setAttribute("tabindex", "-1");
+        $("edit-pane").focus();
+        notice("Editing " + (v.id || v.name));
+      }
+    };
+    list.append(b);
+  });
+  if (!list.children.length)
+    list.append(
+      el(
+        "p",
+        entries.length
+          ? "No matching rules."
+          : "No items yet. Use the add button to create one.",
+        "empty",
+      ),
+    );
+}
+function renderPaths() {
+  const list = $("path-list");
+  list.replaceChildren();
+  for (const [key, name] of [
+    ["required_paths", "Required files"],
+    ["protected_paths", "Protected paths"],
+  ]) {
+    list.append(el("h3", name));
+    array(draft, key).forEach((value, i) => {
+      const row = el("div", undefined, "path-row"),
+        remove = el("button", "Remove");
+      remove.setAttribute("aria-label", "Remove " + value + " from " + name);
+      remove.onclick = () => {
+        if (window.confirm("Remove " + value + " from this draft?")) {
+          draft[key].splice(i, 1);
+          renderPaths();
+          notice("Path removed from draft.");
+        }
+      };
+      row.append(el("code", value), remove);
+      list.append(row);
+    });
+    if (!array(draft, key).length)
+      list.append(el("p", "None configured.", "muted small"));
+  }
+}
+function renderEditor() {
+  const pane = $("edit-pane");
+  pane.replaceChildren();
+  const v = array(draft, tab)[selected];
+  if (!v) {
+    pane.append(
+      el(
+        "p",
+        "Select or add an item to edit its complete definition.",
+        "muted",
+      ),
+    );
+    return;
+  }
+  pane.append(el("h3", v.id || v.name));
+  const quickFields = {};
+  const fields = {
+    standards: [
+      ["instruction", "Instruction"],
+      ["reason", "Rationale"],
+      [
+        "severity",
+        "Enforcement",
+        ["error", "warning"].includes(v.severity)
+          ? ["error", "warning"]
+          : [v.severity],
+      ],
+      ["paths", "Files to check (one pattern per line)", "list"],
+    ],
+    component_contracts: [
+      ["roots", "Component folders (one pattern per line)", "list"],
+      ["severity", "Enforcement", ["error", "warning"]],
+      ["forbidden_files", "Forbidden files (one per line)", "list"],
+    ],
+    validation_checks: [
+      ["description", "What does this check verify?"],
+      ["command", "Command (one argument per line)", "list"],
+      ["working_directory", "Working directory (optional)"],
+      ["timeout_seconds", "Time limit in seconds", "number"],
+    ],
+    layers: [
+      ["paths", "Directory patterns (one per line)", "list"],
+      ["may_import", "Allowed layers (one name per line)", "list"],
+    ],
+  }[tab];
+  for (const [k, title, type] of fields) {
+    const input = el(
+        Array.isArray(type) ? "select" : type === "list" ? "textarea" : "input",
+      ),
+      label = el("label", title);
+    input.id = "quick-" + k;
+    label.htmlFor = input.id;
+    if (Array.isArray(type)) {
+      for (const value of type) {
+        const o = el("option", value);
+        o.value = value;
+        input.append(o);
+      }
+    }
+    if (type === "number") {
+      input.type = "number";
+      input.min = "1";
+    }
+    input.value =
+      type === "list"
+        ? array(v, k).join("\n")
+        : (v[k] ?? (Array.isArray(type) ? type[0] : ""));
+    quickFields[k] = input;
+    pane.append(label, input);
+  }
+  pane.append(
+    el(
+      "p",
+      "Apply your edits to keep them in this draft. Additional options are available below.",
+      "muted small",
+    ),
+  );
+  const label = el("label", "Full item JSON"),
+    raw = el("textarea");
+  label.htmlFor = "item-json";
+  raw.id = "item-json";
+  raw.className = "edit-json";
+  raw.spellcheck = false;
+  raw.value = JSON.stringify(v, null, 2);
+  const advanced = el("details");
+  advanced.open = false;
+  advanced.append(el("summary", "Advanced definition (JSON)"), label, raw);
+  pane.append(advanced);
+  function quickToJSON() {
+    try {
+      const next = JSON.parse(raw.value);
+      if (!next || typeof next !== "object" || Array.isArray(next))
+        throw new Error("Invalid item object");
+      for (const [k, i] of Object.entries(quickFields)) {
+        if (i.tagName === "TEXTAREA") {
+          const parts = i.value
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (parts.length) next[k] = parts;
+          else delete next[k];
+        } else if (i.type === "number" && i.value) next[k] = Number(i.value);
+        else if (i.value) next[k] = i.value;
+        else delete next[k];
+      }
+      raw.value = JSON.stringify(next, null, 2);
+      markDirty();
+    } catch (e) {
+      notice("Fix item JSON before using quick fields: " + e.message, "error");
+    }
+  }
+  for (const i of Object.values(quickFields))
+    i.addEventListener("input", quickToJSON);
+  raw.addEventListener("input", () => {
+    markDirty();
+    for (const i of Object.values(quickFields)) i.disabled = true;
+  });
+  const actions = el("div", undefined, "actions");
+  actions.style.marginTop = "10px";
+  const save = el("button", "Apply edit", "primary"),
+    discard = el("button", "Discard edit"),
+    remove = el("button", "Remove from draft", "danger");
+  save.onclick = () => {
+    try {
+      const item = JSON.parse(raw.value),
+        next = copy(draft);
+      next[tab][selected] = item;
+      checkShape(next);
+      draft = next;
+      clearDirty();
+      render();
+      notice(
+        "Edit applied to draft. CLI schema validation still required.",
+        "success",
+      );
+    } catch (e) {
+      notice(e.message, "error");
+    }
+  };
+  discard.onclick = () => {
+    clearDirty();
+    render();
+    notice("Unsaved edit discarded.", "success");
+  };
+  remove.onclick = () => {
+    if (!safeToSwitch()) return;
+    if (!window.confirm("Remove this rule from the unapproved draft?")) return;
+    draft[tab].splice(selected, 1);
+    selected = -1;
+    render();
+    notice(
+      "Rule removed from draft. Review policy-diff before approval.",
+      "success",
+    );
+  };
+  actions.append(save, discard, remove);
+  pane.append(actions);
+}
+$("source").textContent =
+  "Source: " +
+  model.source +
+  (model.policy_sha256 ? " · SHA-256 " + model.policy_sha256 : "");
+$("stack").textContent =
+  "Detected: " +
+  Object.entries(model.inventory.languages || {})
+    .map(([k, v]) => k + " (" + v + ")")
+    .join(" · ") +
+  (model.inventory.frameworks?.length
+    ? " · " + model.inventory.frameworks.join(", ")
+    : "");
+$("footer").textContent =
+  "GoGuardian v" +
+  model.version +
+  " · Local browser session · No network, server, or repository writes. The Go CLI is the authoritative validator.";
+for (const b of document.querySelectorAll("[data-tab]"))
+  b.onclick = () =>
+    navigate(b.dataset.tab, array(draft, b.dataset.tab).length ? 0 : -1);
+$("add-item").onclick = () =>
+  openWizard(
+    { standards: 2, component_contracts: 4, validation_checks: 5, layers: 6 }[
+      tab
+    ],
+  );
+$("raw").addEventListener("input", markDirty);
+$("apply-json").onclick = () => {
+  try {
+    const next = JSON.parse($("raw").value);
+    checkShape(next);
+    draft = next;
+    clearDirty();
+    render();
+    notice(
+      "JSON applied to draft. Run CLI validation for all schema and cross-rule constraints.",
+      "success",
+    );
+  } catch (e) {
+    notice(e.message, "error");
+  }
+};
+$("discard-json").onclick = () => {
+  clearDirty();
+  render();
+  notice("Unsaved JSON edit discarded.", "success");
+};
+$("reset").onclick = () => {
+  if (!window.confirm("Reset all edits to the initial draft?")) return;
+  draft = copy(original);
+  clearDirty();
+  selected = -1;
+  render();
+  notice("Draft reset.", "success");
+};
+$("download").onclick = () => {
+  if (!safeToSwitch()) return;
+  try {
+    checkShape(draft);
+    const blob = new Blob([JSON.stringify(draft, null, 2) + "\n"], {
+        type: "application/json",
+      }),
+      url = URL.createObjectURL(blob),
+      a = el("a");
+    a.href = url;
+    a.download = "draft.guardgo.json";
+    document.body.append(a);
+    a.click();
+    exportedDraft = JSON.stringify(draft);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    notice(
+      "Draft export requested. Run guardgo validate-policy before adoption.",
+      "success",
+    );
+  } catch (e) {
+    notice(e.message, "error");
+  }
+};
+let exportedDraft = JSON.stringify(original);
+window.addEventListener("beforeunload", (e) => {
+  if (dirty || JSON.stringify(draft) !== exportedDraft) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+render();
+const wizard = $("wizard"),
+  glyphs = ["▤", "◇", "¶", "⊘", "⊞", "✓", "▱"];
+let activeRecipe = 0;
+function openWizard(i) {
+  if (!safeToSwitch()) return;
+  activeRecipe = i;
+  const r = model.recipes[i],
+    fields = $("wizard-fields");
+  $("wizard-title").textContent = r.title;
+  $("wizard-help").textContent = r.description;
+  $("wizard-error").textContent = "";
+  fields.replaceChildren();
+  for (const f of r.fields) {
+    const input = el(f.options ? "select" : "input");
+    input.id = "wizard-" + f.key;
+    const label = el("label", f.label);
+    label.htmlFor = input.id;
+    if (f.options) {
+      for (const x of f.options) {
+        input.append(el("option", x));
+      }
+    }
+    input.value = f.value;
+    input.required = !f.optional;
+    fields.append(label, input);
+  }
+  wizard.showModal();
+  fields.querySelector("input,select").focus();
+}
+function guidedPack(r) {
+  const values = Object.fromEntries(
+    r.fields.map((f) => [f.key, $("wizard-" + f.key).value.trim()]),
+  );
+  for (const f of r.fields) {
+    if (!f.optional && !values[f.key]) throw Error(f.label + " is required.");
+  }
+  for (const k of ["path", "scope", "root", "file"]) {
+    const v = values[k];
+    if (
+      v &&
+      (v.startsWith("/") ||
+        v.includes("\\") ||
+        v.split("/").some((s) => s === ".." || s === "." || !s))
+    )
+      throw Error("Use a repository-relative path such as src/**.");
+  }
+  const split = (v) =>
+    (v || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  const ids = new Set(
+    ["standards", "component_contracts", "validation_checks"].flatMap((k) =>
+      array(draft, k).map((x) => x.id),
+    ),
+  );
+  let n = 1;
+  do {
+    values.id = r.section === "standards" ? "STD.CUSTOM_" + n : "custom-" + n;
+    n++;
+  } while (ids.has(values.id));
+  values.command = [values.program, ...split(values.args)];
+  values.importsList = split(values.imports);
+  values.modulePattern =
+    "^" + (values.module || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$";
+  const expand = (v) =>
+    typeof v === "string" && v.startsWith("@")
+      ? values[v.slice(1)]
+      : Array.isArray(v)
+        ? v.map(expand)
+        : v && typeof v === "object"
+          ? Object.fromEntries(
+              Object.entries(v).map(([k, x]) => [k, expand(x)]),
+            )
+          : v;
+  return { ...expand(r.pack), version: 1, name: r.title };
+}
+$("wizard-form").onsubmit = (e) => {
+  e.preventDefault();
+  const r = model.recipes[activeRecipe];
+  try {
+    mergePack(guidedPack(r));
+    wizard.close();
+    navigate(
+      ["required_paths", "protected_paths"].includes(r.section)
+        ? "paths"
+        : r.section,
+      array(draft, r.section).length - 1,
+    );
+    notice(r.title + " added. Your approved policy is unchanged.", "success");
+  } catch (err) {
+    $("wizard-error").textContent = err.message;
+  }
+};
+for (const id of ["cancel-wizard", "close-wizard"])
+  $(id).onclick = () => wizard.close();
+for (const [i, r] of model.recipes.entries()) {
+  const b = el("button", undefined, "recipe"),
+    body = el("span"),
+    icon = el("span", glyphs[i], "glyph"),
+    arrow = el("span", "↗", "arrow");
+  icon.setAttribute("aria-hidden", "true");
+  arrow.setAttribute("aria-hidden", "true");
+  body.append(el("strong", r.title), el("small", r.description));
+  b.append(icon, body, arrow);
+  b.onclick = () => openWizard(i);
+  $("recipes").append(b);
+}
+for (const b of document.querySelectorAll("[data-recipe]"))
+  b.onclick = () => openWizard(Number(b.dataset.recipe));
+$("rule-search").oninput = renderList;
+$("pack-search").oninput = renderPacks;
+$("pack-total").textContent = model.packs.length;
+</script></body></html>
