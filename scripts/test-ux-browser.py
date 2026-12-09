@@ -20,6 +20,7 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     context.on("request", lambda r: network.append(r.url) if r.url.startswith(("http:", "https:")) else None)
     page.goto((demo / "policy-studio.html").as_uri())
+    assert page.get_by_role("heading",name="Your project at a glance").is_visible()
     assert page.locator("#count-standards").text_content() == "5"
     page.screenshot(path=str(demo / "policy-studio-preview.png"))
     # Every form produces a schema-valid, additive policy without a JSON edit.
@@ -77,6 +78,7 @@ with sync_playwright() as pw:
         page.goto((demo / filename).as_uri())
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if filename == "policy-studio.html":
+            page.locator("#mobile-destination").select_option("setup")
             page.locator("#recipes button").first.click()
             assert page.evaluate("document.activeElement.id === 'wizard-path'")
             page.keyboard.press("Escape")

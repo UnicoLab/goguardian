@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id),
   copy = (x) => JSON.parse(JSON.stringify(x));
 const original = copy(model.policy);
 let draft = copy(original),
-  tab = "setup",
+  tab = "overview",
   selected = -1,
   dirty = false;
 const recs = new Map((model.recommendations || []).map((r) => [r.name, r]));
@@ -91,7 +91,7 @@ function checkShape(o) {
   }
 }
 function renderSummary() {
-  $("project").textContent = draft.project || "Project";
+  $("project").textContent = model.live?.project_policy?.project || original.project || "Project";
   for (const [id, k] of [
     ["standards", "standards"],
     ["components", "component_contracts"],
@@ -237,14 +237,16 @@ function navigate(next, index = -1) {
 function render() {
   window.rememberDraft?.();
   renderSummary();
+  window.refreshStudioBadges?.();
   for (const b of document.querySelectorAll("[data-tab]")) {
     if (b.dataset.tab === tab) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
   const group = itemTabs.includes(tab) ? "item" : tab;
   if(["item","json","paths"].includes(group)) $("more-editors").open=true;
-  for (const section of ["setup", "item", "paths", "packs", "json","composer","results","files","flow"])
+  for (const section of ["overview","rules","guide","setup", "item", "paths", "packs", "json","composer","results","files","flow"])
     $(section + "-section").hidden = section !== group;
+  if (tab === "overview" || tab === "rules" || tab === "guide") {window.renderGuideView?.(); return;}
   if (tab === "composer") {renderGraph();return;}
   if (tab === "results") {renderResults();return;}
   if (tab === "flow") {renderFlow();return;}
@@ -612,9 +614,9 @@ function openWizard(i) {
   wizard.showModal();
   fields.querySelector("input,select").focus();
 }
-function guidedPack(r) {
+function guidedPack(r, prefix = "wizard-") {
   const values = Object.fromEntries(
-    r.fields.map((f) => [f.key, $("wizard-" + f.key).value.trim()]),
+    r.fields.map((f) => [f.key, $(prefix + f.key).value.trim()]),
   );
   for (const f of r.fields) {
     if (!f.optional && !values[f.key]) throw Error(f.label + " is required.");
@@ -627,7 +629,7 @@ function guidedPack(r) {
         v.includes("\\") ||
         v.split("/").some((s) => s === ".." || s === "." || !s))
     )
-      throw Error("Use a repository-relative path such as src/**.");
+      throw Error("Enter a path inside this project, for example docs/guide.md.");
   }
   const split = (v) =>
     (v || "")

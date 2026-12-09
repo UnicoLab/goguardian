@@ -1,0 +1,13 @@
+{{define "studio-opening"}}<!doctype html>
+<html lang="en"><head>{{template "livehead"}}<title>Policy Studio · GoGuardian</title>
+<style>body:has(.top, #studio-recovery) #studio-opening{display:none}.studio-start{max-width:48rem;margin:10vh auto;padding:1.5rem}.studio-start code,.context code{overflow-wrap:anywhere}</style></head>
+<body><main id="studio-opening" class="studio-start"><div class="eyebrow">{{template "brand"}}</div>
+<h1>Opening Policy Studio</h1><p role="status">Finding the project for <code>{{.}}</code>…</p>
+<p>Only open a folder you want Studio to check. You can stop this session with <kbd>Ctrl+C</kbd> in Terminal.</p></main>{{end}}
+
+{{define "studio-recovery"}}<main id="studio-recovery" class="studio-start"><div class="eyebrow">{{template "brand"}}</div>
+<h1>{{if .Permission}}Studio needs access to this project{{else}}Studio couldn’t open this project{{end}}</h1>
+<p>Project folder <code>{{.Root}}</code></p>
+{{if .Permission}}<p>Run <code>guardgo studio</code> inside a project folder your terminal can read.{{if .Mac}} For a project on your Desktop or in Documents, you can also allow Terminal access to that folder in <strong>System Settings → Privacy &amp; Security → Files &amp; Folders</strong>.{{end}}</p>
+{{else}}<p>Check the details below, correct the problem, then try again.</p>{{end}}
+<p><a href="./">Try again</a></p><details open><summary>What happened</summary><p><code>{{.Detail}}</code></p></details></main></body></html>{{end}}

@@ -24,22 +24,40 @@ const maxPolicyBytes = 4 << 20
 var errConflict = errors.New("the file changed on disk; reload the workspace before saving")
 
 func projectRoot(dir string) (string, bool, error) {
+	return projectRootWithin(dir, nil)
+}
+
+// Studio can stop discovery at personal folders. Other commands keep their
+// normal Git and policy-root discovery.
+func projectRootWithin(dir string, excluded func(string) bool) (string, bool, error) {
 	p, e := filepath.Abs(dir)
 	if e != nil {
 		return "", false, e
+	}
+	if excluded != nil && excluded(p) {
+		return "", false, errStudioProjectFolder
 	}
 	p, e = filepath.EvalSymlinks(p)
 	if e != nil {
 		return "", false, e
 	}
+	if excluded != nil && excluded(p) {
+		return "", false, errStudioProjectFolder
+	}
 	info, e := os.Stat(p)
-	if e != nil || !info.IsDir() {
+	if e != nil {
+		return "", false, e
+	}
+	if !info.IsDir() {
 		return "", false, fmt.Errorf("open a project directory: %s", dir)
 	}
-	if r, e := guard.GitRoot(p); e == nil {
+	if r, e := guard.GitRoot(p); e == nil && (excluded == nil || !excluded(r)) {
 		return r, true, nil
 	}
 	for q := p; ; q = filepath.Dir(q) {
+		if excluded != nil && excluded(q) {
+			break
+		}
 		if _, e := os.Lstat(filepath.Join(q, activeFile)); e == nil {
 			return q, false, nil
 		}

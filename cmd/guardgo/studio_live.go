@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
@@ -12,24 +13,43 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/UnicoLab/goguardian/internal/guard"
 )
 
 type liveInfo struct {
-	Active string `json:"active_revision"`
-	Draft  string `json:"draft_revision"`
+	Active        string        `json:"active_revision"`
+	Draft         string        `json:"draft_revision"`
+	Root          string        `json:"root"`
+	Playground    bool          `json:"playground,omitempty"`
+	ProjectPolicy *guard.Policy `json:"project_policy,omitempty"`
+	PolicyError   string        `json:"policy_error,omitempty"`
+	Workflow      string        `json:"workflow"`
 }
 type liveStudio struct {
 	root, host, prefix string
+	requested          string
 	git                bool
+	playground         bool
+	resolveMu          sync.Mutex
+	tempDir            atomic.Pointer[string]
+	log                io.Writer
 	mu                 sync.Mutex
 }
 
-func serveStudio(root string, inGit, open bool, out, errOut io.Writer) error {
+func serveStudio(dir string, open bool, out, errOut io.Writer) error {
+	requested, err := filepath.Abs(dir)
+	if err != nil {
+		return err
+	}
 	var secret [32]byte
 	if _, e := rand.Read(secret[:]); e != nil {
 		return e
@@ -39,17 +59,68 @@ func serveStudio(root string, inGit, open bool, out, errOut io.Writer) error {
 		return e
 	}
 	defer ln.Close()
-	srv := &liveStudio{root: root, host: ln.Addr().String(), prefix: "/s/" + base64.RawURLEncoding.EncodeToString(secret[:]) + "/", git: inGit}
+	srv := &liveStudio{requested: requested, host: ln.Addr().String(), prefix: "/s/" + base64.RawURLEncoding.EncodeToString(secret[:]) + "/", log: errOut}
+	defer func() {
+		if p := srv.tempDir.Load(); p != nil {
+			os.RemoveAll(*p) // Only the private directory made by newStudioPlayground.
+		}
+	}()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	url := "http://" + srv.host + srv.prefix
 	fmt.Fprintln(out, url)
-	fmt.Fprintln(errOut, "Studio is running for", root, "· Ctrl+C to close. Keep this local session link private.")
+	fmt.Fprintln(errOut, "Studio is running · Ctrl+C to close. Keep this local session link private.")
 	if open {
 		if e = openBrowser(url); e != nil {
 			fmt.Fprintln(errOut, "Open the link above in your browser.")
 		}
 	}
 	h := &http.Server{Handler: srv, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
-	return h.Serve(ln)
+	defer h.Close()
+	go func() { <-ctx.Done(); h.Close() }()
+	e = h.Serve(ln)
+	if errors.Is(e, http.ErrServerClosed) && ctx.Err() != nil {
+		return nil
+	}
+	return e
+}
+
+// Pin one project for this private session. A failed selection can be retried
+// after the user fixes the path or its permissions. Never scan an unsafe root.
+func (s *liveStudio) resolve() error {
+	s.resolveMu.Lock()
+	defer s.resolveMu.Unlock()
+	if s.root != "" {
+		return nil
+	}
+	root, inGit, err := studioProjectRoot(s.requested)
+	playground := errors.Is(err, errStudioProjectFolder)
+	if playground {
+		root, err = newStudioPlayground()
+		if err == nil {
+			s.tempDir.Store(&root)
+		}
+	}
+	if err != nil {
+		return err
+	}
+	s.root, s.git, s.playground = root, inGit, playground
+	if s.log != nil {
+		if playground {
+			fmt.Fprintln(s.log, "Opening a temporary playground. To use your own files, run guardgo studio inside a project folder.")
+		}
+		fmt.Fprintln(s.log, "Project folder:", root)
+	}
+	return nil
+}
+
+func studioRecovery(w io.Writer, root string, err error) {
+	text := strings.ToLower(err.Error())
+	denied := errors.Is(err, os.ErrPermission) || strings.Contains(text, "operation not permitted") || strings.Contains(text, "permission denied")
+	_ = uiTemplates.ExecuteTemplate(w, "studio-recovery", struct {
+		Root, Detail    string
+		Permission, Mac bool
+	}{root, err.Error(), denied, runtime.GOOS == "darwin"})
 }
 func (s *liveStudio) load() (guard.Policy, guard.Discovery, *liveInfo, string, error) {
 	var p guard.Policy
@@ -68,14 +139,34 @@ func (s *liveStudio) load() (guard.Policy, guard.Discovery, *liveInfo, string, e
 	if e != nil {
 		return p, d, nil, "", e
 	}
-	state := &liveInfo{a, b}
+	state := &liveInfo{Active: a, Draft: b, Root: s.root, Playground: s.playground}
 	source := "Discovered project defaults"
 	p = guard.Propose(d)
+	effective := p
+	if active != nil {
+		effective, e = guard.DecodePolicy(bytes.NewReader(active))
+	}
+	if e == nil {
+		state.ProjectPolicy = &effective
+	} else {
+		state.PolicyError = e.Error()
+	}
+	// Report local file presence only. GitHub branch protection and remote
+	// workflow status cannot be inferred from this workspace.
+	_, workflowRev, wfErr := workspaceRead(s.root, workflowFile)
+	switch {
+	case wfErr != nil:
+		state.Workflow = "unknown"
+	case workflowRev == "":
+		state.Workflow = "missing"
+	default:
+		state.Workflow = "present"
+	}
 	if draft != nil {
 		p, e = guard.DecodePolicy(bytes.NewReader(draft))
 		source = "Saved project draft"
 	} else if active != nil {
-		p, e = guard.DecodePolicy(bytes.NewReader(active))
+		p = effective
 		source = "Current project policy"
 	}
 	return p, d, state, source, e
@@ -92,17 +183,30 @@ func (s *liveStudio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	action := strings.TrimPrefix(r.URL.Path, s.prefix)
 	if action == "" && r.Method == "GET" {
-		p, d, state, source, e := s.load()
-		if e != nil {
-			http.Error(w, e.Error(), 422)
-			return
-		}
-		var buf bytes.Buffer
-		if e = studioPage(&buf, p, d, source, state.Active, state); e != nil {
-			http.Error(w, e.Error(), 500)
-			return
-		}
+		// Send a paintable page before touching project files. A slow disk or a
+		// pending macOS privacy dialog should never leave the browser blank.
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		dir := s.requested
+		if dir == "" {
+			dir = s.root
+		}
+		if err := uiTemplates.ExecuteTemplate(w, "studio-opening", dir); err != nil {
+			return
+		}
+		_ = http.NewResponseController(w).Flush()
+		if err := s.resolve(); err != nil {
+			studioRecovery(w, dir, err)
+			return
+		}
+		p, d, state, source, e := s.load()
+		var buf bytes.Buffer
+		if e == nil {
+			e = renderStudio(&buf, "studio-body", p, d, source, state.Active, state)
+		}
+		if e != nil {
+			studioRecovery(w, s.root, e)
+			return
+		}
 		_, _ = w.Write(buf.Bytes())
 		return
 	}
@@ -145,6 +249,10 @@ func (s *liveStudio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if e := s.resolve(); e != nil {
+		problem(422, e.Error())
+		return
+	}
 	var result any
 	var e error
 	switch action {

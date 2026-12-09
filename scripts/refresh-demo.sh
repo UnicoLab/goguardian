@@ -13,3 +13,6 @@ for example in policy-studio validation-cockpit; do
 done
 "${PYTHON:-python3}" scripts/test-studio-live.py --screenshots "$tmp/demo"
 cp "$tmp/demo/rule-composer.png" "$tmp/demo/studio-results.png" "$tmp/demo/delivery-flow.png" site/static/images/
+"${PYTHON:-python3}" scripts/test-studio-guide.py --screenshots "$tmp/demo"
+cp "$tmp/demo/overview.png" site/static/images/studio-overview.png
+cp "$tmp/demo/guided-setup.png" site/static/images/studio-guided-setup.png

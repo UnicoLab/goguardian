@@ -20,14 +20,18 @@ Look at the last line. **PASS** means the configured error-level rules passed. I
 guardgo studio
 ```
 
-Your browser opens. Choose **Add a rule → Require a file**. Enter `CONTRIBUTING.md`, then **Add to draft → Test draft**.
+Your browser opens. In the guided preview, **Overview → View all rules** shows which rules are in use. Choose **Set up a rule → Require a file**. Enter `CONTRIBUTING.md`, choose **Continue to test**, then **Run test**. If you have published v1.1.1, the equivalent controls are **Add a rule → Require a file → Add to draft → Test draft**.
 
-- If the file is missing, **Results** shows its name. Create the file in your editor and click **Test draft** again. The finding disappears.
-- If the file already exists, you have already satisfied the rule. Use **Rule composer** to try a different filename.
+On a Mac, you can also type `guardgo studio --root ` in Terminal, drag your project’s folder from Finder into that window, and press Return. Pick the project itself so Studio only reads the workspace you intend to check.
+
+- If the file is missing, the result names it. Create the file and test again to clear the finding.
+- If the file already exists, try a different filename to see how a missing file is reported.
+
+![The guided setup screen lets you choose a rule and enter a filename](../../../images/studio-guided-setup.png)
 
 ## 3. Keep the change
 
-**Save draft** keeps your work for next time. When you want everyone’s checks to use the rule, choose **Project files → Use as project policy**. Commit the resulting `.guardgo.json` with your usual Git workflow.
+**Save draft for later** keeps your work for next time. **Use for this project** updates the project policy. Commit the resulting `.guardgo.json` with your usual Git workflow to share it.
 
 That’s the whole setup. Close Studio with **Ctrl+C** in the terminal when you’re done.
 

@@ -81,16 +81,15 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 		}
 		return 0
 	}
-	root, inGit, e := projectRoot(*rootArg)
-	if e != nil {
-		return fail(e)
-	}
 	if *withResults && cmd != "studio" {
 		return fail(fmt.Errorf("--with-results is for studio"))
 	}
 	if *serve && cmd != "studio" {
 		return fail(fmt.Errorf("--serve is for studio"))
 	}
+	var root string
+	var inGit bool
+	var e error
 	if cmd == "studio" {
 		writable := !*withResults && *output == "" && *refArg == "" && *headArg == "" && *cfg == activeFile && *format == "text"
 		if *serve && !writable {
@@ -98,12 +97,19 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 		}
 		dst, _ := out.(*os.File)
 		terminal := dst != nil && term.IsTerminal(int(dst.Fd()))
-		if writable && (*serve || *openPage || terminal) {
-			if e := serveStudio(root, inGit, *openPage || (!*serve && terminal), out, errOut); e != nil {
+		live := writable && (*serve || *openPage || terminal)
+		if live {
+			if e := serveStudio(*rootArg, *openPage || (!*serve && terminal), out, errOut); e != nil {
 				return fail(e)
 			}
 			return 0
 		}
+		root, inGit, e = studioProjectRoot(*rootArg)
+	} else {
+		root, inGit, e = projectRoot(*rootArg)
+	}
+	if e != nil {
+		return fail(e)
 	}
 	local := func(p string) string {
 		if filepath.IsAbs(p) {

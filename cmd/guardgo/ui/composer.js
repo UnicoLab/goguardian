@@ -124,22 +124,21 @@ async function task(fn){
  buttons.forEach(b=>b.disabled=true);
  const work=$("workspace");work.inert=true;$("sections").inert=true;
  try{await fn();}catch(e){notice(e.message||"Could not reach Studio. Check that the local command is still running.","error");}
- finally{busy=false;work.inert=false;$("sections").inert=false;buttons.forEach(b=>b.disabled=false);if($("compare-test"))$("compare-test").disabled=!revisions.active;}
+ finally{busy=false;work.inert=false;$("sections").inert=false;buttons.forEach(b=>b.disabled=false);if($("compare-test"))$("compare-test").disabled=!revisions.active;window.refreshStudioBadges?.();window.renderGuideView?.();}
 }
 if(live){
  const test=(compare)=>task(async()=>{navigate("results");$("scan-status").textContent="Checking the project files…";const result=await api("test",{policy:draft,compare});scan=result;tested=JSON.stringify(draft);renderResults();notice("Test finished. The project policy is unchanged.","success");});
  $("test-now").onclick=$("run-test").onclick=()=>test(false);
  $("compare-test").onclick=()=>test(true);
- $("save-now").onclick=()=>task(async()=>{const r=await api("save",{policy:draft,revision:revisions.draft});revisions.draft=r.revision;exportedDraft=JSON.stringify(draft);notice("Saved draft to "+r.path+". It will reopen with this project.","success");});
+ $("save-now").onclick=()=>task(async()=>{const r=await api("save",{policy:draft,revision:revisions.draft});revisions.draft=r.revision;exportedDraft=JSON.stringify(draft);window.onStudioSaved?.(false);notice("Saved draft to "+r.path+". It will reopen with this project.","success");});
  $("adopt").onclick=()=>{if(!confirm("Use this draft as .guardgo.json for future checks? An existing policy will be backed up."))return;
- task(async()=>{const saved=await api("save",{policy:draft,revision:revisions.draft});revisions.draft=saved.revision;const r=await api("apply",{policy:draft,revision:revisions.active});revisions.active=r.revision;exportedDraft=JSON.stringify(draft);notice("Project policy updated."+(r.backup?" Previous copy: "+r.backup:""),"success");});};
+ task(async()=>{const saved=await api("save",{policy:draft,revision:revisions.draft});revisions.draft=saved.revision;exportedDraft=JSON.stringify(draft);window.onStudioSaved?.(false);const r=await api("apply",{policy:draft,revision:revisions.active});revisions.active=r.revision;window.onStudioSaved?.(true);notice("Project policy updated."+(r.backup?" Previous copy: "+r.backup:""),"success");});};
  $("reload").onclick=()=>{if(confirm("Reload from disk and discard any unsaved changes?")){clearDirty();exportedDraft=JSON.stringify(draft);location.reload();}};
- $("install-ci").onclick=()=>task(async()=>{const r=await api("ci",{});notice(r.message+". Commit the policy and workflow to enable pull-request checks.","success");});
+ $("install-ci").onclick=()=>task(async()=>{const r=await api("ci",{});live.workflow="present";notice(r.message+". Commit the policy and workflow to enable pull-request checks.","success");});
 }
 $("import-file").onchange=()=>{const file=$("import-file").files[0];$("import-file").value="";if(!file||!safeToSwitch())return;
  if(JSON.stringify(draft)!==exportedDraft&&!confirm("Replace the current editor draft with this file?"))return;
  task(async()=>{if(file.size>4194304)throw Error("Choose a policy smaller than 4 MiB.");const raw=await file.text();const next=live?(await api("import",{name:file.name,content:raw})).policy:JSON.parse(raw);
  checkShape(next);draft=next;graphGroup=array(next,"required_paths").length?"required_paths":Object.keys(groups).find(k=>array(next,k).length)||"required_paths";graphIndex=0;clearDirty();navigate("composer");notice("Imported "+file.name+" into the editor. Save to keep the draft.","success");});};
 if(scan)$("results-count").textContent=String(array(scan.report,"diagnostics").length);
-if(live){tab="composer";graphGroup="required_paths";}
 render();

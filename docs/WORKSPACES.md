@@ -1,35 +1,37 @@
-# Add a rule in Studio
+# Get started in Studio
 
-Open a terminal in your project and run **`guardgo studio`**. Your browser connects to the checker on this computer. Keep that terminal open while you work.
+Run **`guardgo studio`** in your project and keep the terminal window open. The browser connects to the checker on your computer.
 
-## See the effect of one change
+## What is already set up?
 
-1. Open **Add a rule → Require a file** and enter `CONTRIBUTING.md`.
-2. Select **Add to draft**, then **Test draft**. Results show the file, the rule and a suggested fix.
-3. Select **Show rule** beside a finding to jump back to its node. Edit the path, or fix the file in your own editor and test again.
-4. Choose **Save draft**. The next time you open Studio in this project, your draft is there.
+Start on **Overview**. The first card shows the number of rules in use and examples from your project. Choose **View all rules** to search by filename or purpose.
 
-**Ready for the team?** Choose **Project files → Use as project policy**. Studio asks for confirmation, saves the policy and keeps the previous copy. Commit the policy through your normal review process.
+- **In use now** shows the saved project policy. When there is no policy file yet, Studio labels the automatic starter rules.
+- **My draft** shows your edits. A saved draft reopens the next time you use Studio. It only changes future project checks when you choose **Use for this project**.
+- **Which folder is open?** shows where checks and saves happen. Starting Studio from home opens a temporary playground.
 
-## Read the rule map
+## Try one rule
 
-The left column is the project, the middle column contains rules, and the right column shows what the selected rule applies to. Search by filename or instruction. Use **Undo** to reverse the last draft change.
+1. On **Overview**, select **Set up a rule**. Choose **Require a file**, enter `CONTRIBUTING.md`, and select **Continue to test**.
+2. Select **Run test**. If the file is missing, Studio shows the filename and suggests a fix. Create it in your editor and select **Test again**.
+3. Choose **Save draft for later** to keep experimenting or **Use for this project** to update `.guardgo.json`. Studio asks before applying and backs up the previous policy.
 
-Select **Architecture layers** to connect two existing layers. Select the layer that imports, choose an **Allowed layer**, then click **Connect**. The connection changes the policy’s allowed dependencies. Select a connected layer to inspect its own rules. A standard can also link to a configured independent check where its severity permits it.
+To explore the current configuration without adding a rule, choose **Test current draft** on Overview.
 
-Use **Compare with project policy** in Results to see which findings a draft introduced or removed. Removing a rule can remove a finding even when no code changed. **Pending** means an independent command still needs to run. Studio never runs imported executable plugins or validation commands during a test.
+## What can I do here?
 
-## Open an existing policy
+| What you want | Where to go | What happens |
+|---|---|---|
+| Find missing files or code problems | **Guided setup** | A local test checks the files on disk. |
+| Protect a file against changes | **Guided setup → Protect an important file** | The rule flags edits during Git comparisons. |
+| Require a test command | **Guided setup → Require an external test** | The check stays pending here until a trusted runner supplies evidence. |
+| Connect layers or edit existing rules | **Rule map** | Inspect a rule and the paths or checks it refers to. |
+| See what would stop an agent delivery | **Agent delivery flow** | Try scenarios with sample facts before configuring CI. |
+| Import another team’s policy | **Save, import & CI** | Import YAML or JSON as a draft. Your active policy stays unchanged. |
+| Check pull requests | **Save, import & CI → Check pull requests** | Add the workflow, commit it, and configure required checks in GitHub if you want to block merges. |
 
-In **Project files**, choose a JSON or YAML file. Test it, then use **Save draft** or **Use as project policy**. If someone changed the file outside Studio, Studio preserves it and asks you to reload. Download your editor copy first if you want to keep both.
+In a **portable preview** you can explore and export a draft. Open local Studio to test files or save project rules. A saved report describes the files at the time of its scan.
 
-## Other ways to work
+On a phone, use **Go to** to switch views. For a terminal-only editor, run **`guardgo tui`**. If a browser does not open, **`guardgo studio --serve`** prints a private link you can open on the same machine.
 
-| Situation | Command |
-|---|---|
-| You prefer a keyboard or SSH | `guardgo tui` opens the terminal editor. Use **Enter** to choose, **r** to preview and **e**, then **Enter**, to save the shared project draft. |
-| Your browser didn’t open | `guardgo studio --serve` prints a private loopback URL. Open it on the same machine. |
-| You need a portable HTML copy | `guardgo studio --out studio.html --with-results` writes an offline editor with findings from that moment. |
-| You’re using the public demo | Explore the sample rules and results. The local app is needed to test your own files. |
-
-See [everyday commands](EVERYDAY.md) for the draft, report and backup locations.
+[Everyday commands](EVERYDAY.md) lists the locations of drafts, reports and backups.

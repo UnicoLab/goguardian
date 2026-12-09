@@ -15,6 +15,14 @@ Run these in your project folder. Inside a Git checkout, you can also run them f
 | Verify an agent’s submitted commit and pull request | `guardgo delivery` | Saves the decision trace and code findings to `.guardgo/local/delivery.json`. |
 | Use the draft for future checks | `guardgo apply` | Updates the active policy and keeps a copy of the previous one. |
 
+## Open Studio on a Mac
+
+In Terminal, type `guardgo studio --root ` with a space at the end. Drag the project folder from Finder onto Terminal and press Return. Leave that terminal window open while you use Studio. Press **Ctrl+C** there to stop it.
+
+The Studio in this checkout opens a temporary playground when started from your home folder. Click **Test draft** for a sample finding. Playground edits disappear when Studio stops. In a real project, **Source details** shows exactly which folder Studio is using.
+
+If macOS blocks a project on your Desktop or in Documents, you can use a project elsewhere. If you want to use that protected folder, open **System Settings → Privacy & Security → Files & Folders → Terminal** and allow that folder. Full Disk Access is unnecessary.
+
 ## Where did my files go?
 
 Commit **`.guardgo.json`** to share your rules. Generated reports, saved drafts and backups live under **`.guardgo/local/`**. GoGuardian creates an ignore file there so these local files stay out of normal Git commits. Each new report replaces the previous report of the same kind. Copy a report elsewhere if you want to keep a historical record.

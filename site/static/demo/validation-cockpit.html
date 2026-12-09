@@ -886,6 +886,37 @@ ul {
 #workspace,.studio-layout>*{min-width:0}
 .flow-map-wrap{overscroll-behavior-x:contain}
 @media(max-width:680px){.studio-layout{grid-template-columns:minmax(0,1fr)}.graph-controls>*{min-width:0}.flow-insert select{max-width:100%}}
+
+/* The first screen leads with the actual rules and one guided next step. */
+.studio-banner h1{font-size:clamp(28px,3.2vw,44px);overflow-wrap:anywhere}
+.home-stack{display:grid;gap:14px}.home-pair,.goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.home-pair article{padding:18px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.home-pair .first-rule{background:#edf5e6;border-color:#acc8a9}.home-pair h3{margin:2px 0}.home-pair button{margin-top:7px}
+.home-pair p,.goal-card small,.inventory-row p{color:var(--muted)}.rule-preview{margin:4px 0;padding-left:19px;overflow-wrap:anywhere}
+.text-btn{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;padding:3px 0;color:var(--accent)}
+.goal-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 15px;text-align:left;align-content:start}
+.goal-card small{grid-column:1;font-size:13px;font-weight:450;line-height:1.45}.goal-arrow{grid-column:2;grid-row:1;color:var(--accent)}
+.source-switch{display:inline-flex;flex-wrap:wrap;gap:4px;margin:9px 0;padding:4px;background:var(--paper);border-radius:9px}
+.source-switch button{background:transparent;border-color:transparent}.source-switch [aria-pressed=true]{background:white;border-color:#879e91;color:var(--accent)}
+#inventory-count{padding:8px 0}.inventory-group,.policy-details{border:1px solid var(--line);border-radius:9px;margin:9px 0}
+.inventory-group summary,.policy-details>summary{cursor:pointer;padding:11px 14px;font-weight:650}.policy-details>div{padding:0 14px 12px}
+.inventory-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:3px 10px;padding:10px 14px;border-top:1px solid var(--line)}
+.inventory-row p{grid-column:1/-1;font-size:13px}.inventory-row,.policy-details{overflow-wrap:anywhere}.policy-details pre{overflow:auto;max-height:24em}
+.mode-pill{border-radius:5px;background:#edf3ed;color:#36594b;padding:2px 6px;font-size:11px;font-weight:650}
+.guide-steps{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0 0 16px;margin:15px 0 20px;border-bottom:1px solid var(--line)}
+.guide-steps li{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:600}.guide-steps li span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #9cad9f;border-radius:50%;font-size:12px}
+.guide-steps [aria-current=step]{color:var(--accent)}.guide-steps [aria-current=step] span{background:var(--accent);color:white}.step-done span{background:var(--pale)}
+#guide-content{max-width:51em}#guide-content>h3{font-size:23px;margin:5px 0 12px}.guide-basic,.guide-form{max-width:42em}
+.guide-example,.guide-result{background:#f2f6ef;border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin:12px 0}
+.guide-subject{font-weight:650;color:var(--accent);margin-bottom:8px}#guide-content .actions,#rules-section>.actions{margin-top:16px}
+.guide-result button{margin-top:9px}.result-sample{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;overflow-wrap:anywhere}
+.field-error{color:#8f2f2c}.field-error:empty{display:none}.guide-form input,.guide-form select{max-width:100%}
+@media(max-width:680px){.home-pair,.goal-grid{grid-template-columns:minmax(0,1fr)}.home-pair article{padding:12px}.guide-steps{gap:9px}.inventory-row{grid-template-columns:minmax(0,1fr)}.mode-pill{justify-self:start}.studio-banner .crumb{margin-top:7px}}
+.mobile-dest{display:none}
+@media(max-width:680px){.studio-layout .navpanel #sections{display:none}.mobile-dest{display:flex;align-items:center;gap:12px}.mobile-dest label{margin:0;white-space:nowrap}.mobile-dest select{flex:1;min-width:0}}
+.project-location{margin-top:13px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.project-location summary{cursor:pointer;font-weight:650}.project-location p{margin:5px 0}
+
+.rule-preview .preview-mode{display:inline-block;color:var(--muted);font-size:11px;background:#eff3ed;border-radius:4px;padding:0 4px;vertical-align:1px}
 </style><title>Validation report · Research Agents — sample project · GoGuardian</title></head><body class="report"><a class="skip" href="#queue">Skip to findings</a>
 <header class="top"><div class="top-inner"><div class="identity"><span class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3 27 7v9c0 6-7 11-11 13C12 27 5 22 5 16V7z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m10.5 15.5 4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>GoGuardian</span><span class="product">Validation cockpit</span></div><div class="actions"><button id="print" class="quiet">Print / PDF</button></div></div></header>
 <main><section class="banner"><svg class="art" viewBox="0 0 280 150" fill="none" aria-hidden="true"><g stroke="currentColor"><circle cx="206" cy="69" r="95"/><circle cx="206" cy="69" r="75"/><circle cx="206" cy="69" r="55"/><circle cx="206" cy="69" r="35"/><path d="M30 69h250M206 0v150M110 145 256 0"/></g><g fill="currentColor"><circle cx="131" cy="69" r="3"/><circle cx="206" cy="14" r="3"/><circle cx="243" cy="31" r="3"/></g></svg><div class="eyebrow"><span class="dot"></span>Validation cockpit / commit</div><h1>Research Agents — sample project</h1><p>Configured mandatory checks did not pass. Fix the active findings before acceptance.</p><div class="crumb"><span class="outcome bad">Blocked</span>Full selected snapshot</div></section>
@@ -897,7 +928,7 @@ ul {
 </div><aside>
 <section class="panel"><h2>Independent validation obligations</h2><p class="muted">These checks are not verified by a static scan. A trusted acceptance run must verify the required evidence.</p><ul class="list"><li><code>ruff-lint</code></li><li><code>ruff-format</code></li><li><code>pytest</code></li></ul></section>
 <section class="panel"><div class="eyebrow">Triage</div><h2>Priority by rule</h2><div class="rank"><div><button type="button" class="rule-filter" data-rule="COMP.REQUIRED"><code>COMP.REQUIRED</code></button><div class="small">[python-autonomous-agent] Requirement tool-tests: found 0 regular files; expected at least 1 matching tests/test_tools.py.</div></div><div class="counts"><span class="red">2 E</span> · <span class="amber">0 W</span> · 0 waived</div></div><div class="rank"><div><button type="button" class="rule-filter" data-rule="STD.PY_CLICK_CLI"><code>STD.PY_CLICK_CLI</code></button><div class="small">Forbidden import: argparse . Provide consistent command groups and argument validation.</div></div><div class="counts"><span class="red">2 E</span> · <span class="amber">0 W</span> · 0 waived</div></div><div class="rank"><div><button type="button" class="rule-filter" data-rule="STD.PY_LANGGRAPH"><code>STD.PY_LANGGRAPH</code></button><div class="small">Missing one of the required syntax patterns. Reuse a common orchestration lifecycle.</div></div><div class="counts"><span class="red">1 E</span> · <span class="amber">0 W</span> · 0 waived</div></div><div class="rank"><div><button type="button" class="rule-filter" data-rule="STD.PY_LOGURU"><code>STD.PY_LOGURU</code></button><div class="small">Forbidden import: logging . Keep application logs consistent and structured.</div></div><div class="counts"><span class="red">1 E</span> · <span class="amber">0 W</span> · 0 waived</div></div></section>
-<section class="panel"><h2>Evidence &amp; trust</h2><dl class="meta"><dt>Policy source</dt><dd>Pinned policy: ce876238b5dfa358784b29edb88bba29d150571a</dd><dt>Policy SHA-256</dt><dd><code>02d05328f80aefafe416aed218cb560ebcb0643857b38e62d440f9e6be22afe7</code></dd><dt>Candidate</dt><dd><code>ce876238b5dfa358784b29edb88bba29d150571a</code></dd><dt>Base</dt><dd><code>ce876238b5dfa358784b29edb88bba29d150571a</code></dd><dt>Changed files</dt><dd>0</dd><dt>Baseline</dt><dd>None</dd><dt>Warnings block</dt><dd>false</dd><dt>Generated UTC</dt><dd>2026-12-09T22:23:33Z</dd></dl></section>
+<section class="panel"><h2>Evidence &amp; trust</h2><dl class="meta"><dt>Policy source</dt><dd>Pinned policy: c992f5bf07d1c1cdd82671b1badf4b29011919e1</dd><dt>Policy SHA-256</dt><dd><code>02d05328f80aefafe416aed218cb560ebcb0643857b38e62d440f9e6be22afe7</code></dd><dt>Candidate</dt><dd><code>c992f5bf07d1c1cdd82671b1badf4b29011919e1</code></dd><dt>Base</dt><dd><code>c992f5bf07d1c1cdd82671b1badf4b29011919e1</code></dd><dt>Changed files</dt><dd>0</dd><dt>Baseline</dt><dd>None</dd><dt>Warnings block</dt><dd>false</dd><dt>Generated UTC</dt><dd>2026-12-09T23:12:23Z</dd></dl></section>
 </aside></div><footer>GoGuardian v1.1.1 · Self-contained report. Verify signed evidence separately before accepting a task.</footer></main>
 <script>(() => {
   const $ = (id) => document.getElementById(id),

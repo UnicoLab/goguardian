@@ -24,9 +24,13 @@ You get findings with file locations and suggested fixes. The first run works wi
 
 ## 🎛️ Create your first rule
 
-Run **`guardgo studio`**. Choose **Add a rule → Require a file**, enter `CONTRIBUTING.md`, and click **Test draft**. Create the missing file in your editor and test again to see the finding disappear. **Save draft** keeps your experiment. **Use as project policy** makes those rules active.
+Open **`guardgo studio`** in your project. In the guided preview, **Overview → View all rules** shows what your project checks today. Select **Set up a rule**, require `CONTRIBUTING.md`, then choose **Run test**. Create the missing file and test again to see the finding disappear. **Save draft for later** keeps your experiment. **Use for this project** makes it active. [Follow the walkthrough](docs/WORKSPACES.md).
 
-[![Visual rule composer for the Bookshop example](site/static/images/rule-composer.png)](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html)
+Using the published **v1.1.1**? Choose **Add a rule → Require a file**, then **Add to draft → Test draft**.
+
+**Starting from a fresh Terminal window on Mac?** Type `guardgo studio --root `, drag your project’s folder from Finder into Terminal, then press Return. [See the Mac walkthrough](docs/EVERYDAY.md#open-studio-on-a-mac).
+
+[![Studio Overview showing the rules in use and guided setup in a sample Bookshop project](site/static/images/studio-overview.png)](docs/WORKSPACES.md)
 
 ```mermaid
 flowchart LR
