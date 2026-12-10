@@ -36,6 +36,35 @@ A required folder needs at least one regular, non-ignored file anywhere inside i
 
 The tree uses the existing policy format. Rules saved by this preview also work with the published v1.1.1 CLI and CI workflow.
 
+## Try the visual editors
+
+In the local preview, choose **All capabilities**. Start with a goal or search for something familiar, like `filenames`, `imports` or `test`. To open this screen directly in a project, run `guardgo studio --view workbench`.
+
+**Try a filename convention in one minute.** Choose **Filename conventions → Add rule**. Select **lowercase_with_underscores.ext**. Open **Try an example** and enter `BookPrice.py`, then `book_price.py`. The first name fails the convention and the second matches. Choose the files to check, enter the message authors should see and select **Keep in draft**. **Test draft** checks real filenames. **Save draft** keeps the experiment for later.
+
+**Try a boundary.** Open **Architecture boundaries**. Find the row for the importing layer and the column for the layer it wants to use. Click their cell to switch between **Yes** and **No**. Each direction is independent. **Undo last change** restores the last edit. To add a layer, give it a name and use **Pick from project** to select its folder. Go projects use their module path. Other projects can select a parser under **Language analysis**.
+
+![The layer grid showing which parts of the bookshop may import each other](../site/static/images/studio-architecture-matrix.png)
+
+| When you want to… | Open this capability | Try this first |
+|---|---|---|
+| Keep unwanted text out | **Unwanted text** or **Text added in Git** | Type literal text, then try it on an example. Use a Git comparison for added text. |
+| Keep components consistent | **Repeated components** | Start with **README in each feature**. Add alternatives, content requirements or exceptions to the folder scope. |
+| Set limits on size or complexity | **Code quality limits** | Select **Start with warnings** and adjust one limit. |
+| Specify how Go, Python or TypeScript is checked | **Language analysis** or **Go checks** | Select the language and turn on the checks you need. **Blocked imports** and **Go call restrictions** let you describe exceptions by path. |
+| Turn an instruction into an enforceable rule | **Engineering standards** | Choose guidance, a static check or independent evidence. For static checks, select the language and add conditions for imports, calls or JSX. |
+| Require tests | **Independent tests** | Select a command preset. Add one argument per chip and move it left if needed. Studio records the obligation. A trusted runner supplies the result. |
+| Make a narrow exception | **Test results → Create an exception** | Select an eligible finding, explain why, and choose an expiry date. The exact fingerprint is filled in for you. |
+| Check a commit or staged changes | **Review a Git change** | Choose staged files or a specific commit and select a base. Use **Create a report to download** for a static working-file report. |
+| Give an agent a task | **Agent and release workflows → Design an agent task** | Pick allowed paths and try a few sample changed files. Download the task to review and commit. The real gate needs the actual changes and any required signed evidence. |
+| Find code or check a local model | **Plan a change** or **Local model assistant** | Search symbols by name or list models on your local server. [Model setup](LOCAL_MODELS.md#use-a-local-model-in-studio) explains when metadata or code is sent. |
+
+Every visual policy editor changes the same draft. **Rules in use → My draft** lets you find a rule and return to its editor. **Use for this project** remains the step that enables the policy for future checks. The task and fixture builders create separate downloads with their own filenames.
+
+**Working offline?** A portable HTML export includes the visual editors and command forms. It can download a policy, task or fixture plan. Checking real files, testing advanced Go patterns, validating artifacts with the checker, and contacting a local model need live Studio.
+
+**Running CI or signing a release?** Pick the task under **Agent and release workflows**. The form prepares a command for your runner or signing machine. It never requests private key contents or runs test commands in the browser.
+
 ## What can I do here?
 
 | What you want | Where to go | What happens |

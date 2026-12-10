@@ -63,6 +63,11 @@ var uiTemplates = template.Must(template.New("workspace").Funcs(template.FuncMap
 	"structureModel":  func() template.JS { return template.JS(asset("structure-model.js")) },
 	"structureScript": func() template.JS { return template.JS(asset("structure.js")) },
 	"structureCSS":    func() template.CSS { return template.CSS(asset("structure.css")) },
+	"wbCSS":           func() template.CSS { return template.CSS(asset("workbench.css")) },
+	"wbCatalog":       func() template.JS { return template.JS(asset("workbench-catalog.js")) },
+	"wbFields":        func() template.JS { return template.JS(asset("workbench-fields.js")) },
+	"wbScript":        func() template.JS { return template.JS(asset("workbench.js")) },
+	"wbTools":         func() template.JS { return template.JS(asset("workbench-tools.js")) },
 	"reviewScript":    func() template.JS { return template.JS(asset("review.js")) },
 	"status":          statusFor,
 }).ParseFS(uiFiles, "ui/*.html"))

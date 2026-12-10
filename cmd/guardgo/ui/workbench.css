@@ -1,0 +1,332 @@
+.wb-panel,
+.wb-panel *,
+.wb-fields,
+.wb-fields * {
+  min-width: 0;
+}
+#wb-groups,
+.wb-actions,
+.wb-chips,
+.wb-field-tools,
+.wb-presets,
+.wb-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+#wb-groups {
+  margin: 1rem 0 0.5rem;
+}
+#wb-groups button,
+.wb-suggest button,
+.wb-presets button,
+.wb-chips button {
+  font-size: 0.83rem;
+  padding: 0.38rem 0.63rem;
+  min-height: 32px;
+}
+#wb-groups [aria-pressed="true"],
+.wb-matrix [aria-pressed="true"] {
+  background: #e2f4d8;
+  color: #234833;
+  border-color: #759a68;
+}
+.wb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 0.75rem;
+}
+.wb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.55rem;
+  text-align: left;
+  background: #fbfcf8;
+  border: 1px solid var(--line, #d5ded2);
+  border-radius: 11px;
+  padding: 1rem;
+  white-space: normal;
+  height: 100%;
+}
+.wb-card:hover,
+.wb-card:focus-visible {
+  background: #eef6e9;
+}
+.wb-card strong {
+  font-size: 1.04rem;
+}
+.wb-card small,
+.wb-row small {
+  color: #4d5d53;
+  line-height: 1.45;
+}
+.wb-card-head,
+.wb-row,
+.wb-tool-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.wb-card-head {
+  width: 100%;
+}
+.wb-tag {
+  font-size: 0.73rem;
+  font-weight: 650;
+  color: #385542;
+  background: #ebf1e7;
+  border-radius: 4px;
+  padding: 0.2rem 0.4rem;
+}
+.wb-card .wb-arrow {
+  color: #456c4b;
+}
+.wb-row,
+.wb-tool-result {
+  border-top: 1px solid #d5ded2;
+  padding: 0.72rem 0;
+}
+.wb-row > div:first-child,
+.wb-tool-result > div {
+  flex: 1 1 11rem;
+  overflow-wrap: anywhere;
+}
+.wb-row small,
+.wb-tool-result small {
+  display: block;
+}
+.wb-row .actions {
+  gap: 0.4rem;
+}
+.wb-scenario,
+.wb-helper {
+  background: #f0f5ec;
+  border: 1px solid #d5e0d1;
+  border-radius: 9px;
+  padding: 0.8rem 1rem;
+  margin: 0.75rem 0;
+}
+.wb-scenario strong,
+.wb-scenario small {
+  display: block;
+}
+.wb-helper:empty {
+  display: none;
+}
+.wb-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.wb-setting {
+  padding: 0.7rem;
+  border: 1px solid #d5ded2;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.wb-setting small,
+.wb-setting strong {
+  display: block;
+}
+#wb-dialog {
+  width: min(43rem, calc(100vw - 1.5rem));
+  max-height: 88dvh;
+  overflow: auto;
+  box-sizing: border-box;
+}
+#wb-dialog h2 {
+  margin: 0.35rem 0;
+}
+.wb-footer {
+  position: sticky;
+  bottom: -1px;
+  background: #fff;
+  padding: 0.7rem 0;
+  border-top: 1px solid #ced8ca;
+  z-index: 2;
+}
+.wb-field {
+  margin: 0 0 0.85rem;
+}
+.wb-field > label,
+.wb-field > legend,
+.wb-field > strong {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 0.3rem;
+}
+.wb-field p,
+.wb-field small,
+.wb-pattern small {
+  font-size: 0.84rem;
+  color: #4d5d53;
+  line-height: 1.4;
+  margin: 0.25rem 0;
+}
+.wb-field fieldset,
+.wb-fieldset {
+  border: 1px solid #d5ded2;
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  margin: 0.5rem 0;
+  min-width: 0;
+}
+.wb-field input:not([type="checkbox"]),
+.wb-field select,
+.wb-tool-form select,
+.wb-tool-form input:not([type="checkbox"]) {
+  width: 100%;
+}
+.wb-field-tools {
+  margin: 0.3rem 0;
+}
+.wb-field-tools input,
+.wb-field-tools select {
+  flex: 1 1 9rem;
+}
+.wb-field-tools button {
+  flex: 0 0 auto;
+}
+.wb-field-tools input:not([type="checkbox"]) {
+  width: auto;
+}
+.wb-check {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.25rem 0.75rem 0.25rem 0 !important;
+  cursor: pointer;
+}
+.wb-check input {
+  width: auto !important;
+  flex: 0 0 auto;
+  accent-color: #386547;
+}
+.wb-chips {
+  margin: 0.3rem 0;
+}
+.wb-chips button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: #eaf1e4;
+}
+.wb-suggest,
+.wb-presets {
+  margin: 0.45rem 0;
+}
+.wb-suggest button {
+  background: transparent;
+  color: #365a40;
+}
+.wb-nested {
+  border-left: 3px solid #aec5a7;
+  padding-left: 0.8rem;
+  margin: 0.6rem 0;
+}
+.wb-nested > details {
+  border: 1px solid #d5ded2;
+  border-radius: 8px;
+  padding: 0.55rem;
+  margin: 0.5rem 0;
+}
+.wb-nested summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.wb-nested details > div {
+  margin-top: 0.7rem;
+}
+.wb-matrix-wrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.wb-matrix {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.wb-matrix th,
+.wb-matrix td {
+  padding: 0.36rem;
+  text-align: center;
+  border-bottom: 1px solid #d5ded2;
+  overflow-wrap: anywhere;
+}
+.wb-matrix th[scope="row"] {
+  text-align: left;
+}
+.wb-matrix button {
+  min-width: 52px;
+  padding: 0.3rem;
+}
+.wb-pick {
+  background: #f5f7f1;
+  border-radius: 7px;
+  padding: 0.55rem;
+}
+.wb-pick button {
+  margin: 0.18rem;
+}
+.wb-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+  max-height: 20rem;
+  overflow: auto;
+}
+.wb-panel button,
+.wb-panel select,
+#wb-dialog button,
+#wb-dialog select {
+  touch-action: manipulation;
+}
+.wb-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.wb-title-row > button {
+  padding: 0.3rem 0.6rem;
+}
+.wb-tool-form {
+  max-width: 40rem;
+}
+.wb-results {
+  margin-top: 1rem;
+}
+.wb-results [role="status"] {
+  font-weight: 650;
+}
+.wb-results summary {
+  cursor: pointer;
+}
+.wb-actions {
+  margin: 0.7rem 0;
+}
+@media (max-width: 680px) {
+  #wb-dialog {
+    padding: 0.9rem;
+  }
+  .wb-panel {
+    padding: 0.85rem;
+  }
+  .wb-matrix button {
+    min-height: 40px;
+  }
+  .wb-cards {
+    grid-template-columns: 1fr;
+  }
+  .wb-row > .actions {
+    width: 100%;
+  }
+  .wb-suggest button,
+  .wb-presets button,
+  .wb-chips button {
+    min-height: 36px;
+  }
+}

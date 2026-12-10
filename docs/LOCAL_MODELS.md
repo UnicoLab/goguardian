@@ -24,6 +24,14 @@ guardgo models --provider openai --endpoint http://127.0.0.1:8000/v1
 
 The result is a JSON list of available model IDs. If your server requires authentication, set `GUARDGO_MODEL_API_KEY` in your shell using your secret manager. The client sends it as a bearer token. Keep it out of repository files, command arguments, screenshots and reports.
 
+## Use a local model in Studio
+
+In the local Studio preview, open **All capabilities → Local model assistant**. Choose **List local models**, select **OpenAI-compatible / oMLX**, enter your server’s loopback address, and select **Find models**. If your server requires authentication, enter its API key in the optional masked field. Studio keeps it in memory for that endpoint until the page closes or reloads. It never puts it in a policy or a copied command.
+
+Choose **Ask for architecture advice** and pick a chat model, or choose **Search with an embedding model** and pick an embedding model. Architecture advice uses bounded project metadata. Semantic search sends the query, symbol names and paths. Comparing function bodies is a separate action with an explicit code-sharing checkbox for each run. You can try deterministic code search under **Plan a change** without connecting a model.
+
+If you start Studio with `GUARDGO_MODEL_API_KEY` set, Studio can use that credential for `http://127.0.0.1:8000/v1`. Set `GUARDGO_STUDIO_MODEL_ENDPOINT` in the same terminal to bind the credential to a different trusted loopback base. Entering a different endpoint in the browser does not forward the environment credential to it.
+
 ## 3. Ask for architecture advice
 
 Run this from your project. You can also use `--root /path/to/project`.

@@ -35,6 +35,8 @@ In the local preview, open **Folder structure** and select **Use a template → 
 
 ![Studio folder tree showing the expected layout and checks for missing files](../../../images/studio-folder-structure.png)
 
+Looking for a different check? In the local preview, **All capabilities** lets you search for a goal like “filenames” or “imports.” [Try a visual editor]({{< relref "/docs/start/visual-editors" >}}) when you are ready.
+
 ## 3. Keep the change
 
 **Save draft for later** keeps your work for next time. **Use for this project** updates the project policy. Commit the resulting `.guardgo.json` with your usual Git workflow to share it.

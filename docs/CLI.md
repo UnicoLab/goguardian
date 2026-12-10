@@ -8,6 +8,7 @@ For everyday use, start with [the command cheat sheet](EVERYDAY.md). Run `guardg
 | Save project rules and optionally add CI | `guardgo setup`, `guardgo setup --ci`, `guardgo ci` |
 | Create a named report | `guardgo report [--draft] [--open] [--format FORMAT]` |
 | Work visually | `guardgo studio`; use `--serve` to print the local URL |
+| Open the visual capability browser (local preview) | `guardgo studio --view workbench` |
 | Export a standalone editor | `guardgo studio --out studio.html [--with-results]` |
 | Import, compare and adopt a saved draft | `guardgo import FILE`, `guardgo simulate`, `guardgo apply` |
 | Verify a commit, pull request and project rules | `guardgo delivery [--pr NUMBER] [--phase before/after] [--policy-ref SHA]` |

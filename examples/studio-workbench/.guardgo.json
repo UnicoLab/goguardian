@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "project": "Bookshop · Studio playground",
+  "ignore": [".guardgo/local/**"],
+  "required_paths": ["README.md", "src/app/catalog.py"],
+  "protected_paths": ["README.md"],
+  "analysis": {"languages":["python"], "python_roots":["src"]},
+  "layers": [
+    {"name":"app", "paths":["src/app/**"], "may_import":["domain"]},
+    {"name":"domain", "paths":["src/domain/**"], "may_import":[]}
+  ],
+  "standards": [
+    {"id":"STD.DOCUMENT", "instruction":"Describe changes that affect book prices.", "reason":"Reviewers need to see the pricing impact.", "severity":"advisory"}
+  ],
+  "text_rules": [
+    {"id":"CUSTOM.TODO", "paths":["src/**/*.py"], "regex":"TODO[(]price[)]", "message":"Finish the price calculation before release.", "severity":"warning"}
+  ],
+  "validation_checks": [
+    {"id":"python-tests","description":"Run the bookshop tests.","command":["python3","-m","unittest","discover"]}
+  ]
+}

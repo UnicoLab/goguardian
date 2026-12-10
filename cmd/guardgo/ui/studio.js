@@ -244,9 +244,10 @@ function render() {
   }
   const group = itemTabs.includes(tab) ? "item" : tab;
   if(["item","json","paths"].includes(group)) $("more-editors").open=true;
-  for (const section of ["overview","rules","structure","guide","setup", "item", "paths", "packs", "json","composer","results","files","flow"])
+  for (const section of ["overview","rules","structure","workbench","guide","setup", "item", "paths", "packs", "json","composer","results","files","flow"])
     $(section + "-section").hidden = section !== group;
   if (tab === "overview" || tab === "rules" || tab === "guide") {window.renderGuideView?.(); return;}
+  if (tab === "workbench") {window.studioWorkbench?.render();return;}
   if (tab === "structure") {window.structureEditor?.render();return;}
   if (tab === "composer") {renderGraph();return;}
   if (tab === "results") {renderResults();return;}
@@ -357,6 +358,7 @@ function renderEditor() {
     return;
   }
   pane.append(el("h3", v.id || v.name));
+  pane.append(actionButton("Open visual editor",()=>window.studioWorkbench.open(tab,selected),"primary"));
   const quickFields = {};
   const fields = {
     standards: [

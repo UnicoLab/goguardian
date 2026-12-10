@@ -22,24 +22,33 @@ const meaningful = v => v !== null && v !== undefined && v !== false && v !== ""
 function ruleInventory(p) {
   const rows=[];
   if(!p) return rows;
-  const row=(group,title,detail,mode)=>rows.push({group,title,detail,mode});
+  let destination="";
+  const row=(group,title,detail,mode,item)=>rows.push({group,title,detail,mode,destination,item});
   const file="Project files", git="Git changes", code="Code and architecture", team="Team checks";
+  destination="tree";
   for(const path of asList(p,"required_paths")){
     const item=structureRules.parse(path);
     if(item?.kind==="folder")row(file,"Require folder "+item.path+"/","Requires at least one checked file anywhere inside this folder.","File scan");
     else row(file,"Require "+(item?.path||path),item?"Reports a finding if this file is missing.":"Requires a regular file matching this pattern.","File scan");
   }
+  destination="file-scope";
   for(const path of asList(p,"protected_paths")) row(git,"Protect "+path,"Flags changes to this path during a Git comparison.","Git comparison");
   for(const path of asList(p,"protected_test_paths")) row(git,"Protect existing tests in "+path,"Checks changes against earlier versions of these tests.","Git comparison");
   for(const path of asList(p,"dependency_files")) row(git,"Review changes to "+path,"Flags changes to this dependency manifest or lockfile.","Git comparison");
-  for(const x of asList(p,"layers")) row(code,"Limit imports from "+x.name,(textValues(x.paths)||"This layer")+" may import "+(textValues(x.may_import)||"no other project layer")+".","File scan");
+  destination="layers";
+  for(const x of asList(p,"layers")) row(code,"Limit imports from "+x.name,(textValues(x.paths)||"This layer")+" may import "+(textValues(x.may_import)||"no other project layer")+".","File scan",x);
+  destination="go";
   for(const path of asList(p,"require_layer_for")) row(code,"Assign a layer to "+path,"Packages matching this path need a declared architecture layer.","File scan");
-  for(const x of asList(p,"component_contracts")) row(file,"Check each "+x.id+" component",[textValues(x.roots),...asList(x,"required").map(v=>"Require "+textValues(v.any_of))].filter(Boolean).join(" · "),"Component checks");
-  for(const x of asList(p,"standards")) row(team,x.instruction||x.id,[x.id,textValues(x.paths),x.reason].filter(Boolean).join(" · "),x.severity==="advisory"?"Guidance":x.severity==="acceptance"?"Independent evidence":x.severity||"Standard");
-  for(const x of asList(p,"validation_checks")) row(team,x.description||x.id,(x.command||[]).join(" ")+" · Runs separately from Studio.","External test");
+  destination="component_contracts";
+  for(const x of asList(p,"component_contracts")) row(file,"Check each "+x.id+" component",[textValues(x.roots),...asList(x,"required").map(v=>"Require "+textValues(v.any_of))].filter(Boolean).join(" · "),"Component checks",x);
+  destination="standards";
+  for(const x of asList(p,"standards")) row(team,x.instruction||x.id,[x.id,textValues(x.paths),x.reason].filter(Boolean).join(" · "),x.severity==="advisory"?"Guidance":x.severity==="acceptance"?"Independent evidence":x.severity||"Standard",x);
+  destination="validation_checks";
+  for(const x of asList(p,"validation_checks")) row(team,x.description||x.id,(x.command||[]).join(" ")+" · Runs separately from Studio.","External test",x);
   for(const [k,how] of [["file_rules","Filename"],["text_rules","File content"],["new_text_rules","Added text"]]) {
-    for(const x of asList(p,k)) row(file,x.message||x.id,[x.id,textValues(x.paths),x.regex||x.name_regex].filter(Boolean).join(" · "),how);
+    destination=k;for(const x of asList(p,k)) row(file,x.message||x.id,[x.id,textValues(x.paths),x.regex||x.name_regex].filter(Boolean).join(" · "),how,x);
   }
+  destination="go";
   const go=p.go||{}, analysis=p.analysis||{}, quality=p.quality||{};
   for(const [key,title,mode] of [
     ["forbid_cgo","Block use of cgo","File scan"],["protect_existing_tests","Protect existing Go tests","Git comparison"],
@@ -47,13 +56,17 @@ function ruleInventory(p) {
     ["forbid_cycles","Prevent Go import cycles","File scan"]]) if(go[key]) row(code,title,"Applies to matching Go source files.",mode);
   for(const path of asList(go,"require_package_tests")) row(code,"Require Go package tests in "+path,"Matching packages must include test files.","File scan");
   for(const [obj,key,label,field] of [[go,"forbidden_imports","Block Go import","import"],[go,"forbidden_calls","Block Go call","symbol"],[analysis,"forbidden_imports","Block import","import"]]) {
-    for(const x of asList(obj,key)) row(code,label+" "+x[field],[textValues(x.paths)||"Project-wide",x.reason].filter(Boolean).join(" · "),"File scan");
+    destination=obj===analysis?"analysis-imports":key==="forbidden_calls"?"go-calls":"go-imports";for(const x of asList(obj,key)) row(code,label+" "+x[field],[textValues(x.paths)||"Project-wide",x.reason].filter(Boolean).join(" · "),"File scan",x);
   }
+  destination="analysis";
   for(const [key,title] of [["forbid_cycles","Prevent import cycles"],["forbid_dynamic_imports","Flag dynamic imports"],["require_resolved_local_imports","Require local imports to resolve"]])
     if(analysis[key]) row(code,title,"Uses the configured language analysis.","File scan");
+  destination="quality";
   for(const [key,title] of [["max_file_lines","File length"],["max_function_lines","Function length"],["max_complexity","Function complexity"]])
     if(quality[key]>0) row(code,title+" limit of "+quality[key],textValues(quality.paths)||"Applies to supported source files.",quality.severity||"Quality check");
+  destination="analysis";
   if(analysis.duplicate_min_nodes>0) row(code,"Look for similar code","Minimum syntax tree size of "+analysis.duplicate_min_nodes+" nodes.","Duplicate analysis");
+  destination="flow";
   if(p.delivery_flow) row("Agent delivery","Custom delivery decisions",asList(p.delivery_flow,"nodes").map(x=>x.label||x.id).join(" → "),"Delivery check");
   return rows;
 }
@@ -111,6 +124,7 @@ function renderHome(){
   const workflow=live?.workflow==="present"?"A workflow file is present locally. GitHub settings are checked separately.":
     live?.workflow==="missing"?"Add the project workflow to check future pull requests.":"See how a GitHub Actions workflow runs the checks.";
   for(const [title,subtitle,fn] of [
+    ["Explore all capabilities","Find a visual editor or a project tool by what you want to do.",()=>window.studioWorkbench.home()],
     ["Design a folder structure","Build a tree of expected files and folders, then see what is missing.",()=>navigate("structure")],
     ["Protect important files","Flag edits to a workflow or policy during a Git comparison.",()=>openGuide(1)],
     ["Set code boundaries","Describe which parts of the code may depend on each other.",()=>openGuide(6)],
@@ -127,7 +141,7 @@ function renderInventory(){
   $("inventory-title").textContent=active?(live?"Rules in use now":"Rules in this copy"):"Rules in your draft";
   $("source-active").setAttribute("aria-pressed",String(active));$("source-draft").setAttribute("aria-pressed",String(!active));
   $("inventory-help").textContent=active?activeHelp():"These are the editable rules in this session. Saving a draft keeps it for later. Applying it changes the rules used by the project.";
-  const query=$("inventory-filter").value.trim().toLowerCase(),visible=rows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(query));
+  const query=$("inventory-filter").value.trim().toLowerCase(),visible=rows.filter(x=>[x.group,x.title,x.detail,x.mode].join(" ").toLowerCase().includes(query));
   $("inventory-count").textContent=query?visible.length+" of "+rows.length+" rules match":rows.length+" configured "+(rows.length===1?"rule":"rules");
   const body=$("rule-inventory");body.replaceChildren();
   if(!visible.length) body.append(el("p",query?"No matching rules. Try a filename or a shorter word.":"No configured rules are available in this view.","empty"));
@@ -136,7 +150,15 @@ function renderInventory(){
     const summary=el("summary",group+" · "+groupRows.length);
     box.open=!!query||visible.length<=12||body.childElementCount===0;
     box.append(summary);
-    for(const x of groupRows){const a=el("article",undefined,"inventory-row");a.append(el("strong",x.title),el("small",x.mode,"mode-pill"),el("p",x.detail));box.append(a);}
+    for(const x of groupRows){const a=el("article",undefined,"inventory-row");a.append(el("strong",x.title),el("small",x.mode,"mode-pill"),el("p",x.detail));
+      if(x.destination)a.append(actionButton(active?"Open draft editor":"Edit in draft",()=>{
+        const c=studioCatalog.byId[x.destination];
+        if(!c)return;
+        if(!c.path||!x.item){window.studioWorkbench.open(c.id);return;}
+        const same=(wbFields.get(draft,c.path)||[]).findIndex(v=>x.item.id?v.id===x.item.id:x.item.name?v.name===x.item.name:JSON.stringify(v)===JSON.stringify(x.item));
+        if(same<0){window.studioWorkbench.open(c.id);notice("This active rule is absent from the draft. You can add it in this editor.");return;}
+        window.studioWorkbench.open(c.id,same);
+      },"text-btn"));box.append(a);}
     body.append(box);
   }
   const settings=$("inventory-settings");settings.replaceChildren();

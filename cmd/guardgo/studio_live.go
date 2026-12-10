@@ -237,6 +237,7 @@ func (s *liveStudio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
+		Tool      studioToolRequest             `json:"tool"`
 		Phase     string                        `json:"phase"`
 		Facts     map[string]guard.DeliveryFact `json:"facts"`
 		Policy    json.RawMessage               `json:"policy"`
@@ -263,6 +264,8 @@ func (s *liveStudio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var result any
 	var e error
 	switch action {
+	case "api/workbench":
+		result, e = s.workbench(r.Context(), req.Policy, req.Tool)
 	case "api/structure", "api/structure-browse":
 		result, e = s.structure(req.Policy, req.Directory, req.Offset, action == "api/structure-browse", req.Refresh)
 	case "api/last-delivery":
