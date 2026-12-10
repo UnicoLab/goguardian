@@ -29,6 +29,12 @@ On a Mac, you can also type `guardgo studio --root ` in Terminal, drag your proj
 
 ![The guided setup screen lets you choose a rule and enter a filename](../../../images/studio-guided-setup.png)
 
+### Try the folder tree
+
+In the local preview, open **Folder structure** and select **Use a template → Documentation → Add layout**. Choose **Check structure** to see which paths already exist. You can rename items, move a branch, or pick files from your project. These edits change your draft. Create any missing files in your editor.
+
+![Studio folder tree showing the expected layout and checks for missing files](../../../images/studio-folder-structure.png)
+
 ## 3. Keep the change
 
 **Save draft for later** keeps your work for next time. **Use for this project** updates the project policy. Commit the resulting `.guardgo.json` with your usual Git workflow to share it.

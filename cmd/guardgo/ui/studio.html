@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="en"><head>{{if .Live}}{{template "livehead"}}{{else}}{{template "head"}}{{end}}<title>Policy Studio · GoGuardian</title></head>
+<html lang="en"><head>{{if .Live}}{{template "livehead"}}{{else}}{{template "head"}}{{end}}<style>{{structureCSS}}</style><title>Policy Studio · GoGuardian</title></head>
 <body>{{template "studio-body" .}}
 {{define "studio-body"}}<a class="skip" href="#workspace">Skip to editor</a>
 <header class="top"><div class="top-inner"><div class="identity">{{template "brand"}}<span class="product">Policy Studio</span></div><div class="actions">{{if .Live}}<button id="test-now" class="quiet">▶ Test draft</button><button id="save-now" class="lime">Save draft</button>{{else}}<button id="download" class="lime">Download draft JSON ↓</button>{{end}}</div></div></header>
 <main><section class="banner studio-banner">{{template "art"}}<div class="eyebrow"><span class="dot"></span> {{if .Live}}Local project{{else}}Portable preview{{end}} <span class="sep">/</span> Policy Studio</div><h1 id="project"></h1><p>{{if and .Live .Live.Playground}}This is a temporary playground. Try the sample rules here, or run <code>guardgo studio</code> in your own project. Playground edits disappear when Studio closes.{{else if .Live}}Choose what your project should check. Try changes on your files before making them active.{{else}}Explore the rules in this example. You can edit and download a draft here. Live tests run in Studio on your computer.{{end}}</p><div class="crumb"><span class="badge" id="policy-badge"></span><span id="draft-badge"></span></div></section>
 <div class="studio-layout"><aside class="navpanel"><div class="mobile-dest"><label for="mobile-destination">Go to</label><select id="mobile-destination"></select></div><div class="label">Workspace</div><nav id="sections" aria-label="Policy sections">
-<button data-tab="overview">Overview</button><button data-tab="rules">Rules in use</button><button data-tab="guide">Guided setup</button><button data-tab="results">Test results <span id="results-count">–</span></button><button data-tab="files">Save, import &amp; CI</button>
+<button data-tab="overview">Overview</button><button data-tab="rules">Rules in use</button><button data-tab="structure">Folder structure</button><button data-tab="guide">Guided setup</button><button data-tab="results">Test results <span id="results-count">–</span></button><button data-tab="files">Save, import &amp; CI</button>
 <div class="label">Explore</div><button data-tab="setup">All rule templates</button><button data-tab="composer">Rule map</button><button data-tab="flow">Agent delivery flow</button><button data-tab="packs">Ready-made rule sets <span id="pack-total"></span></button>
 <details class="more-editors" id="more-editors"><summary>More editors</summary>
 <button data-tab="standards">Standards <span id="count-standards"></span></button><button data-tab="component_contracts">Components <span id="count-components"></span></button><button data-tab="validation_checks">Validation <span id="count-checks"></span></button><button data-tab="layers">Architecture <span id="count-layers"></span></button><button data-tab="paths">File rules</button><button data-tab="json">Full JSON</button></details></nav>
 <details class="context"><summary>Source details</summary>{{if .Live}}<p>Project folder<br><code>{{.Live.Root}}</code></p>{{end}}<p id="source"></p><p id="stack"></p></details></aside>
 <div id="workspace" tabindex="-1">
 {{template "studio-guide" .}}
+{{template "studio-structure" .}}
 <section class="panel" id="composer-section" hidden>
 <div class="section-head"><div><div class="eyebrow">Policy map</div><h2>Rule composer</h2></div><div class="actions"><button id="undo-node" disabled>Undo</button><button id="new-node" class="primary">＋ Add a rule</button></div></div>
 <p class="muted">Pick a group and select a rule. The connections show which files or checks it uses.</p>
@@ -40,4 +41,4 @@
 guardgo report --draft --open</pre></details>{{end}}</div></div>
 <footer id="footer"></footer></main>
 <dialog id="wizard" aria-labelledby="wizard-title"><form id="wizard-form"><div class="section-head"><div class="eyebrow">Guided setup</div><button type="button" class="icon" id="close-wizard" aria-label="Close form">×</button></div><h2 id="wizard-title"></h2><p id="wizard-help" class="muted"></p><div id="wizard-fields"></div><p id="wizard-error" role="alert"></p><div class="actions"><button class="primary" type="submit">Add to draft</button><button type="button" id="cancel-wizard">Cancel</button></div></form></dialog>
-<script>const model={{.}};</script><script>{{studioScript}}</script><script>{{composerScript}}</script><script>{{guideScript}}</script><script>{{flowScript}}</script></body></html>{{end -}}
+<script>const model={{.}};</script><script>{{studioScript}}</script><script>{{composerScript}}</script><script>{{structureModel}}</script><script>{{structureScript}}</script><script>{{guideScript}}</script><script>{{flowScript}}</script></body></html>{{end -}}

@@ -24,7 +24,11 @@ function ruleInventory(p) {
   if(!p) return rows;
   const row=(group,title,detail,mode)=>rows.push({group,title,detail,mode});
   const file="Project files", git="Git changes", code="Code and architecture", team="Team checks";
-  for(const path of asList(p,"required_paths")) row(file,"Require "+path,"Reports a finding if this path is missing.","File scan");
+  for(const path of asList(p,"required_paths")){
+    const item=structureRules.parse(path);
+    if(item?.kind==="folder")row(file,"Require folder "+item.path+"/","Requires at least one checked file anywhere inside this folder.","File scan");
+    else row(file,"Require "+(item?.path||path),item?"Reports a finding if this file is missing.":"Requires a regular file matching this pattern.","File scan");
+  }
   for(const path of asList(p,"protected_paths")) row(git,"Protect "+path,"Flags changes to this path during a Git comparison.","Git comparison");
   for(const path of asList(p,"protected_test_paths")) row(git,"Protect existing tests in "+path,"Checks changes against earlier versions of these tests.","Git comparison");
   for(const path of asList(p,"dependency_files")) row(git,"Review changes to "+path,"Flags changes to this dependency manifest or lockfile.","Git comparison");
@@ -83,9 +87,9 @@ window.onStudioSaved=(applied)=>{
 };
 function quickButton(id,cb){$(id).onclick=cb;}
 function showRules(source="active"){inventorySource=source;$("inventory-filter").value="";navigate("rules");}
-function openGuide(choice=0){
+function openGuide(choice=0,values={}){
   if(!safeToSwitch())return;
-  guide={step:1,choice,subject:"",kept:"",values:{}};
+  guide={step:1,choice,subject:"",kept:"",values:{...values}};
   navigate("guide");
 }
 quickButton("home-guide",()=>openGuide());quickButton("rules-guide",()=>openGuide());
@@ -107,6 +111,7 @@ function renderHome(){
   const workflow=live?.workflow==="present"?"A workflow file is present locally. GitHub settings are checked separately.":
     live?.workflow==="missing"?"Add the project workflow to check future pull requests.":"See how a GitHub Actions workflow runs the checks.";
   for(const [title,subtitle,fn] of [
+    ["Design a folder structure","Build a tree of expected files and folders, then see what is missing.",()=>navigate("structure")],
     ["Protect important files","Flag edits to a workflow or policy during a Git comparison.",()=>openGuide(1)],
     ["Set code boundaries","Describe which parts of the code may depend on each other.",()=>openGuide(6)],
     ["Check an agent’s delivery","Try a missing commit or pull request and see where a delivery would stop.",()=>navigate("flow")],
@@ -157,16 +162,61 @@ function goalForm(root){
   select.value=String(guide.choice);
   const example=el("p",undefined,"guide-example");
   const err=el("p",undefined,"field-error");err.id="guide-error";err.setAttribute("role","alert");
+  const picture=el("div",undefined,"guide-rule-picture");picture.id="guide-rule-picture";picture.setAttribute("aria-label","Rule preview");
+  function drawPicture(){
+    const value=(key,fallback)=>fields.querySelector("#guide-field-"+key)?.value.trim()||fallback;
+    const where=value("scope","All matching files"),file=value("file","README.md"),path=value("path","a project file");
+    const triples=[
+      ["Project folder",path,"Report if missing"],
+      ["Git changes",path,"Flag edits for review"],
+      ["Contributors",value("instruction","Team instruction"),"Show guidance"],
+      [where,value("module","An import"),"Report a matching import"],
+      ["Each folder in "+(fields.querySelector("#guide-parent-folder")?.value||"the project root"),file,"Report if missing or empty"],
+      ["Independent runner",[value("program","command"),value("args","").split(",").map(x=>x.trim()).join(" ")].join(" ").trim(),"Needs test evidence"],
+      [where,value("name","New layer"),value("imports","")?"May import "+value("imports",""):"No other project layer"]
+    ];
+    picture.replaceChildren();
+    for(const [i,t] of triples[guide.choice].entries()){
+      const box=el("div");box.append(el("small",["Where","Rule","Outcome"][i]),el("strong",t));picture.append(box);
+    }
+  }
+  function repeatRoot(){
+    let path=fields.querySelector("#guide-parent-folder").value.trim();
+    if(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);
+    return path?structureRules.encode(path,"file")+"/*":"*";
+  }
+  fields.addEventListener("input",drawPicture);fields.addEventListener("change",drawPicture);
   function showFields(){
     const recipe=model.recipes[guide.choice];fields.replaceChildren();
     example.textContent=guideChoices[guide.choice][1]+" "+guideChoices[guide.choice][2];
     for(const f of recipe.fields){
+      if(guide.choice===4&&f.key==="root"){
+        const hidden=el("input");hidden.type="hidden";hidden.id="guide-field-root";
+        const input=el("input"),lbl=el("label","Parent folder");input.id="guide-parent-folder";lbl.htmlFor=input.id;
+        input.value=guide.values.parentFolder??"src/features";input.placeholder="Project root";
+        input.oninput=()=>{guide.values.parentFolder=input.value;err.textContent="";};
+        fields.append(lbl,input,hidden,el("small","Each direct subfolder gets the same rule. Leave blank for the project root.","muted"));continue;
+      }
+      if(guide.choice===6&&f.key==="imports"){
+        const hidden=el("input");hidden.type="hidden";hidden.id="guide-field-imports";
+        const box=el("fieldset",undefined,"layer-choices");box.append(el("legend","Allow imports from these layers"));
+        const layers=asList(draft,"layers");
+        const sync=()=>{const names=Array.from(box.querySelectorAll("input:checked"),v=>v.value);guide.values.allowedLayers=names;hidden.value=names.join(", ");};
+        for(const v of layers){const label=el("label"),c=el("input");c.type="checkbox";c.value=v.name;c.dataset.allowLayer="";c.checked=(guide.values.allowedLayers||[]).includes(v.name);c.onchange=sync;label.append(c,document.createTextNode(v.name));box.append(label);}
+        if(!layers.length)box.append(el("p","This is your first layer. Add another to connect them.","small muted"));
+        sync();fields.append(box,hidden);continue;
+      }
       const input=el(f.options?"select":"input");input.id="guide-field-"+f.key;
       const lbl=el("label",f.label+(f.optional?" (optional)":""));lbl.htmlFor=input.id;
       if(f.options)for(const v of f.options)input.append(el("option",v));
       input.value=guide.values[f.key]??(guide.choice===0&&f.key==="path"?"CONTRIBUTING.md":f.value);
       input.required=!f.optional;input.oninput=()=>{guide.values[f.key]=input.value;err.textContent="";};
       fields.append(lbl,input);
+    }
+    if(guide.choice===4){
+      const opt=el("input"),label=el("label",undefined,"inline-check");opt.type="checkbox";opt.id="guide-need-folder";
+      opt.checked=!!guide.values.needFolder;opt.onchange=()=>{guide.values.needFolder=opt.checked;};
+      label.append(opt,document.createTextNode("Also require at least one matching folder"));fields.append(label);
     }
     if(guide.choice===6 && !draft.go_module && !asList(draft.analysis,"languages").length && !asList(draft.analysis,"plugins").length){
       const lang=el("select");lang.id="guide-language";lang.required=true;
@@ -177,26 +227,33 @@ function goalForm(root){
       lang.value=guide.values.language||"";lang.onchange=()=>{guide.values.language=lang.value;};
       fields.append(label,lang);
     }
+    drawPicture();
   }
   select.onchange=()=>{guide.choice=Number(select.value);guide.values={};err.textContent="";showFields();};
   showFields();
   const next=el("button","Continue to test →","primary");next.type="submit";next.id="guide-continue";
   const actions=el("div",undefined,"actions");actions.append(next,advanceBtn("Use my existing draft",()=>{guide.subject="Your current draft";stepTo(2);}));
-  form.append(label,select,example,fields,err,actions);
+  form.append(label,select,example,fields,picture,err,actions);
   form.onsubmit=e=>{
     e.preventDefault();
     try{
       const r=model.recipes[guide.choice],title=guideChoices[guide.choice][0];
+      if(guide.choice===4)$("guide-field-root").value=repeatRoot();
       const pack=guidedPack(r,"guide-field-");
+      if(guide.choice===4){
+        const c=pack.component_contracts[0];c.required[0].any_of=[structureRules.encode($("guide-field-file").value.trim(),"file")];
+        if($("guide-need-folder").checked)c.min_instances=1;
+      }
       if($("guide-language"))pack.languages=[$("guide-language").value];
       if(guide.choice===6){
+        pack.layers[0].may_import=Array.from(fields.querySelectorAll("[data-allow-layer]:checked"),x=>x.value);
         const known=new Set(asList(draft,"layers").map(v=>v.name).concat(pack.layers[0].name));
         if(pack.layers[0].may_import.some(v=>!known.has(v)))throw Error("Choose a layer that already exists, or leave allowed layers empty for now.");
       }
       const existing=guide.choice<=1&&asList(draft,r.section).includes($("guide-field-path").value.trim());
       mergePack(pack);
       const value=($("guide-field-path")||$("guide-field-name")||$("guide-field-root"))?.value.trim();
-      guide.subject=title+(value?" · "+value:"");guide.kept="";
+      guide.subject=guide.choice===4?"Require "+$("guide-field-file").value.trim()+" in each subfolder of "+($("guide-parent-folder").value.trim()||"the project root"):title+(value?" · "+value:"");guide.kept="";
       stepTo(2);notice(existing?"This rule was already in the draft. You can test it now.":"Ready to try the draft. Your project rules are unchanged.");
     }catch(error){err.textContent=error.message;}
   };
@@ -237,7 +294,7 @@ function renderGuide(){
   }
   const heading=el("h3",["Choose one thing to check","Try the draft","Decide what to keep"][guide.step-1]);heading.id="guide-heading";heading.tabIndex=-1;
   root.append(el("div","Step "+guide.step+" of 3","eyebrow"),heading);
-  if(guide.step===1){goalForm(root);return;}
+  if(guide.step===1){goalForm(root);root.append(actionButton("Design several paths in the folder tree",()=>navigate("structure"),"text-btn tree-guide-link"));return;}
   root.append(el("p",guide.subject||"Your current draft","guide-subject"));
   const actions=el("div",undefined,"actions");
   if(guide.step===2){

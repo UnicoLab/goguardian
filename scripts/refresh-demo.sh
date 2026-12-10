@@ -16,3 +16,5 @@ cp "$tmp/demo/rule-composer.png" "$tmp/demo/studio-results.png" "$tmp/demo/deliv
 "${PYTHON:-python3}" scripts/test-studio-guide.py --screenshots "$tmp/demo"
 cp "$tmp/demo/overview.png" site/static/images/studio-overview.png
 cp "$tmp/demo/guided-setup.png" site/static/images/studio-guided-setup.png
+"${PYTHON:-python3}" scripts/test-studio-structure.py --screenshots "$tmp/demo"
+cp "$tmp/demo/folder-structure.png" site/static/images/studio-folder-structure.png

@@ -28,6 +28,8 @@ Open **`guardgo studio`** in your project. In the guided preview, **Overview →
 
 Using the published **v1.1.1**? Choose **Add a rule → Require a file**, then **Add to draft → Test draft**.
 
+**Prefer to draw the layout?** In the local preview, open **Folder structure**. Add folders and files as you would in an IDE, pick existing paths from the project, or start with a template. **Check structure** marks what is present and what is missing. [Try the folder-tree walkthrough](docs/WORKSPACES.md#design-a-folder-structure).
+
 **Starting from a fresh Terminal window on Mac?** Type `guardgo studio --root `, drag your project’s folder from Finder into Terminal, then press Return. [See the Mac walkthrough](docs/EVERYDAY.md#open-studio-on-a-mac).
 
 [![Studio Overview showing the rules in use and guided setup in a sample Bookshop project](site/static/images/studio-overview.png)](docs/WORKSPACES.md)

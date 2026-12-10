@@ -43,9 +43,10 @@ type liveStudio struct {
 	tempDir            atomic.Pointer[string]
 	log                io.Writer
 	mu                 sync.Mutex
+	browseIndex        *studioBrowseIndex // guarded by mu for all API requests
 }
 
-func serveStudio(dir string, open bool, out, errOut io.Writer) error {
+func serveStudio(dir, view string, open bool, out, errOut io.Writer) error {
 	requested, err := filepath.Abs(dir)
 	if err != nil {
 		return err
@@ -68,6 +69,9 @@ func serveStudio(dir string, open bool, out, errOut io.Writer) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	url := "http://" + srv.host + srv.prefix
+	if view != "" && view != "overview" {
+		url += "#" + view
+	}
 	fmt.Fprintln(out, url)
 	fmt.Fprintln(errOut, "Studio is running · Ctrl+C to close. Keep this local session link private.")
 	if open {
@@ -233,13 +237,16 @@ func (s *liveStudio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Phase    string                        `json:"phase"`
-		Facts    map[string]guard.DeliveryFact `json:"facts"`
-		Policy   json.RawMessage               `json:"policy"`
-		Revision string                        `json:"revision"`
-		Name     string                        `json:"name"`
-		Content  string                        `json:"content"`
-		Compare  bool                          `json:"compare"`
+		Phase     string                        `json:"phase"`
+		Facts     map[string]guard.DeliveryFact `json:"facts"`
+		Policy    json.RawMessage               `json:"policy"`
+		Revision  string                        `json:"revision"`
+		Name      string                        `json:"name"`
+		Content   string                        `json:"content"`
+		Compare   bool                          `json:"compare"`
+		Directory string                        `json:"directory"`
+		Offset    int                           `json:"offset"`
+		Refresh   bool                          `json:"refresh"`
 	}
 	reader := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2*maxPolicyBytes))
 	reader.DisallowUnknownFields()
@@ -256,6 +263,8 @@ func (s *liveStudio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var result any
 	var e error
 	switch action {
+	case "api/structure", "api/structure-browse":
+		result, e = s.structure(req.Policy, req.Directory, req.Offset, action == "api/structure-browse", req.Refresh)
 	case "api/last-delivery":
 		file, err := workspacePath(s.root, deliveryFile, false)
 		if err != nil {

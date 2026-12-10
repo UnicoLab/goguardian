@@ -50,3 +50,4 @@ jobs:
       - run: python scripts/test-studio-live.py
       - run: python scripts/test-studio-startup.py
       - run: python scripts/test-studio-guide.py
+      - run: python scripts/test-studio-structure.py

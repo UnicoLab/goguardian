@@ -55,11 +55,14 @@ func asset(name string) string {
 }
 
 var uiTemplates = template.Must(template.New("workspace").Funcs(template.FuncMap{
-	"css":            func() template.CSS { return template.CSS(asset("workspace.css")) },
-	"studioScript":   func() template.JS { return template.JS(asset("studio.js")) },
-	"flowScript":     func() template.JS { return template.JS(asset("flow.js")) },
-	"composerScript": func() template.JS { return template.JS(asset("composer.js")) },
-	"guideScript":    func() template.JS { return template.JS(asset("guide.js")) },
-	"reviewScript":   func() template.JS { return template.JS(asset("review.js")) },
-	"status":         statusFor,
+	"css":             func() template.CSS { return template.CSS(asset("workspace.css")) },
+	"studioScript":    func() template.JS { return template.JS(asset("studio.js")) },
+	"flowScript":      func() template.JS { return template.JS(asset("flow.js")) },
+	"composerScript":  func() template.JS { return template.JS(asset("composer.js")) },
+	"guideScript":     func() template.JS { return template.JS(asset("guide.js")) },
+	"structureModel":  func() template.JS { return template.JS(asset("structure-model.js")) },
+	"structureScript": func() template.JS { return template.JS(asset("structure.js")) },
+	"structureCSS":    func() template.CSS { return template.CSS(asset("structure.css")) },
+	"reviewScript":    func() template.JS { return template.JS(asset("review.js")) },
+	"status":          statusFor,
 }).ParseFS(uiFiles, "ui/*.html"))

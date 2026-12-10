@@ -154,16 +154,12 @@ func Run(p Policy, now, base *Snapshot, changed map[string]bool, opts Options) R
 			e.scanGo(f, b)
 		}
 	}
-	for _, pattern := range p.RequiredPaths {
-		found := false
-		for f, v := range now.Files {
-			if !ignored(p, f) && matches([]string{pattern}, f) && (v.Mode == "100644" || v.Mode == "100755") {
-				found = true
-				break
+	if len(p.RequiredPaths) > 0 {
+		files := ProjectStructure(now, p)
+		for _, pattern := range p.RequiredPaths {
+			if files.FirstMatch(pattern) == "" {
+				e.add("ARCH.REQUIRED_PATH", "error", pattern, 1, "Required repository path is missing.", "Restore a regular file matching "+pattern, pattern, true)
 			}
-		}
-		if !found {
-			e.add("ARCH.REQUIRED_PATH", "error", pattern, 1, "Required repository path is missing.", "Restore a regular file matching "+pattern, pattern, true)
 		}
 	}
 	for _, pkg := range e.packageMap {
