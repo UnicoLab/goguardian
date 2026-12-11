@@ -4,7 +4,7 @@ weight: 18
 description: Try a filename convention, connect your code layers, and see the result on your project.
 ---
 
-In the **local Studio preview**, open **All capabilities**. Search for the thing you want to change, or choose a group. You can go there directly from a project folder with `guardgo studio --view workbench`.
+In Studio, open **All capabilities**. Search for the thing you want to change, or choose a group. You can go there directly from a project folder with `guardgo studio --view workbench`.
 
 ![Studio capability browser with visual editors grouped by goal](../../../images/studio-capabilities.png)
 

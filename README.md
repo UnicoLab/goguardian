@@ -4,14 +4,14 @@
 
 Give your project a few rules and check them from the terminal or browser. For example, require a contributor guide, keep a package independent, or use your team’s logging library.
 
-[**Try the browser demo**](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [**Your first check**](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/) · [**Download v1.1.1**](https://github.com/UnicoLab/goguardian/releases/tag/v1.1.1)
+[**Try the browser demo**](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [**Your first check**](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/) · [**Download v1.2.0**](https://github.com/UnicoLab/goguardian/releases/tag/v1.2.0)
 
 ## 🚀 Start in your project folder
 
 [Install a native executable](docs/DISTRIBUTION.md), or install with Go 1.23+:
 
 ```sh
-go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.1.1
+go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.2.0
 ```
 
 Open a terminal in your project and run:
@@ -24,13 +24,11 @@ You get findings with file locations and suggested fixes. The first run works wi
 
 ## 🎛️ Create your first rule
 
-Open **`guardgo studio`** in your project. In the guided preview, **Overview → View all rules** shows what your project checks today. Select **Set up a rule**, require `CONTRIBUTING.md`, then choose **Run test**. Create the missing file and test again to see the finding disappear. **Save draft for later** keeps your experiment. **Use for this project** makes it active. [Follow the walkthrough](docs/WORKSPACES.md).
+Open **`guardgo studio`** in your project. **Overview → View all rules** shows what your project checks today. Select **Set up a rule**, require `CONTRIBUTING.md`, then choose **Run test**. Create the missing file and test again to see the finding disappear. **Save draft for later** keeps your experiment. **Use for this project** makes it active. [Follow the walkthrough](docs/WORKSPACES.md).
 
-Using the published **v1.1.1**? Choose **Add a rule → Require a file**, then **Add to draft → Test draft**.
+**Prefer to draw the layout?** Open **Folder structure**. Add folders and files as you would in an IDE, pick existing paths from the project, or start with a template. **Check structure** marks what is present and what is missing. [Try the folder-tree walkthrough](docs/WORKSPACES.md#design-a-folder-structure).
 
-**Prefer to draw the layout?** In the local preview, open **Folder structure**. Add folders and files as you would in an IDE, pick existing paths from the project, or start with a template. **Check structure** marks what is present and what is missing. [Try the folder-tree walkthrough](docs/WORKSPACES.md#design-a-folder-structure).
-
-**For other rules**, open **All capabilities** in the local preview. Try a filename on a naming rule, click a cell to allow an import between layers, or pick a finding to make a time-limited exception. [Try the visual editors](docs/WORKSPACES.md#try-the-visual-editors).
+**For other rules**, open **All capabilities**. Try a filename on a naming rule, click a cell to allow an import between layers, or pick a finding to make a time-limited exception. [Try the visual editors](docs/WORKSPACES.md#try-the-visual-editors).
 
 **Starting from a fresh Terminal window on Mac?** Type `guardgo studio --root `, drag your project’s folder from Finder into Terminal, then press Return. [See the Mac walkthrough](docs/EVERYDAY.md#open-studio-on-a-mac).
 

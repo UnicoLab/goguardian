@@ -20,7 +20,7 @@ Look at the last line. **PASS** means the configured error-level rules passed. I
 guardgo studio
 ```
 
-Your browser opens. In the guided preview, **Overview → View all rules** shows which rules are in use. Choose **Set up a rule → Require a file**. Enter `CONTRIBUTING.md`, choose **Continue to test**, then **Run test**. If you have published v1.1.1, the equivalent controls are **Add a rule → Require a file → Add to draft → Test draft**.
+Your browser opens. **Overview → View all rules** shows which rules are in use. Choose **Set up a rule → Require a file**. Enter `CONTRIBUTING.md`, choose **Continue to test**, then **Run test**.
 
 On a Mac, you can also type `guardgo studio --root ` in Terminal, drag your project’s folder from Finder into that window, and press Return. Pick the project itself so Studio only reads the workspace you intend to check.
 
@@ -31,11 +31,11 @@ On a Mac, you can also type `guardgo studio --root ` in Terminal, drag your proj
 
 ### Try the folder tree
 
-In the local preview, open **Folder structure** and select **Use a template → Documentation → Add layout**. Choose **Check structure** to see which paths already exist. You can rename items, move a branch, or pick files from your project. These edits change your draft. Create any missing files in your editor.
+Open **Folder structure** and select **Use a template → Documentation → Add layout**. Choose **Check structure** to see which paths already exist. You can rename items, move a branch, or pick files from your project. These edits change your draft. Create any missing files in your editor.
 
 ![Studio folder tree showing the expected layout and checks for missing files](../../../images/studio-folder-structure.png)
 
-Looking for a different check? In the local preview, **All capabilities** lets you search for a goal like “filenames” or “imports.” [Try a visual editor]({{< relref "/docs/start/visual-editors" >}}) when you are ready.
+Looking for a different check? **All capabilities** lets you search for a goal like “filenames” or “imports.” [Try a visual editor]({{< relref "/docs/start/visual-editors" >}}) when you are ready.
 
 ## 3. Keep the change
 

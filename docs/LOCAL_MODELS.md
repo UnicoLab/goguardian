@@ -26,7 +26,7 @@ The result is a JSON list of available model IDs. If your server requires authen
 
 ## Use a local model in Studio
 
-In the local Studio preview, open **All capabilities → Local model assistant**. Choose **List local models**, select **OpenAI-compatible / oMLX**, enter your server’s loopback address, and select **Find models**. If your server requires authentication, enter its API key in the optional masked field. Studio keeps it in memory for that endpoint until the page closes or reloads. It never puts it in a policy or a copied command.
+In Studio, open **All capabilities → Local model assistant**. Choose **List local models**, select **OpenAI-compatible / oMLX**, enter your server’s loopback address, and select **Find models**. If your server requires authentication, enter its API key in the optional masked field. Studio keeps it in memory for that endpoint until the page closes or reloads. It never puts it in a policy or a copied command.
 
 Choose **Ask for architecture advice** and pick a chat model, or choose **Search with an embedding model** and pick an embedding model. Architecture advice uses bounded project metadata. Semantic search sends the query, symbol names and paths. Comparing function bodies is a separate action with an explicit code-sharing checkbox for each run. You can try deterministic code search under **Plan a change** without connecting a model.
 

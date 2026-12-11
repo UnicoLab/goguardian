@@ -20,7 +20,7 @@ To explore the current configuration without adding a rule, choose **Test curren
 
 ## Design a folder structure
 
-Open **Folder structure** in the local preview, or run `guardgo studio --view structure` in your project to go straight there. The tree shows the files and folders your draft requires. Editing it leaves the actual project files untouched.
+Open **Folder structure** in Studio, or run `guardgo studio --view structure` in your project to go straight there. The tree shows the files and folders your draft requires. Editing it leaves the actual project files untouched.
 
 1. Select **Project root → New folder** and name it `docs`.
 2. With `docs` selected, choose **New file**, name it `README.md`, and select **Check structure**.
@@ -34,11 +34,11 @@ A required folder needs at least one regular, non-ignored file anywhere inside i
 
 **Want the same file in every feature?** Select the parent folder, choose **Require a file in every subfolder**, and enter a filename such as `HANDOFF.md`. The preview shows the rule in plain language. **Run test** checks for a nonempty file in each matching child folder. Turn on **Also require at least one matching folder** if an empty group should fail. Use **Test all draft rules** to check repeated layouts alongside the rest of the policy.
 
-The tree uses the existing policy format. Rules saved by this preview also work with the published v1.1.1 CLI and CI workflow.
+The tree saves rules in the existing policy format, so teams using the v1.1.1 CLI or CI workflow can also check them.
 
 ## Try the visual editors
 
-In the local preview, choose **All capabilities**. Start with a goal or search for something familiar, like `filenames`, `imports` or `test`. To open this screen directly in a project, run `guardgo studio --view workbench`.
+Choose **All capabilities**. Start with a goal or search for something familiar, like `filenames`, `imports` or `test`. To open this screen directly in a project, run `guardgo studio --view workbench`.
 
 **Try a filename convention in one minute.** Choose **Filename conventions → Add rule**. Select **lowercase_with_underscores.ext**. Open **Try an example** and enter `BookPrice.py`, then `book_price.py`. The first name fails the convention and the second matches. Choose the files to check, enter the message authors should see and select **Keep in draft**. **Test draft** checks real filenames. **Save draft** keeps the experiment for later.
 

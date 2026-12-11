@@ -19,7 +19,7 @@ Run these in your project folder. Inside a Git checkout, you can also run them f
 
 In Terminal, type `guardgo studio --root ` with a space at the end. Drag the project folder from Finder onto Terminal and press Return. Leave that terminal window open while you use Studio. Press **Ctrl+C** there to stop it.
 
-The Studio in this checkout opens a temporary playground when started from your home folder. Click **Test draft** for a sample finding. Playground edits disappear when Studio stops. In a real project, **Source details** shows exactly which folder Studio is using.
+Studio opens a temporary playground when started from your home folder. Click **Test draft** for a sample finding. Playground edits disappear when Studio stops. In a real project, **Source details** shows exactly which folder Studio is using.
 
 If macOS blocks a project on your Desktop or in Documents, you can use a project elsewhere. If you want to use that protected folder, open **System Settings → Privacy & Security → Files & Folders → Terminal** and allow that folder. Full Disk Access is unnecessary.
 
