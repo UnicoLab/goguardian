@@ -1,5 +1,5 @@
 {
-  "latest": "v1.2.1",
+  "latest": "v1.2.1-docs.1",
   "versions": [
     {
       "version": "v1.0.0",
@@ -25,6 +25,11 @@
       "version": "v1.2.1",
       "ref": "docs/v1.2.1",
       "commit": "7762bd7a9b9ecc2809ab8875fa09530ae1cc2cf5"
+    },
+    {
+      "version": "v1.2.1-docs.1",
+      "ref": "docs/v1.2.1-docs.1",
+      "commit": "f105f68a9617d58251d1555b74369b5cece08584"
     }
   ]
 }
