@@ -135,18 +135,14 @@ func TestWorkbenchArtifactsAndModelCredentials(t *testing.T) {
 // Keep the visual catalog synchronized with the public schema. Version is a
 // format constant. Required paths and delivery have dedicated, tested editors.
 func TestStudioVisualPolicyCoverage(t *testing.T) {
-	node, e := exec.LookPath("node")
-	if e != nil {
-		t.Skip("Node is available in the browser CI job")
-	}
 	script := asset("workbench-catalog.js") + `
  const leaf=[];function fields(list,prefix){for(const f of list){const k=prefix+f.key;if(f.type==="records")fields(f.fields,k+".");else leaf.push(k);}}
  for(const c of studioCatalog.cards)if(c.fields)fields(c.fields,c.path?c.path+".":"");
  process.stdout.write(JSON.stringify([...new Set(leaf)].sort()));
 `
-	out, e := exec.Command(node, "-e", script).Output()
+	out, e := exec.Command("node", "-e", script).CombinedOutput()
 	if e != nil {
-		t.Fatal(e)
+		t.Fatalf("reading the Studio catalog with Node.js: %v\n%s", e, out)
 	}
 	var got []string
 	if e = json.Unmarshal(out, &got); e != nil {
