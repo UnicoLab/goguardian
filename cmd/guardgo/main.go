@@ -17,7 +17,7 @@ import (
 	"github.com/UnicoLab/goguardian/internal/guard"
 )
 
-const version = "1.2.0"
+const version = "1.2.1"
 
 // Local builds may identify themselves without changing the public release
 // used by generated CI workflows.

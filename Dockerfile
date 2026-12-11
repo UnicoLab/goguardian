@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git python3 ca-
  && git config --system --add safe.directory /workspace
 ENV GUARDGO_TYPESCRIPT=/usr/local/lib/node_modules/typescript/lib/typescript.js
 COPY --from=builder /guardgo /usr/local/bin/guardgo
+COPY LICENSE packaging/THIRD_PARTY_NOTICES.txt /usr/local/share/doc/goguardian/
 WORKDIR /workspace
 USER 10001:10001
 ENTRYPOINT ["/usr/local/bin/guardgo"]

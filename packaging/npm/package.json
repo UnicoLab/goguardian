@@ -1,10 +1,10 @@
 {
   "name": "@unicolab/goguardian",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Universal engineering governance for human and AI coding agents",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "bin": {"guardgo": "cli.cjs", "goguardian": "cli.cjs"},
-  "files": ["cli.cjs", "bin/", "README.md", "THIRD_PARTY_NOTICES.txt"],
+  "files": ["cli.cjs", "bin/", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.txt"],
   "engines": {"node": ">=18"},
   "os": ["darwin", "linux", "win32"],
   "cpu": ["x64", "arm64"],
