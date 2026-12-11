@@ -48,3 +48,7 @@ jobs:
       - run: ./scripts/demo-ux.sh "$RUNNER_TEMP/demo"
       - run: python scripts/test-ux-browser.py "$RUNNER_TEMP/demo"
       - run: python scripts/test-studio-live.py
+      - run: python scripts/test-studio-startup.py
+      - run: python scripts/test-studio-guide.py
+      - run: python scripts/test-studio-structure.py
+      - run: python scripts/test-studio-workbench.py

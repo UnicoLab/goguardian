@@ -36,6 +36,7 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 	withResults := f.Bool("with-results", false, "include a static result snapshot in standalone Studio HTML")
 	serve := f.Bool("serve", false, "serve interactive Studio on loopback and print its URL")
 	openPage := f.Bool("open", false, "open the local Policy Studio in your default browser")
+	view := f.String("view", "", "starting view for live Studio: overview, structure, workbench or flow")
 	output := f.String("out", "", "new output file for onboard, studio or tui (never overwrite)")
 	lab := f.String("manifest", "", "rule lab manifest JSON; fixtures relative to its directory")
 	rule := f.String("rule", "", "standard ID, component ID, check ID (explain)")
@@ -57,6 +58,9 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 	}
 	if cmd == "studio" && *format == "json" {
 		return fail(fmt.Errorf("studio renders HTML, not JSON"))
+	}
+	if *view != "" && (cmd != "studio" || (*view != "overview" && *view != "structure" && *view != "workbench" && *view != "flow")) {
+		return fail(fmt.Errorf("--view is for Studio; choose overview, structure, workbench or flow"))
 	}
 	if *format != "text" && *format != "json" && !(cmd == "studio" && *format == "html") {
 		return fail(fmt.Errorf("format must be text or json"))
@@ -81,16 +85,15 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 		}
 		return 0
 	}
-	root, inGit, e := projectRoot(*rootArg)
-	if e != nil {
-		return fail(e)
-	}
 	if *withResults && cmd != "studio" {
 		return fail(fmt.Errorf("--with-results is for studio"))
 	}
 	if *serve && cmd != "studio" {
 		return fail(fmt.Errorf("--serve is for studio"))
 	}
+	var root string
+	var inGit bool
+	var e error
 	if cmd == "studio" {
 		writable := !*withResults && *output == "" && *refArg == "" && *headArg == "" && *cfg == activeFile && *format == "text"
 		if *serve && !writable {
@@ -98,12 +101,22 @@ func uxCommand(args []string, out, errOut io.Writer) int {
 		}
 		dst, _ := out.(*os.File)
 		terminal := dst != nil && term.IsTerminal(int(dst.Fd()))
-		if writable && (*serve || *openPage || terminal) {
-			if e := serveStudio(root, inGit, *openPage || (!*serve && terminal), out, errOut); e != nil {
+		live := writable && (*serve || *openPage || terminal)
+		if *view != "" && !live {
+			return fail(fmt.Errorf("--view requires live Studio; use --open or --serve without snapshot or output options"))
+		}
+		if live {
+			if e := serveStudio(*rootArg, *view, *openPage || (!*serve && terminal), out, errOut); e != nil {
 				return fail(e)
 			}
 			return 0
 		}
+		root, inGit, e = studioProjectRoot(*rootArg)
+	} else {
+		root, inGit, e = projectRoot(*rootArg)
+	}
+	if e != nil {
+		return fail(e)
 	}
 	local := func(p string) string {
 		if filepath.IsAbs(p) {

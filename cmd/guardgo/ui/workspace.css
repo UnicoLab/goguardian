@@ -886,3 +886,34 @@ ul {
 #workspace,.studio-layout>*{min-width:0}
 .flow-map-wrap{overscroll-behavior-x:contain}
 @media(max-width:680px){.studio-layout{grid-template-columns:minmax(0,1fr)}.graph-controls>*{min-width:0}.flow-insert select{max-width:100%}}
+
+/* The first screen leads with the actual rules and one guided next step. */
+.studio-banner h1{font-size:clamp(28px,3.2vw,44px);overflow-wrap:anywhere}
+.home-stack{display:grid;gap:14px}.home-pair,.goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.home-pair article{padding:18px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.home-pair .first-rule{background:#edf5e6;border-color:#acc8a9}.home-pair h3{margin:2px 0}.home-pair button{margin-top:7px}
+.home-pair p,.goal-card small,.inventory-row p{color:var(--muted)}.rule-preview{margin:4px 0;padding-left:19px;overflow-wrap:anywhere}
+.text-btn{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;padding:3px 0;color:var(--accent)}
+.goal-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 15px;text-align:left;align-content:start}
+.goal-card small{grid-column:1;font-size:13px;font-weight:450;line-height:1.45}.goal-arrow{grid-column:2;grid-row:1;color:var(--accent)}
+.source-switch{display:inline-flex;flex-wrap:wrap;gap:4px;margin:9px 0;padding:4px;background:var(--paper);border-radius:9px}
+.source-switch button{background:transparent;border-color:transparent}.source-switch [aria-pressed=true]{background:white;border-color:#879e91;color:var(--accent)}
+#inventory-count{padding:8px 0}.inventory-group,.policy-details{border:1px solid var(--line);border-radius:9px;margin:9px 0}
+.inventory-group summary,.policy-details>summary{cursor:pointer;padding:11px 14px;font-weight:650}.policy-details>div{padding:0 14px 12px}
+.inventory-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:3px 10px;padding:10px 14px;border-top:1px solid var(--line)}
+.inventory-row p{grid-column:1/-1;font-size:13px}.inventory-row,.policy-details{overflow-wrap:anywhere}.policy-details pre{overflow:auto;max-height:24em}
+.mode-pill{border-radius:5px;background:#edf3ed;color:#36594b;padding:2px 6px;font-size:11px;font-weight:650}
+.guide-steps{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0 0 16px;margin:15px 0 20px;border-bottom:1px solid var(--line)}
+.guide-steps li{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:600}.guide-steps li span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #9cad9f;border-radius:50%;font-size:12px}
+.guide-steps [aria-current=step]{color:var(--accent)}.guide-steps [aria-current=step] span{background:var(--accent);color:white}.step-done span{background:var(--pale)}
+#guide-content{max-width:51em}#guide-content>h3{font-size:23px;margin:5px 0 12px}.guide-basic,.guide-form{max-width:42em}
+.guide-example,.guide-result{background:#f2f6ef;border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin:12px 0}
+.guide-subject{font-weight:650;color:var(--accent);margin-bottom:8px}#guide-content .actions,#rules-section>.actions{margin-top:16px}
+.guide-result button{margin-top:9px}.result-sample{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;overflow-wrap:anywhere}
+.field-error{color:#8f2f2c}.field-error:empty{display:none}.guide-form input,.guide-form select{max-width:100%}
+@media(max-width:680px){.home-pair,.goal-grid{grid-template-columns:minmax(0,1fr)}.home-pair article{padding:12px}.guide-steps{gap:9px}.inventory-row{grid-template-columns:minmax(0,1fr)}.mode-pill{justify-self:start}.studio-banner .crumb{margin-top:7px}}
+.mobile-dest{display:none}
+@media(max-width:680px){.studio-layout .navpanel #sections{display:none}.mobile-dest{display:flex;align-items:center;gap:12px}.mobile-dest label{margin:0;white-space:nowrap}.mobile-dest select{flex:1;min-width:0}}
+.project-location{margin-top:13px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.project-location summary{cursor:pointer;font-weight:650}.project-location p{margin:5px 0}
+
+.rule-preview .preview-mode{display:inline-block;color:var(--muted);font-size:11px;background:#eff3ed;border-radius:4px;padding:0 4px;vertical-align:1px}

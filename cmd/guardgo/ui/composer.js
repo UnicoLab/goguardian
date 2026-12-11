@@ -79,7 +79,7 @@ function renderGraph(){
   panel.append(actionButton("Update path",()=>{const n=input.value.trim();if(!n||n.includes("\\")||n.split("/").some(x=>x===".."||x==="."||!x))return notice("Enter a project-relative path.","error");if(n!==v&&items.includes(n))return notice("This path already exists.","error");items[graphIndex]=n;clearDirty();render();notice("Path updated in draft.","success");}),actionButton("Discard edit",()=>{clearDirty();render();}));
  }else{
   panel.append(el("p",v.instruction||v.description||v.message||"Edit how this rule applies to your project.","muted"));
-  panel.append(actionButton("Edit rule",()=>{if(itemTabs.includes(graphGroup))navigate(graphGroup,graphIndex);else navigate("json");}));
+  panel.append(actionButton("Edit rule",()=>{if(studioCatalog.byId[graphGroup]?.path)window.studioWorkbench.open(graphGroup,graphIndex);else if(itemTabs.includes(graphGroup))navigate(graphGroup,graphIndex);else navigate("json");}));
   const relation=graphGroup==="layers"?["may_import","layers","Allowed layer"]:graphGroup==="standards"&&v.severity!=="advisory"?["requires_checks","validation_checks","Required check"]:null;
   if(relation){
    const [key,target,label]=relation,current=array(v,key),choices=array(draft,target).map(keyOf).filter(x=>x!==keyOf(v)&&!current.includes(x));
@@ -107,7 +107,7 @@ function renderResults(){
  for(const [k,v] of [["Files",rep.files],["Errors",rep.errors],["Warnings",rep.warnings],["Checks pending",array(rep,"pending_validation_checks").length]]){const m=el("div");m.append(el("b",String(v)),el("span",k));metrics.append(m);}
  if(scan.delta){const d=scan.delta;delta.append(el("p",array(d,"introduced").length+" introduced · "+array(d,"resolved").length+" removed · "+d.unchanged+" unchanged findings. Both policies were tested on the current files.","notice"));}
  const findings=array(rep,"diagnostics"),q=$("scan-filter").value.toLowerCase(),visible=findings.filter(d=>!q||[d.path,d.message,d.rule,d.severity].join(" ").toLowerCase().includes(q));
- for(const d of visible.slice(0,120)){const row=el("article",undefined,"scan-row");row.append(el("small",(d.suppressed?"Waived":d.severity)+" · "+d.rule),el("strong",d.message),el("code",d.path+":"+d.line));if(d.hint)row.append(el("p",d.hint));const node=findRule(d);if(node)row.append(actionButton("Show rule",()=>selectNode(...node)));list.append(row);}
+ for(const d of visible.slice(0,120)){const row=el("article",undefined,"scan-row");row.append(el("small",(d.suppressed?"Waived":d.severity)+" · "+d.rule),el("strong",d.message),el("code",d.path+":"+d.line));if(d.hint)row.append(el("p",d.hint));const node=findRule(d);if(node)row.append(actionButton("Show rule",()=>selectNode(...node)));if(window.studioWorkbench?.canExcept(d))row.append(actionButton("Create an exception",()=>window.studioWorkbench.fromFinding(d)));if(node&&studioCatalog.byId[node[0]]?.path)row.append(actionButton("Edit visually",()=>window.studioWorkbench.open(node[0],node[1])));if(node&&d.rule==="ARCH.REQUIRED_PATH"&&structureRules.parse(d.path))row.append(actionButton("Show in folder tree",()=>window.structureEditor.openPattern(d.path)));list.append(row);}
  if(!visible.length)list.append(el("p",q?"No results match this search.":"No findings to fix.","empty"));
  if(visible.length>120)list.append(el("p","Showing the first 120 results. Search to narrow the list.","small"));
  if(array(rep,"pending_validation_checks").length)list.append(el("p","Still needs independent evidence: "+rep.pending_validation_checks.join(", "),"muted"));
@@ -124,22 +124,21 @@ async function task(fn){
  buttons.forEach(b=>b.disabled=true);
  const work=$("workspace");work.inert=true;$("sections").inert=true;
  try{await fn();}catch(e){notice(e.message||"Could not reach Studio. Check that the local command is still running.","error");}
- finally{busy=false;work.inert=false;$("sections").inert=false;buttons.forEach(b=>b.disabled=false);if($("compare-test"))$("compare-test").disabled=!revisions.active;}
+ finally{busy=false;work.inert=false;$("sections").inert=false;buttons.forEach(b=>b.disabled=false);if($("compare-test"))$("compare-test").disabled=!revisions.active;window.refreshStudioBadges?.();window.renderGuideView?.();}
 }
 if(live){
  const test=(compare)=>task(async()=>{navigate("results");$("scan-status").textContent="Checking the project files…";const result=await api("test",{policy:draft,compare});scan=result;tested=JSON.stringify(draft);renderResults();notice("Test finished. The project policy is unchanged.","success");});
  $("test-now").onclick=$("run-test").onclick=()=>test(false);
  $("compare-test").onclick=()=>test(true);
- $("save-now").onclick=()=>task(async()=>{const r=await api("save",{policy:draft,revision:revisions.draft});revisions.draft=r.revision;exportedDraft=JSON.stringify(draft);notice("Saved draft to "+r.path+". It will reopen with this project.","success");});
+ $("save-now").onclick=()=>task(async()=>{const r=await api("save",{policy:draft,revision:revisions.draft});revisions.draft=r.revision;exportedDraft=JSON.stringify(draft);window.onStudioSaved?.(false);notice("Saved draft to "+r.path+". It will reopen with this project.","success");});
  $("adopt").onclick=()=>{if(!confirm("Use this draft as .guardgo.json for future checks? An existing policy will be backed up."))return;
- task(async()=>{const saved=await api("save",{policy:draft,revision:revisions.draft});revisions.draft=saved.revision;const r=await api("apply",{policy:draft,revision:revisions.active});revisions.active=r.revision;exportedDraft=JSON.stringify(draft);notice("Project policy updated."+(r.backup?" Previous copy: "+r.backup:""),"success");});};
+ task(async()=>{const saved=await api("save",{policy:draft,revision:revisions.draft});revisions.draft=saved.revision;exportedDraft=JSON.stringify(draft);window.onStudioSaved?.(false);const r=await api("apply",{policy:draft,revision:revisions.active});revisions.active=r.revision;window.onStudioSaved?.(true);notice("Project policy updated."+(r.backup?" Previous copy: "+r.backup:""),"success");});};
  $("reload").onclick=()=>{if(confirm("Reload from disk and discard any unsaved changes?")){clearDirty();exportedDraft=JSON.stringify(draft);location.reload();}};
- $("install-ci").onclick=()=>task(async()=>{const r=await api("ci",{});notice(r.message+". Commit the policy and workflow to enable pull-request checks.","success");});
+ $("install-ci").onclick=()=>task(async()=>{const r=await api("ci",{});live.workflow="present";notice(r.message+". Commit the policy and workflow to enable pull-request checks.","success");});
 }
 $("import-file").onchange=()=>{const file=$("import-file").files[0];$("import-file").value="";if(!file||!safeToSwitch())return;
  if(JSON.stringify(draft)!==exportedDraft&&!confirm("Replace the current editor draft with this file?"))return;
  task(async()=>{if(file.size>4194304)throw Error("Choose a policy smaller than 4 MiB.");const raw=await file.text();const next=live?(await api("import",{name:file.name,content:raw})).policy:JSON.parse(raw);
  checkShape(next);draft=next;graphGroup=array(next,"required_paths").length?"required_paths":Object.keys(groups).find(k=>array(next,k).length)||"required_paths";graphIndex=0;clearDirty();navigate("composer");notice("Imported "+file.name+" into the editor. Save to keep the draft.","success");});};
 if(scan)$("results-count").textContent=String(array(scan.report,"diagnostics").length);
-if(live){tab="composer";graphGroup="required_paths";}
 render();

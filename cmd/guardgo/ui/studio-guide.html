@@ -1,0 +1,15 @@
+{{define "studio-guide"}}<section id="overview-section" class="home-stack">
+<div class="panel welcome-panel"><div class="eyebrow">Start here</div><h2>Your project at a glance</h2><p class="muted">A rule says what should be true about your project. For example, “every project needs a README.”</p>
+<div class="home-pair"><article><div class="eyebrow" id="home-policy-state"></div><h3 id="home-rule-count"></h3><ul id="home-rule-preview" class="rule-preview"></ul><button id="home-rules">View all rules</button></article>
+<article class="first-rule"><div class="eyebrow">Guided setup</div><h3>Try your first rule</h3><p>Choose a rule, see what it finds, then decide whether to keep it.</p><button class="primary" id="home-guide">Set up a rule →</button>{{if .Live}}<button class="text-btn" id="home-test">Test current draft</button>{{end}}</article></div>
+{{if .Live}}<details class="project-location"><summary>Which folder is open?</summary><p><code>{{.Live.Root}}</code></p><p>To open another project, run <code>guardgo studio</code> from its folder. On Mac, type <code>guardgo studio --root </code>, drag a folder from Finder into Terminal, then press Return.</p></details>{{end}}</div>
+<div class="panel"><div class="eyebrow">Explore by goal</div><h2>What else can I do?</h2><div id="home-goals" class="goal-grid"></div></div></section>
+
+<section id="rules-section" class="panel" hidden><div class="eyebrow">Project rules</div><h2 id="inventory-title">Which rules are in use?</h2>
+<div id="rule-source" class="source-switch" role="group" aria-label="Rules to inspect"><button id="source-active" aria-pressed="true">{{if .Live}}In use now{{else}}In this copy{{end}}</button><button id="source-draft" aria-pressed="false">My draft</button></div>
+<p id="inventory-help" class="muted"></p><label for="inventory-filter">Find a rule by name, file or purpose</label><input id="inventory-filter" type="search" placeholder="For example, README or tests"><p id="inventory-count" class="small muted" role="status"></p><div id="rule-inventory"></div>
+<details class="policy-details"><summary>Other project settings</summary><div id="inventory-settings"></div></details><div class="actions"><button id="rules-guide" class="primary">Set up a rule</button></div></section>
+
+<section id="guide-section" class="panel guide-panel" hidden><div class="eyebrow">Guided setup</div><h2>Set up a project rule</h2>
+<ol class="guide-steps" aria-label="Setup progress"><li><span>1</span> Choose</li><li><span>2</span> Test</li><li><span>3</span> Keep</li></ol>
+<div id="guide-content"></div></section>{{end}}

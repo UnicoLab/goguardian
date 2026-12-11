@@ -1,0 +1,15 @@
+{{define "studio-structure"}}<section id="structure-section" class="panel structure-panel" aria-labelledby="structure-title" hidden>
+<div class="section-head"><div><div class="eyebrow">Visual rule editor</div><h2 id="structure-title">Folder structure</h2></div>{{if .Live}}<button id="structure-check" class="primary">Check structure</button>{{end}}</div>
+<p class="muted">Build the layout you expect in your project. Each required file or folder becomes a rule. Editing this tree only changes your draft.</p>
+<div class="structure-tools" role="group" aria-label="Build the expected layout"><button id="structure-new-folder">＋ New folder</button><button id="structure-new-file">＋ New file</button><button id="structure-templates">Use a template</button>{{if .Live}}<button id="structure-browse">Pick from project</button>{{end}}<button id="structure-undo" disabled>Undo</button></div>
+<div class="structure-split"><div class="structure-explorer"><div class="explorer-head"><strong>Expected layout</strong><span id="structure-count"></span></div>
+<div id="structure-tree" role="tree" aria-label="Expected project layout"></div><p id="structure-empty" class="tree-empty" hidden>Start with <strong>New folder</strong> or choose a template to see an example.</p></div>
+<div id="structure-detail" class="structure-detail" aria-label="Selected item"></div></div>
+<div class="structure-feedback" role="status" id="structure-feedback">{{if .Live}}Check the structure to see which rules your files meet.{{else}}This portable copy can edit and export rules. Open local Studio to check project files.{{end}}</div>
+<details id="structure-patterns" class="policy-details" hidden><summary id="structure-pattern-count">Other path patterns</summary><div><p>These patterns stay in your policy when you edit the tree. The structure check includes them.</p><ul id="structure-pattern-list"></ul></div></details>
+<details id="structure-repeat" class="policy-details" hidden><summary id="structure-repeat-count">Repeated layouts</summary><div><p>These rules apply inside each matching folder. Run a full draft test to check them.</p><ul id="structure-repeat-list"></ul>{{if .Live}}<button id="structure-test-all">Test all draft rules</button>{{end}}</div></details>
+<dialog id="structure-dialog" aria-labelledby="structure-dialog-title"><form id="structure-form">
+<div class="section-head"><div class="eyebrow">Folder structure</div><button id="structure-close" type="button" class="icon" aria-label="Close dialog">×</button></div>
+<h2 id="structure-dialog-title"></h2><p id="structure-dialog-help" class="muted"></p><div id="structure-fields"></div><p id="structure-error" class="field-error" role="alert"></p>
+<div class="actions"><button id="structure-submit" type="submit" class="primary">Add</button><button id="structure-cancel" type="button">Cancel</button></div></form></dialog>
+</section>{{end}}

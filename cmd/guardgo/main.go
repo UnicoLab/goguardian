@@ -17,7 +17,14 @@ import (
 	"github.com/UnicoLab/goguardian/internal/guard"
 )
 
-const version = "1.1.1"
+const version = "1.2.0"
+
+// Local builds may identify themselves without changing the public release
+// used by generated CI workflows.
+var buildSuffix string
+
+func displayVersion() string { return version + buildSuffix }
+
 const starter = `{
   "version": 1,
   "project": "my-project",
@@ -102,7 +109,7 @@ Run guardgo check --help for snapshot and policy options.`)
 		return 0
 	}
 	if args[0] == "version" || args[0] == "--version" {
-		fmt.Fprintln(out, version)
+		fmt.Fprintln(out, displayVersion())
 		return 0
 	}
 	if args[0] == "agent-hook" {
