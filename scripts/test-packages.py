@@ -2,6 +2,7 @@
 import json
 import os
 import platform
+import re
 import shutil
 import stat
 import subprocess
@@ -19,6 +20,16 @@ arch = {"aarch64": "arm64", "arm64": "arm64", "x86_64": "amd64", "amd64": "amd64
 windows = os_name == "windows"
 exe = ".exe" if windows else ""
 
+if os_name == "darwin":
+    for cpu, go_arch in (("arm64", "arm64"), ("x86_64", "amd64")):
+        binary = dist / f"guardgo-darwin-{go_arch}"
+        commands = subprocess.check_output(["otool", "-l", binary], text=True)
+        minimum = re.search(r"^\s*minos (\d+)\.(\d+)", commands, re.MULTILINE)
+        assert minimum, f"Missing minimum macOS version in {binary}"
+        mac_tag = "_".join(minimum.groups())
+        wheel = f"goguardian-{version.replace('-rc.', 'rc')}-py3-none-macosx_{mac_tag}_{cpu}.whl"
+        assert (dist / wheel).is_file(), f"Expected a wheel matching the binary: {wheel}"
+
 def check(*args):
     actual = subprocess.check_output(args, text=True).strip()
     if actual != version:
@@ -32,9 +43,11 @@ with tempfile.TemporaryDirectory() as work:
     if windows:
         with zipfile.ZipFile(asset) as f:
             native.write_bytes(f.read(name))
+            assert f.read("LICENSE") == (root / "LICENSE").read_bytes()
     else:
         with tarfile.open(asset) as f:
             native.write_bytes(f.extractfile(name).read())
+            assert f.extractfile("LICENSE").read() == (root / "LICENSE").read_bytes()
         native.chmod(native.stat().st_mode | stat.S_IXUSR)
     check(native, "version")
     project = tmp / "bookshop"

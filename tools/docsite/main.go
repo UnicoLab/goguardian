@@ -255,7 +255,7 @@ func escapedPath(p string) string {
 	return strings.Join(parts, "/")
 }
 
-func convertReference(src, sha string, refs map[string]string, body string) (string, error) {
+func convertReference(src, sha, siteBase string, refs map[string]string, body string) (string, error) {
 	lines := strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n")
 	if len(lines) > 0 && strings.HasPrefix(lines[0], "# ") {
 		lines = lines[1:]
@@ -313,6 +313,9 @@ func convertReference(src, sha string, refs map[string]string, body string) (str
 				kind = "tree"
 			}
 			link := repository + "/" + kind + "/" + sha + "/" + escapedPath(local)
+			if asset, ok := strings.CutPrefix(local, "site/static/"); ok && info.Mode().IsRegular() {
+				link = siteBase + escapedPath(asset)
+			}
 			if u.RawQuery != "" {
 				link += "?" + u.RawQuery
 			}
@@ -387,7 +390,7 @@ func prepare(src, dst, siteBase, rootBase string, v Version, c Catalog, preview 
 		if err != nil {
 			return err
 		}
-		text, err := convertReference(src, v.Commit, refs, string(data))
+		text, err := convertReference(src, v.Commit, siteBase, refs, string(data))
 		if err != nil {
 			return fmt.Errorf("%s: %w", entry.Source, err)
 		}

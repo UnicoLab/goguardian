@@ -1,14 +1,29 @@
 # Native language analysis and adapter protocol
 
-The Go core emits a common `Index`: parsed-file counts, language counts, `Symbol` (name, kind, path, source lines, complexity, node count, normalized AST shape) and `Link` (source file, raw specifier, optional target, line, resolution status). All reads come from the selected snapshot, including staged Git blobs. The index is computed in memory; no persistent semantic vector database is required. `guardgo index`, `impact`, `similar`, `duplicates`, `templates` and MCP consume the same representation. `check` integrates it when `analysis.languages` or plugins are configured.
+## 🔬 What each parser reads
 
-- Go: stdlib `go/parser`, `go/ast`. Internal imports resolve from the configured root module to files in the destination package. The package graph is also available in the legacy report. Go call detection is syntactic, not `go/types` or SSA. Build tags and multiple module variants may produce conservative results.
-- Python: embedded trusted script uses Python 3.11+ native `ast`; handles `import`, `from`, common literal dynamic imports, functions/classes and complexity. Absolute roots default to `.` and `src`; set `analysis.python_roots` for other layouts. Relative imports and common `__init__.py`/`.py`/`.pyi` targets resolve from snapshot paths. This is not the full Python runtime import resolver; namespace packages, custom import hooks, shadowing, installed distributions and re-export chains require additional review.
-- TypeScript/JavaScript: embedded Node script uses trusted TypeScript's `createSourceFile`, `forEachChild`, TSX/JSX, import/export declarations, import type, literal `require`/`import()`, functions/classes/arrow functions, complexity and AST shapes. Set `GUARDGO_TYPESCRIPT` to a trusted absolute compiler path, not a candidate `node_modules`. Resolution covers relative imports, common index files, JS-to-TS extensions and explicitly configured prefix aliases. `propose --deep` recognizes simple non-conflicting `paths` mappings in strict JSON `tsconfig.json`; it does not interpret JSONC, inherited configs, package exports, workspace aliases or arbitrary build plugins. Configure those manually where appropriate. It does not type-check code; use `tsc` and ESLint in independent tests.
+The checker builds an in-memory index of symbols, imports and resolved links for the selected snapshot. `index`, `impact`, `similar`, `duplicates`, `templates` and MCP use this information. Enable languages under `analysis.languages` to apply the corresponding checks.
 
-Statuses are `internal`, `unresolved_local`, `external_or_unresolved`, `dynamic`. The strict flag `require_resolved_local_imports` applies to known local prefixes, not all external packages. `forbid_dynamic_imports` flags recognized non-literal imports. Indirect/reflection-based imports cannot be proven absent with this analysis alone. `analysis.forbid_cycles` checks non-Go internal file edges; `go.forbid_cycles` checks Go package edges. `layers.paths` and `require_layer_for` apply to directory paths. Enable new strict rules progressively after reviewing existing code.
+| Language | Runtime | What the index captures |
+|---|---|---|
+| Go | Bundled Go parser and AST | Packages, direct imported package aliases, syntax and internal imports under the selected module. Build tags and multiple module variants can affect results. |
+| Python | Python 3.11+ and its `ast` module | Functions, classes, imports and selected literal dynamic imports. Set `python_roots` for source layouts beyond the default `.` and `src`. |
+| TypeScript, JavaScript and TSX | Node.js and the trusted TypeScript compiler | Syntax, direct imports/exports, literal `require` and imports, functions, JSX and selected usage records. Point `GUARDGO_TYPESCRIPT` at the compiler outside the candidate repository. |
 
-`QUAL.STRUCTURAL_DUPLICATE` matches normalized AST shape among sufficiently large non-test functions in the same language. Identifiers/literals are partly normalized. Similar shape can be legitimate; use warnings first. `duplicates --model ... --include-code` separately compares local model embeddings across languages, limited to at most 128 functions per scan, with explicit truncation and threshold. No LLM-derived finding blocks a commit.
+For a Python project with `src/app/catalog.py`, run `guardgo impact --file src/app/catalog.py` to inspect reverse resolved dependencies. The parser consults snapshot files, including supported relative imports and `__init__.py` or stub targets. Namespace packages, arbitrary runtime imports and re-exports can need separate review.
+
+## Read an import link
+
+| Status | Meaning |
+|---|---|
+| `internal` | A matching repository file was found. Layer and dependency checks can use the edge. |
+| `unresolved_local` | A known local prefix could not be resolved. `require_resolved_local_imports` can report it. |
+| `external_or_unresolved` | The adapter lacks a confirmed local target. |
+| `dynamic` | A recognized import depends on a non-literal value. `forbid_dynamic_imports` can flag it. |
+
+TypeScript resolution covers common file extensions, index files, JS-to-TS mappings and configured prefix aliases. Deep discovery reads simple non-conflicting `paths` from strict JSON `tsconfig.json`. Configure complex references, inherited config, package exports and build aliases separately. Use the language type checker and project tests for type and runtime behavior.
+
+`analysis.forbid_cycles` checks non-Go internal file edges. `go.forbid_cycles` checks Go packages. Directory-based layer rules can use resolved imports. `QUAL.STRUCTURAL_DUPLICATE` compares normalized same-language AST shapes in sufficiently large non-test functions. Optional local embedding search can compare up to 128 functions with explicit code sharing. [Search for reuse](BRAIN.md)
 
 ## Extend to other languages
 

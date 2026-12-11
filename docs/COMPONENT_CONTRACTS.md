@@ -2,6 +2,22 @@
 
 A component is a directory containing tracked files, such as an agent, feature, service, ML pipeline or plugin. Every directory matched by a `roots` glob is validated independently. This is a language-agnostic policy capability: it is not a Python linter.
 
+## 📁 Read a folder as a contract
+
+Suppose each agent needs a prompt. An agent that has tools also needs tool tests.
+
+```text
+src/agents/
+  research/
+    prompts/system.md
+    tools/search.py
+    tests/test_tools.py
+  planner/
+    prompts/system.md
+```
+
+With the contract below, removing `research/tests/test_tools.py` produces `COMP.REQUIRED` for the research agent. The planner has no matching tool, so the conditional test requirement stays inactive there.
+
 ## Quick start
 
 1. Run `guardgo templates` to inspect candidate layouts. Agent collections named `agents/` with source-bearing subdirectories receive an advisory component-contract candidate; no such candidate is silently added to the active policy.

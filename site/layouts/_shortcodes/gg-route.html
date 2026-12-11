@@ -1,0 +1,6 @@
+{{- $page := site.GetPage (.Get 1) -}}
+{{- if not $page -}}{{ errorf "Missing GoGuardian route %q at %s" (.Get 1) .Position }}{{- end -}}
+<a class="gg-route" href="{{ $page.RelPermalink }}">
+  <span class="gg-route-icon" aria-hidden="true">{{ .Get 0 }}</span>
+  <span><strong>{{ .Get 2 }}</strong><span class="gg-route-desc">{{ .Get 3 }}</span></span>
+</a>

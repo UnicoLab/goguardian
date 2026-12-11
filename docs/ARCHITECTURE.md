@@ -1,6 +1,15 @@
 # Architecture and extension strategy
 
-GoGuardian is the product name; `guardgo` is the CLI command. One Go engine serves single-language and polyglot repositories. The deterministic policy engine is the authority; the advisory layer and user interface do not approve policies.
+## Follow one finding
+
+A Bookshop rule requires `CONTRIBUTING.md`. Here is how that rule reaches a terminal or Studio report.
+
+| Step | Input | Result |
+|---|---|---|
+| 📂 Select the snapshot | Working files, staged blobs, or an exact Git commit | A bounded set of repository files. |
+| 📋 Load the policy | The selected configuration or approved Git revision | Validated file patterns, layers, standards and exceptions. |
+| 🔎 Evaluate | Require a path matching `CONTRIBUTING.md` | `ARCH.REQUIRED_PATH` when the regular file is missing. |
+| 🧾 Report | Rule ID, severity, path and fix hint | The same finding can be shown in a CLI report or in Studio. |
 
 ## Runtime components
 
@@ -20,7 +29,7 @@ GoGuardian is the product name; `guardgo` is the CLI command. One Go engine serv
 | `internal/guard/ux.go` | Onboarding, policy diff/simulation, Rule Lab, read-only blueprints, HTML and Markdown reports |
 | `internal/guard/release.go` | Domain-separated Ed25519 release-manifest signing/verification |
 
-The Go module uses only standard-library dependencies. Git is required for snapshot enforcement. Generic checks and Go AST analysis are available in the standalone binary. Native Python and TypeScript checks require trusted external parser runtimes. Read [native analysis](NATIVE_ANALYSIS.md) for the actual resolution scope and plugin protocol.
+The release compiles a standalone Go executable. The terminal UI uses tcell and YAML import uses go-yaml. Git is required for snapshot enforcement. Generic checks and Go AST analysis are available in the standalone binary. Native Python and TypeScript checks require trusted external parser runtimes. Read [native analysis](NATIVE_ANALYSIS.md) for the actual resolution scope and plugin protocol.
 
 ## Evidence pipeline
 
@@ -46,7 +55,7 @@ Repository discovery, architecture templates, reuse search and local-model recom
 
 ## Extension strategy
 
-The existing normalized index and digest-pinned JSON-lines adapter protocol can be extended to new language ecosystems. Additional type-aware Go analysis, full compiler module resolution, service/API schema relationships, large-repository incremental indexes, requirements traceability, automated mistake-to-rule proposals, multi-repository governance and agent performance analytics are **future work**. They are not claimed as RC.4 capabilities. Use existing compilers, linters and behavioral tests rather than duplicating their guarantees.
+Use the normalized index and digest-pinned JSON-lines adapter protocol to extend language support. Type-aware compiler analysis, incremental indexes for large repositories and multi-repository governance are areas for further work. Keep compiler, linter and behavioral checks in the trusted test workflow.
 
 ## Documentation architecture
 

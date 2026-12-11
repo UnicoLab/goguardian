@@ -1,9 +1,15 @@
-# GoGuardian 1.2.0
+# GoGuardian 1.2.1
 
-Run `guardgo studio` in your project to see which rules are active, try a change on your files, and decide whether to save it as a draft or apply it to the project.
+## 📦 Install from Python
 
-- **Guided setup.** Start on **Overview → Set up a rule**. Try requiring `CONTRIBUTING.md`, run the check, then create the file and test again. Opening Studio from your home folder starts a temporary playground.
-- **Folder structure.** Draw the files and folders each project or component should contain. Start with a template or pick paths from your project, then use **Check structure** to find missing items. Open the tree directly with `guardgo studio --view structure`.
-- **Visual rule editors.** Under **All capabilities**, try a filename against a naming convention, set which layers may import one another, or create a time-limited exception from a finding. Open the editors directly with `guardgo studio --view workbench`.
+Install GoGuardian with `python -m pip install goguardian`, add it to a uv project with `uv add --dev goguardian`, or try `uvx goguardian check` in a project folder. Python 3.11+ wheels include the native executable for Linux x86-64 and ARM64, macOS 13+ Intel and Apple silicon, and Windows x64.
 
-[Install v1.2.0](https://unicolab.github.io/goguardian/versions/v1.2.0/docs/start/installation/) · [Try the Studio demo](https://unicolab.github.io/goguardian/versions/v1.2.0/demo/policy-studio.html) · [Follow the visual editor walkthrough](https://unicolab.github.io/goguardian/versions/v1.2.0/docs/start/visual-editors/) · [Previous release](https://github.com/UnicoLab/goguardian/releases/tag/v1.1.1)
+## 📖 Follow a worked example
+
+The new [Bookshop tutorial](https://unicolab.github.io/goguardian/versions/v1.2.1-docs.1/docs/start/quickstart/) starts with one missing file and ends with a passing check. The [Python guide](https://unicolab.github.io/goguardian/versions/v1.2.1-docs.1/docs/guides/python/) shows how Ruff and GoGuardian check different parts of the same project. Task-based navigation, screenshots and a [hands-on gallery](https://unicolab.github.io/goguardian/versions/v1.2.1-docs.1/showcase/) connect the terminal examples to Studio.
+
+## 🤝 Contribute
+
+GoGuardian now uses the MIT license. The wheels, native archives and npm bundle include the license and third-party notices. The [contributor guide](https://github.com/UnicoLab/goguardian/blob/v1.2.1/CONTRIBUTING.md) explains where to edit and how to run the checks.
+
+[Installation options](https://unicolab.github.io/goguardian/versions/v1.2.1-docs.1/docs/start/installation/) · [PyPI package](https://pypi.org/project/goguardian/1.2.1/) · [Previous release](https://github.com/UnicoLab/goguardian/releases/tag/v1.2.0)

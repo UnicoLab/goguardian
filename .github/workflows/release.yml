@@ -45,3 +45,42 @@ jobs:
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft "${extra[@]}" \
             --title "GoGuardian $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" dist/*
           gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft=false
+  pypi:
+    name: Publish Python wheels to PyPI
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: dist
+      - name: Select the verified wheels
+        run: |
+          (cd dist && sha256sum --strict -c SHA256SUMS)
+          mkdir wheels
+          cp dist/*.whl wheels/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          password: ${{ secrets.PYPI_TOKEN }}
+          packages-dir: wheels/
+          attestations: false
+          skip-existing: true
+      - name: Match the public PyPI files to the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=${GITHUB_REF_NAME#v}
+          index="https://pypi.org/pypi/goguardian/${version/-rc./rc}/json"
+          (cd wheels && sha256sum -- *.whl | sort) > "$RUNNER_TEMP/expected"
+          for attempt in {1..12}; do
+            if curl -fsS "$index?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" |
+              jq -r '.urls[] | select(.packagetype=="bdist_wheel") | "\(.digests.sha256)  \(.filename)"' |
+              sort | diff "$RUNNER_TEMP/expected" -; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

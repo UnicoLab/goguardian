@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Build offline-installable wheels, npm package, archives and formula.
-
-No registry uploads. The executable is the same Go binary in every package.
-"""
+"""Build wheels, an npm bundle, native archives and a Homebrew formula."""
 
 import argparse
 import base64
@@ -19,11 +16,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {
-    "darwin-amd64": "macosx_11_0_x86_64",
-    "darwin-arm64": "macosx_11_0_arm64",
-    "linux-amd64": "linux_x86_64",
-    "linux-arm64": "linux_aarch64",
-    "windows-amd64": "win_amd64",
+    "darwin-amd64": ("macosx_13_0_x86_64",),
+    "darwin-arm64": ("macosx_13_0_arm64",),
+    "linux-amd64": ("manylinux_2_17_x86_64", "musllinux_1_2_x86_64"),
+    "linux-arm64": ("manylinux_2_17_aarch64", "musllinux_1_2_aarch64"),
+    "windows-amd64": ("win_amd64",),
 }
 
 
@@ -56,21 +53,30 @@ class ReleasePackager:
     def wheel(self, target: str, binary: Path) -> Path:
         """Create a platform-specific wheel with standard metadata and RECORD."""
         version = self.python_version
-        tag = f"py3-none-{TARGETS[target]}"
+        platforms = TARGETS[target]
+        tag = "py3-none-" + ".".join(platforms)
+        wheel_tags = "".join(f"Tag: py3-none-{platform}\n" for platform in platforms)
         metadata = f"goguardian-{version}.dist-info"
         filename = self.dist / f"goguardian-{version}-{tag}.whl"
         binary_name = "guardgo.exe" if target.startswith("windows") else "guardgo"
         files = {
+            f"{metadata}/licenses/LICENSE": (ROOT / "LICENSE").read_bytes(),
             f"{metadata}/licenses/THIRD_PARTY_NOTICES.txt": (ROOT / "packaging/THIRD_PARTY_NOTICES.txt").read_bytes(),
             "goguardian/__init__.py": (ROOT / "packaging/python/goguardian/__init__.py").read_bytes(),
             f"goguardian/{binary_name}": binary.read_bytes(),
             f"{metadata}/METADATA": (
-                f"Metadata-Version: 2.1\nName: goguardian\nVersion: {version}\n"
-                "Summary: Universal engineering governance\nRequires-Python: >=3.11\n"
-                "License: Proprietary; not licensed for public redistribution\n\n"
+                f"Metadata-Version: 2.4\nName: goguardian\nVersion: {version}\n"
+                "Summary: Check project structure and team rules from the terminal or browser\n"
+                "Author: UnicoLab\nRequires-Python: >=3.11\n"
+                "License-Expression: MIT\nLicense-File: LICENSE\nLicense-File: THIRD_PARTY_NOTICES.txt\n"
+                "Project-URL: Documentation, https://unicolab.github.io/goguardian/latest/docs/\n"
+                "Project-URL: Source, https://github.com/UnicoLab/goguardian\n"
+                "Project-URL: Issues, https://github.com/UnicoLab/goguardian/issues\n"
+                "Description-Content-Type: text/markdown\n\n"
+                + (ROOT / "packaging/python/README.md").read_text(encoding="utf-8")
             ).encode(),
             f"{metadata}/WHEEL": (
-                f"Wheel-Version: 1.0\nGenerator: goguardian-packager\nRoot-Is-Purelib: false\nTag: {tag}\n"
+                f"Wheel-Version: 1.0\nGenerator: goguardian-packager\nRoot-Is-Purelib: false\n{wheel_tags}"
             ).encode(),
             f"{metadata}/entry_points.txt": b"[console_scripts]\nguardgo = goguardian:main\ngoguardian = goguardian:main\n",
         }
@@ -96,11 +102,13 @@ class ReleasePackager:
             out = self.dist / f"guardgo-{target}.zip"
             with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
                 archive.write(binary, name)
+                archive.write(ROOT / "LICENSE", "LICENSE")
                 archive.write(ROOT / "packaging/THIRD_PARTY_NOTICES.txt", "THIRD_PARTY_NOTICES.txt")
         else:
             out = self.dist / f"guardgo-{target}.tar.gz"
             with tarfile.open(out, "w:gz") as archive:
                 archive.add(binary, arcname=name)
+                archive.add(ROOT / "LICENSE", arcname="LICENSE")
                 archive.add(ROOT / "packaging/THIRD_PARTY_NOTICES.txt", arcname="THIRD_PARTY_NOTICES.txt")
         return out
 
@@ -114,6 +122,7 @@ class ReleasePackager:
             shutil.copy2(ROOT / "packaging/npm/cli.cjs", stage / "cli.cjs")
             (stage / "cli.cjs").chmod(0o755)
             shutil.copy2(ROOT / "README.md", stage / "README.md")
+            shutil.copy2(ROOT / "LICENSE", stage / "LICENSE")
             shutil.copy2(ROOT / "packaging/THIRD_PARTY_NOTICES.txt", stage / "THIRD_PARTY_NOTICES.txt")
             (stage / "bin").mkdir()
             for binary in binaries.values():
@@ -135,6 +144,7 @@ class ReleasePackager:
             "class Guardgo < Formula",
             '  desc "Universal engineering governance for human and AI developers"',
             '  homepage "https://github.com/UnicoLab/goguardian"',
+            '  license "MIT"',
             f'  version "{self.version}"',
         ]
         for system in ("macos", "linux"):
@@ -152,6 +162,7 @@ class ReleasePackager:
         lines += [
             "  def install",
             '    bin.install "guardgo"',
+            '    doc.install "LICENSE", "THIRD_PARTY_NOTICES.txt"',
             "  end",
             "  test do",
             f'    assert_match "{self.version}", shell_output("#{{bin}}/guardgo version")',
@@ -168,7 +179,9 @@ class ReleasePackager:
         archives = {target: self.native_archive(target, binary) for target, binary in binaries.items()}
         notices = self.dist / "THIRD_PARTY_NOTICES.txt"
         shutil.copy2(ROOT / "packaging/THIRD_PARTY_NOTICES.txt", notices)
-        self.assets = [*binaries.values(), *archives.values(), notices]
+        license_file = self.dist / "LICENSE"
+        shutil.copy2(ROOT / "LICENSE", license_file)
+        self.assets = [*binaries.values(), *archives.values(), license_file, notices]
         self.assets.extend(self.wheel(target, binary) for target, binary in binaries.items())
         self.assets.extend([self.npm(binaries), self.formula(archives)])
         manifest = self.dist / "SHA256SUMS"

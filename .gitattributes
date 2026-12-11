@@ -1,1 +1,3 @@
 site/archive-commit export-subst
+/LICENSE text eol=lf
+/packaging/THIRD_PARTY_NOTICES.txt text eol=lf

@@ -12,9 +12,18 @@ Use the [CI runs](https://github.com/UnicoLab/goguardian/actions/workflows/test.
 | Browser report | The controlled sample produces six findings. Tests filter by rule and severity, exercise the empty state, check phone-width overflow and detect outbound network requests. |
 | Terminal | A simulated terminal drives form entry, filtering, undo, validation, draft-only export, overwrite refusal and exit confirmation. |
 | Model providers | Loopback HTTP tests exercise discovery, auth, structured chat, fallback and numeric embeddings. [The live oMLX tutorial](LOCAL_MODELS.md) records two chat models and one embedding model exercised on a synthetic repository. |
-| Release packages | Five platform builds. The release workflow installs native, wheel and npm packages on its three host operating systems and checks the reported version. |
-| Documentation | Real Hugo renders the working preview and immutable versions. Source and generated-site checks cover paths, tags, redirects, internal links and assets. |
+| Release packages | Five native targets. Installation jobs exercise the archive, wheel and npm package on Linux x86-64 and ARM64, macOS and Windows. Alpine also installs each Linux wheel. The publish job compares the PyPI files to the release. |
+| Documentation | Hugo renders the working tree and pinned versions. A link checker verifies internal anchors, links and assets. Chromium follows the tutorial, checks guide screenshots, searches and uses the mobile demo. |
 
-The tests do not establish large-repository performance, model accuracy, model safety, third-party agent compatibility or general correctness of application behavior. The five native build targets do not each have a native runtime runner. The Docker image, Homebrew installation and platform notarization are outside these tests.
+## Reproduce a check
+
+| If you changed… | Start with |
+|---|---|
+| A rule or command | `go test -race -count=1 ./...` with the [contributor toolchain](https://github.com/UnicoLab/goguardian/blob/v1.2.1/CONTRIBUTING.md). |
+| Studio | `make build`, then the matching `scripts/test-studio-*.py` browser scenario. |
+| Packaging | `make packages` in a clean checkout, then `python scripts/test-packages.py` on a supported host. |
+| A guide | The [documentation checks](DOCS_TEST_REPORT.md). |
+
+Coverage is scoped to the exercised fixtures and host platforms. Large-repository performance, model accuracy, third-party agent compatibility, full Homebrew installation and platform notarization require separate verification.
 
 The [security model](SECURITY.md) explains the trust required for policies, parsers, runners and signers. A passing static audit never stands in for independent task evidence.

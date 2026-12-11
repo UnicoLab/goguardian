@@ -1,69 +1,52 @@
-<p align="center"><img src="site/static/images/mark.svg" width="64" alt="GoGuardian shield"></p>
-
 # 🛡️ GoGuardian
 
-Give your project a few rules and check them from the terminal or browser. For example, require a contributor guide, keep a package independent, or use your team’s logging library.
+Check the rules your team expects every project to follow. Require a contributor guide, keep a code layer independent, or make sure each Python feature ships with a test. Use the same policy in your terminal, in Studio, and on pull requests.
 
-[**Try the browser demo**](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [**Your first check**](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/) · [**Download v1.2.0**](https://github.com/UnicoLab/goguardian/releases/tag/v1.2.0)
+[Try the browser demo](https://unicolab.github.io/goguardian/latest/demo/policy-studio.html) · [Read the documentation](https://unicolab.github.io/goguardian/latest/docs/) · [PyPI package](https://pypi.org/project/goguardian/) · [Native downloads](https://github.com/UnicoLab/goguardian/releases/latest)
 
-## 🚀 Start in your project folder
+## 📦 Install
 
-[Install a native executable](docs/DISTRIBUTION.md), or install with Go 1.23+:
-
-```sh
-go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.2.0
-```
-
-Open a terminal in your project and run:
+In a Python 3.11+ virtual environment, run:
 
 ```sh
-guardgo check
+python -m pip install goguardian
+guardgo version
 ```
 
-You get findings with file locations and suggested fixes. The first run works without a config file, AI model or CI setup. If your shell can’t find the command, [add the Go bin directory to PATH](docs/DISTRIBUTION.md).
-
-## 🎛️ Create your first rule
-
-Open **`guardgo studio`** in your project. **Overview → View all rules** shows what your project checks today. Select **Set up a rule**, require `CONTRIBUTING.md`, then choose **Run test**. Create the missing file and test again to see the finding disappear. **Save draft for later** keeps your experiment. **Use for this project** makes it active. [Follow the walkthrough](docs/WORKSPACES.md).
-
-**Prefer to draw the layout?** Open **Folder structure**. Add folders and files as you would in an IDE, pick existing paths from the project, or start with a template. **Check structure** marks what is present and what is missing. [Try the folder-tree walkthrough](docs/WORKSPACES.md#design-a-folder-structure).
-
-**For other rules**, open **All capabilities**. Try a filename on a naming rule, click a cell to allow an import between layers, or pick a finding to make a time-limited exception. [Try the visual editors](docs/WORKSPACES.md#try-the-visual-editors).
-
-**Starting from a fresh Terminal window on Mac?** Type `guardgo studio --root `, drag your project’s folder from Finder into Terminal, then press Return. [See the Mac walkthrough](docs/EVERYDAY.md#open-studio-on-a-mac).
-
-[![Studio Overview showing the rules in use and guided setup in a sample Bookshop project](site/static/images/studio-overview.png)](docs/WORKSPACES.md)
-
-```mermaid
-flowchart LR
-    A["Add a rule"] --> B["Test on your files"]
-    B --> C["Read the finding"]
-    C --> B
-    B --> D["Save and use your rules"]
-```
-
-## 🧭 Everyday commands
-
-| To… | Run |
+| If you use… | Install with |
 |---|---|
-| Save an HTML report and open it | `guardgo report --open` |
-| Create a policy and GitHub Actions checks | `guardgo setup --ci` |
-| Import a team policy as a draft | `guardgo import team.yaml` (JSON works too) |
-| Compare the saved draft against the active rules on HEAD | `guardgo simulate` |
-| Verify a submitted commit, PR and project rules | `guardgo delivery` |
-| Use the keyboard-driven terminal editor | `guardgo tui` |
+| uv, in one project | `uv add --dev goguardian`, then `uv run guardgo check` |
+| uv, as a standalone tool | `uv tool install goguardian` |
+| Go 1.23+ | `go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.2.1` |
+| A native executable | [Choose your operating system and architecture](docs/DISTRIBUTION.md) |
 
-The project policy is **`.guardgo.json`**. Local drafts, reports and backups go in **`.guardgo/local/`**. [Everyday guide](docs/EVERYDAY.md) · [Set up pull request checks](docs/PROJECT_CI.md) · [Explore a sample report](https://unicolab.github.io/goguardian/latest/demo/validation-cockpit.html)
+## 🧪 Try one rule
 
-## ⑂ Follow an agent delivery
+Run `guardgo studio` in your project folder. On **Overview**, select **Set up a rule → Require a file**. Enter `CONTRIBUTING.md`, continue to the test, and run it.
 
-In Studio, open **Delivery flow**, select a decision and try its Yes and No branches. The simulation explains where a delivery would stop. The GitHub Actions gate independently checks the submitted commit, pull request and project rules. A second job verifies the actual merge. [Build and debug a delivery flow](docs/DELIVERY.md).
+| What you see | What to do |
+|---|---|
+| 🔎 The file is missing | Create `CONTRIBUTING.md` and explain how to run your tests. Test again. |
+| ✅ The rule passes | Choose **Use for this project**. Commit `.guardgo.json` so teammates can run `guardgo check`. |
+| 📝 You want to experiment | Choose **Save draft for later**. Reopen Studio to pick up where you left off. |
 
-## 📚 When you need more
+[![Studio overview showing active rules and guided setup in a Bookshop project](site/static/images/studio-overview.png)](https://unicolab.github.io/goguardian/latest/docs/start/quickstart/)
 
-- [Use oMLX or another local OpenAI-compatible endpoint](docs/LOCAL_MODELS.md) for advice and semantic search.
-- [Require files and tests per component](docs/COMPONENT_CONTRACTS.md) or [connect your coding agent](docs/INTEGRATION.md).
-- [Verify independent test results](docs/TASK_ACCEPTANCE.md) when a project needs evidence beyond a static check.
-- [Build and test releases](docs/DOCUMENTATION.md) · [Release notes](docs/RELEASE.md) · [Security model](docs/SECURITY.md)
+## 🧭 Pick your next task
 
-© UnicoLab. This repository has no open-source license.
+| Goal | Try | Walkthrough |
+|---|---|---|
+| Draw required folders or files | `guardgo studio --view structure` | [Folder tree](docs/WORKSPACES.md#design-a-folder-structure) |
+| Try a filename or edit import boundaries | `guardgo studio --view workbench` | [Visual rule editors](https://unicolab.github.io/goguardian/latest/docs/start/visual-editors/) |
+| Check a Python project alongside Ruff | `ruff check .` and `guardgo check` | [Python example](https://unicolab.github.io/goguardian/latest/docs/guides/python/) |
+| Open a report with findings and fixes | `guardgo report --open` | [Everyday commands](docs/EVERYDAY.md) |
+| Put the check on pull requests | `guardgo setup --ci` | [GitHub Actions](docs/PROJECT_CI.md) |
+| Verify a commit, pull request and merge | `guardgo delivery` | [Agent delivery](docs/DELIVERY.md) |
+
+For a keyboard-driven editor, use `guardgo tui`. To import a team's rules, start with `guardgo import team.yaml` and [compare the draft](docs/POLICY_LIFECYCLE.md). [Local model setup](docs/LOCAL_MODELS.md) covers optional advice and code search.
+
+## 🤝 Contribute
+
+Build the CLI, run the tests, or improve a walkthrough. [Contributor guide](CONTRIBUTING.md) · [Release notes](docs/RELEASE.md) · [Security model](docs/SECURITY.md)
+
+© 2026 UnicoLab. GoGuardian is licensed under the [MIT License](LICENSE). Bundled dependencies carry their [own notices](packaging/THIRD_PARTY_NOTICES.txt).

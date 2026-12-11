@@ -2,6 +2,12 @@
 
 Run **`guardgo studio`** in your project and keep the terminal window open. The browser connects to the checker on your computer.
 
+| What you came to do | Go straight there |
+|---|---|
+| 🧪 Test one new rule | [Guided setup](#try-one-rule) |
+| 📁 Require a file or a whole layout | [Folder structure](#design-a-folder-structure) |
+| 🎛️ Edit naming, imports or repeated components | [Visual editors](#try-the-visual-editors) |
+
 ## What is already set up?
 
 Start on **Overview**. The first card shows the number of rules in use and examples from your project. Choose **View all rules** to search by filename or purpose.
@@ -22,6 +28,8 @@ To explore the current configuration without adding a rule, choose **Test curren
 
 Open **Folder structure** in Studio, or run `guardgo studio --view structure` in your project to go straight there. The tree shows the files and folders your draft requires. Editing it leaves the actual project files untouched.
 
+![Bookshop folder tree with required files and the structure check](../site/static/images/studio-folder-structure.png)
+
 1. Select **Project root → New folder** and name it `docs`.
 2. With `docs` selected, choose **New file**, name it `README.md`, and select **Check structure**.
 3. If the file is missing, create `docs/README.md` in your editor and check again. Choose **Save draft** to keep your rules. Use **Save, import & CI → Use as project policy** when you want project checks to enforce them.
@@ -34,15 +42,23 @@ A required folder needs at least one regular, non-ignored file anywhere inside i
 
 **Want the same file in every feature?** Select the parent folder, choose **Require a file in every subfolder**, and enter a filename such as `HANDOFF.md`. The preview shows the rule in plain language. **Run test** checks for a nonempty file in each matching child folder. Turn on **Also require at least one matching folder** if an empty group should fail. Use **Test all draft rules** to check repeated layouts alongside the rest of the policy.
 
-The tree saves rules in the existing policy format, so teams using the v1.1.1 CLI or CI workflow can also check them.
+The tree saves ordinary policy rules. Commit the reviewed policy to run the same structure check in CI.
 
 ## Try the visual editors
 
 Choose **All capabilities**. Start with a goal or search for something familiar, like `filenames`, `imports` or `test`. To open this screen directly in a project, run `guardgo studio --view workbench`.
 
-**Try a filename convention in one minute.** Choose **Filename conventions → Add rule**. Select **lowercase_with_underscores.ext**. Open **Try an example** and enter `BookPrice.py`, then `book_price.py`. The first name fails the convention and the second matches. Choose the files to check, enter the message authors should see and select **Keep in draft**. **Test draft** checks real filenames. **Save draft** keeps the experiment for later.
+### Try a filename convention
 
-**Try a boundary.** Open **Architecture boundaries**. Find the row for the importing layer and the column for the layer it wants to use. Click their cell to switch between **Yes** and **No**. Each direction is independent. **Undo last change** restores the last edit. To add a layer, give it a name and use **Pick from project** to select its folder. Go projects use their module path. Other projects can select a parser under **Language analysis**.
+1. Choose **Filename conventions → Add rule** and select **lowercase_with_underscores.ext**.
+2. Open **Try an example**. `BookPrice.py` fails the convention. `book_price.py` matches.
+3. Pick the files to check, enter a message for the author, then choose **Keep in draft → Test draft**. Use **Save draft** to return to the experiment later.
+
+### Connect two layers
+
+In **Architecture boundaries**, find the importing layer’s row and the target layer’s column. Select the cell to switch between **Yes** and **No**. Each direction is independent. **Undo last change** restores the previous choice.
+
+To add a layer, name it and use **Pick from project** to select a folder. Go projects use their module path. For another language, select its parser under **Language analysis**.
 
 ![The layer grid showing which parts of the bookshop may import each other](../site/static/images/studio-architecture-matrix.png)
 

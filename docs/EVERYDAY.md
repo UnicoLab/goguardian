@@ -1,6 +1,10 @@
 # Everyday commands
 
-Run these in your project folder. Inside a Git checkout, you can also run them from a subdirectory.
+Run these commands from the project folder or a subdirectory of its Git checkout.
+
+> **A common session** · Run `guardgo check` to find the problem, `guardgo studio` to try a rule, and `guardgo report --open` when you want a snapshot to share.
+
+## ⌨️ Choose a command
 
 | I want to… | Run | What happens |
 |---|---|---|
@@ -25,9 +29,14 @@ If macOS blocks a project on your Desktop or in Documents, you can use a project
 
 ## Where did my files go?
 
-Commit **`.guardgo.json`** to share your rules. Generated reports, saved drafts and backups live under **`.guardgo/local/`**. GoGuardian creates an ignore file there so these local files stay out of normal Git commits. Each new report replaces the previous report of the same kind. Copy a report elsewhere if you want to keep a historical record.
+| File | Who uses it | How it gets there |
+|---|---|---|
+| `.guardgo.json` | Everyone working on the project | Apply a reviewed draft, then commit the policy. |
+| `.guardgo/local/draft.json` | Your local Studio session | Choose **Save draft for later** or import a policy. |
+| `.guardgo/local/report.html` | You or a teammate reading the report | Run `guardgo report --open`. Copy it elsewhere to keep a historical snapshot. |
+| `.guardgo/local/draft-report.html` | A reviewer comparing a draft | Run `guardgo report --draft`. |
 
-Need machine-readable output? `guardgo report --format json` writes `report.json`. Markdown and SARIF work the same way. Scripts that already read stdout can continue using `guardgo check --format json` or `guardgo review --format html`.
+Local drafts, reports and backups are ignored by Git. For automation, `guardgo report --format json` writes `report.json`. Markdown and SARIF are also available. `guardgo check --format json` and `guardgo review --format html` write to standard output.
 
 ## YAML or JSON?
 

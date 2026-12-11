@@ -8,13 +8,13 @@
   {
     "source": "DISCOVERY.md",
     "page": "docs/guides/discovery",
-    "title": "Repository discovery",
+    "title": "Discover project conventions",
     "weight": 10
   },
   {
     "source": "POLICY_LIFECYCLE.md",
     "page": "docs/guides/policy-lifecycle",
-    "title": "Test a policy change in depth",
+    "title": "Review a policy change",
     "weight": 20
   },
   {
@@ -32,7 +32,7 @@
   {
     "source": "BRAIN.md",
     "page": "docs/guides/brain",
-    "title": "Architecture Brain & reuse",
+    "title": "Find code to reuse",
     "weight": 50
   },
   {
@@ -62,7 +62,7 @@
   {
     "source": "NATIVE_ANALYSIS.md",
     "page": "docs/reference/native-analysis",
-    "title": "Native language analysis",
+    "title": "Language parsers and imports",
     "weight": 20
   },
   {
@@ -80,7 +80,7 @@
   {
     "source": "TEST_REPORT.md",
     "page": "docs/maintain/verification",
-    "title": "Verification & known limits",
+    "title": "What CI verifies",
     "weight": 10
   },
   {
@@ -98,7 +98,7 @@
   {
     "source": "WORKSPACES.md",
     "page": "docs/start/workspaces",
-    "title": "Use the rule composer",
+    "title": "Use Studio",
     "weight": 25
   },
   {
@@ -110,7 +110,7 @@
   {
     "source": "RELEASE.md",
     "page": "docs/maintain/release",
-    "title": "Version 1.2.0 release notes",
+    "title": "Version 1.2.1 release notes",
     "weight": 5
   },
   {
