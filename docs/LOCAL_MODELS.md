@@ -2,6 +2,12 @@
 
 This tutorial connects GoGuardian to a local OpenAI-compatible server. You will list installed models, ask for a validated architecture report, and rank functions with an embedding model. All examples use loopback. Your code checks and acceptance gates work when the server is stopped.
 
+| What you want | Model to load | Input sent to the local server |
+|---|---|---|
+| 💬 Ask for architecture advice | Chat model | Bounded project metadata and evidence paths. |
+| 🔍 Find functions related to a query | Embedding model | Your query, symbol names and paths. |
+| 🧩 Compare function bodies | Embedding model | Bounded source text when you select **Include code**. |
+
 ## 1. Start oMLX and select two models
 
 On an Apple Silicon Mac, install the menu-bar app using the [official oMLX setup guide](https://github.com/jundot/omlx#quick-start). Start its server. The default OpenAI-compatible API base is `http://127.0.0.1:8000/v1`. Use a local-only bind when the service is just for you.
@@ -26,7 +32,9 @@ The result is a JSON list of available model IDs. If your server requires authen
 
 ## Use a local model in Studio
 
-In Studio, open **All capabilities → Local model assistant**. Choose **List local models**, select **OpenAI-compatible / oMLX**, enter your server’s loopback address, and select **Find models**. If your server requires authentication, enter its API key in the optional masked field. Studio keeps it in memory for that endpoint until the page closes or reloads. It never puts it in a policy or a copied command.
+1. Open **All capabilities → Local model assistant → List local models**.
+2. Select **OpenAI-compatible / oMLX**, enter the loopback address, and select **Find models**.
+3. If the server requires authentication, enter its key in the masked field. Studio keeps it in memory for that endpoint until the page closes or reloads. Policies and copied commands omit it.
 
 Choose **Ask for architecture advice** and pick a chat model, or choose **Search with an embedding model** and pick an embedding model. Architecture advice uses bounded project metadata. Semantic search sends the query, symbol names and paths. Comparing function bodies is a separate action with an explicit code-sharing checkbox for each run. You can try deterministic code search under **Plan a change** without connecting a model.
 

@@ -1,53 +1,71 @@
 # Install GoGuardian
 
-You need one program, named `guardgo`. Choose the instructions that match your machine.
+Choose one method below. Each installs the `guardgo` command. The Python wheels bundle the native executable.
 
-## If you have Go 1.23 or newer
+## 🐍 Python and uv
+
+**In a Python 3.11+ virtual environment**, install with pip.
 
 ```sh
-go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.2.0
+python -m pip install goguardian
 guardgo version
 ```
 
-You should see **1.2.0**. If your terminal says “command not found”, add the Go bin directory to PATH. On macOS or Linux, run `export PATH="$(go env GOPATH)/bin:$PATH"`. On Windows PowerShell, run `$env:Path += ";$(go env GOPATH)\bin"` for this session.
+| Where you want the tool | Command | Run a check |
+|---|---|---|
+| In a uv project’s development dependencies | `uv add --dev goguardian` | `uv run guardgo check` |
+| On your PATH with uv | `uv tool install goguardian` | `guardgo check` |
+| For a single run with uv | `uvx goguardian version` | `uvx goguardian check` |
+| In an isolated pipx environment | `pipx install goguardian` | `guardgo check` |
 
-## If you don’t have Go
+To reproduce this edition exactly, install `goguardian==1.2.1`. Its wheels target Linux x86-64 and ARM64 (glibc 2.17+ or musl 1.2+), macOS 13+ on Intel or Apple silicon, and Windows x64. Both `goguardian` and `guardgo` launch the checker. [PyPI package and files](https://pypi.org/project/goguardian/1.2.1/)
 
-Download the archive for your machine. Extract it and put the directory containing `guardgo` (on Windows, `guardgo.exe`) on your PATH.
+## 🧰 Go
 
-| Your machine | Download |
-|---|---|
-| Mac with Apple silicon | [macOS ARM64](https://github.com/UnicoLab/goguardian/releases/download/v1.2.0/guardgo-darwin-arm64.tar.gz) |
-| Mac with Intel | [macOS Intel](https://github.com/UnicoLab/goguardian/releases/download/v1.2.0/guardgo-darwin-amd64.tar.gz) |
-| Windows with Intel or AMD | [Windows x64](https://github.com/UnicoLab/goguardian/releases/download/v1.2.0/guardgo-windows-amd64.zip) |
-| Linux with Intel or AMD | [Linux x64](https://github.com/UnicoLab/goguardian/releases/download/v1.2.0/guardgo-linux-amd64.tar.gz) |
-| Linux on ARM64 | [Linux ARM64](https://github.com/UnicoLab/goguardian/releases/download/v1.2.0/guardgo-linux-arm64.tar.gz) |
-
-**Ready?** Open a terminal in your project and run `guardgo check`.
-
-## Verify a download
-
-With the GitHub CLI installed, verify the release provenance before running the binary. For the Apple silicon archive:
+With Go 1.23 or newer, run:
 
 ```sh
-gh attestation verify guardgo-darwin-arm64.tar.gz --repo UnicoLab/goguardian --source-ref refs/tags/v1.2.0
+go install github.com/UnicoLab/goguardian/cmd/guardgo@v1.2.1
+guardgo version
 ```
 
-For all files, download the [complete release](https://github.com/UnicoLab/goguardian/releases/tag/v1.2.0) into one directory, verify `SHA256SUMS` with the same command, then run `shasum -a 256 -c SHA256SUMS`. GitHub provenance is separate from macOS notarization and Windows platform signing.
+If the shell can't find the command, add the Go binary directory to PATH. On macOS or Linux, run `export PATH="$(go env GOPATH)/bin:$PATH"`. On Windows PowerShell, run `$env:Path += ";$(go env GOPATH)\bin"` for the session.
 
-## Other package formats
+## 📦 Native downloads
 
-The same release contains Python 3.11+ wheels, an npm bundle for Node 18+, and a Homebrew formula. These are downloadable files on GitHub. For example, after downloading the matching file:
+Extract the archive for your machine. Put the directory containing `guardgo` (or `guardgo.exe` on Windows) on PATH.
+
+| System | Architecture | Archive |
+|---|---|---|
+| macOS 13+ | Apple silicon | [Download tar.gz](https://github.com/UnicoLab/goguardian/releases/download/v1.2.1/guardgo-darwin-arm64.tar.gz) |
+| macOS 13+ | Intel | [Download tar.gz](https://github.com/UnicoLab/goguardian/releases/download/v1.2.1/guardgo-darwin-amd64.tar.gz) |
+| Windows | x64 | [Download zip](https://github.com/UnicoLab/goguardian/releases/download/v1.2.1/guardgo-windows-amd64.zip) |
+| Linux | x86-64 | [Download tar.gz](https://github.com/UnicoLab/goguardian/releases/download/v1.2.1/guardgo-linux-amd64.tar.gz) |
+| Linux | ARM64 | [Download tar.gz](https://github.com/UnicoLab/goguardian/releases/download/v1.2.1/guardgo-linux-arm64.tar.gz) |
+
+**Verify a download.** With the GitHub CLI, check the provenance of the archive before running it.
 
 ```sh
-python3 -m pip install --no-index ./goguardian-1.2.0-py3-none-macosx_11_0_arm64.whl
+gh attestation verify guardgo-darwin-arm64.tar.gz --repo UnicoLab/goguardian --source-ref refs/tags/v1.2.1
 ```
 
+For a complete release, download all assets, verify `SHA256SUMS` with the same command, then run `shasum -a 256 -c SHA256SUMS` in that directory. GitHub provenance identifies the release workflow. The archives have no separate macOS notarization or Windows platform signature.
+
+## Offline installation and Node.js
+
+Download the matching wheel or the npm bundle from the [release files](https://github.com/UnicoLab/goguardian/releases/tag/v1.2.1). For example, on an Apple silicon Mac:
+
 ```sh
-npm install --offline --ignore-scripts ./unicolab-goguardian-1.2.0.tgz
+python -m pip install --no-index ./goguardian-1.2.1-py3-none-macosx_13_0_arm64.whl
+```
+
+With Node.js 18+, the npm archive contains all five native binaries.
+
+```sh
+npm install --offline --ignore-scripts ./unicolab-goguardian-1.2.1.tgz
 npx --no-install guardgo version
 ```
 
-Both wrappers expose `guardgo` and `goguardian`. The npm bundle contains all five native binaries. The Homebrew formula is syntax-checked. A public tap, registry release, and full Homebrew installation are outside these tests.
+The release also includes a checksum-pinned Homebrew formula. CI checks the formula’s syntax. Advanced code checks use the [language parser runtimes](NATIVE_ANALYSIS.md).
 
-Advanced Python and TypeScript rules may need [parser runtimes](NATIVE_ANALYSIS.md). You can do your first file check without them.
+Open a project folder and run `guardgo check`. [Try a rule in Studio](WORKSPACES.md)

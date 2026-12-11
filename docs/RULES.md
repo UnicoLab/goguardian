@@ -1,6 +1,22 @@
 # Policy reference and rule catalog
 
-All paths use forward-slash repository-relative globs. `*` and `?` match within one segment, `**` matches zero or more entire segments. Layer patterns and `require_package_tests` match **package directories**; protected, ignored, dependency, custom, and scoped Go patterns match **file paths**. A layer always may import itself; other allowed layers must be named explicitly. An unclassified target only triggers an error if it falls in `require_layer_for`. Classify all production directories you intend to govern. For multiple Go modules, use independent enforcement scopes until multi-module import resolution is added; `inspect` detects module manifests. Go layer rules apply to Go packages only.
+## 🧪 Read a rule alongside its finding
+
+```json
+{"version": 1, "project": "Bookshop", "required_paths": ["docs/README.md"]}
+```
+
+If the file is absent, `guardgo check` emits `ARCH.REQUIRED_PATH` for `docs/README.md`. Restore that path and rerun the check. Custom rules use your own `CUSTOM.*` IDs.
+
+### Which paths does a pattern match?
+
+| Pattern | Example | Scope |
+|---|---|---|
+| `docs/README.md` | One file at the project root’s `docs` directory | Exact path. |
+| `src/*.py` | `src/price.py` | One segment. `*` and `?` stop at a slash. |
+| `src/**/*.py` | `src/app/catalog.py` and `src/price.py` | `**` spans zero or more whole segments. |
+
+Use forward slashes and repository-relative paths. Layer patterns and `require_package_tests` match directories. Protected paths, dependency files, custom rules and scoped Go rules match files. A layer may import itself. List other permitted layers in `may_import` and use `require_layer_for` to flag unclassified packages. Give each Go module its own enforcement scope.
 
 ## Fields
 
@@ -74,7 +90,7 @@ A maintainer may use a narrowly scoped exception for a necessary change (e.g. a 
 
 For dependency/test-content changes the fingerprint binds the old and new content (and dependency modes), making it specific to the proposed change. Static rule fingerprints are rule/path/anchor based, and identical matches in a file share a fingerprint; an exception can waive identical findings in that file. `GOV.PROTECTED` and all `SYS.*` are non-waivable. An expired exception does not suppress the diagnostic. Store exceptions only in the independently reviewed trusted policy; changing it in a candidate branch never grants authority. A legitimate governance change needs a separate maintainer-controlled approval and validation process, not a broad permanent bypass.
 
-## Native polyglot analysis (1.0 RC)
+## Native polyglot analysis
 
 Configure the `analysis` policy object: `languages` (`go`, `python`, `typescript`), `python_roots`, `typescript_aliases`, `forbidden_imports` (same scoped rule shape as Go imports), `require_resolved_local_imports`, `forbid_dynamic_imports`, `forbid_cycles`, `duplicate_min_nodes`, `duplicate_severity`, and opt-in `plugins`. See [NATIVE_ANALYSIS.md](NATIVE_ANALYSIS.md).
 

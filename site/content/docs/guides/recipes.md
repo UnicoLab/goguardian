@@ -3,16 +3,27 @@ title: Pick a rule pack
 weight: 5
 ---
 
-A **rule pack** is a set of related rules you can add together. Start with one that matches a tool your team already uses.
+A rule pack adds a related group of checks to a policy. Pick one convention your team already uses. You can try it on a draft before committing it.
 
-1. Run `guardgo studio` in your project and choose **Rule packs**.
-2. Find a pack in the table below and click **Add**. Use **Rule composer** to inspect its rules and file patterns.
-3. Choose **Test draft**. Review the findings and save the draft when it fits your project.
-
-| Project | Try this pack | What to review |
+| If your project uses… | Try | Look for |
 |---|---|---|
-| Python | `python-loguru` | The files where your team expects its logging library. |
-| Go | `go-structured-logging` | The packages where you want structured logs. |
-| TypeScript or Next.js | Browse packs by framework or language | The aliases and directories used in your application. |
+| Python with Loguru | `python-loguru` | Logging imports in the files covered by the pack. |
+| Python with Click | `python-click` | The API used for CLI definitions. |
+| Go structured logging | `go-structured-logging` | The packages where your team expects structured logs. |
+| Next.js, MUI and TanStack Query | `nextjs-mui-query` | Paths and aliases that match your application. |
 
-Ruff, ESLint and your project tests keep their usual jobs. GoGuardian can describe those as independent checks. [Read about engineering standards]({{< relref "/docs/guides/engineering-standards" >}}) when you want to write a custom rule.
+## 🎛️ Try a pack in Studio
+
+1. Run `guardgo studio` and open **Ready-made rule sets** to see the available packs.
+2. Add a pack to the draft. Inspect its rules and file patterns in the rule composer.
+3. Select **Test draft**. Open a finding and check that the rule applies to the intended file.
+4. Save the draft to revisit it or apply it to the project.
+
+## ⌨️ Inspect the same pack in the terminal
+
+```sh
+guardgo packs
+guardgo pack --name python-loguru
+```
+
+The second command prints the pack for review. [Write a custom engineering standard]({{< relref "/docs/guides/engineering-standards" >}}) · [Use GoGuardian with Ruff]({{< relref "/docs/guides/python" >}})

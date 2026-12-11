@@ -1,17 +1,26 @@
 ---
-title: What the results mean
+title: Read a finding
 weight: 40
 ---
 
-A **policy** is your project’s list of rules. A **draft** lets you try different rules before changing that list.
+A finding tells you which rule fired, where to look, and what the rule expects. For example, a Bookshop policy that requires a contributor guide can produce this line:
 
-| You see | What it means | What to do |
-|---|---|---|
-| Error | A configured rule found a problem | Open the file named in the finding and read the suggested fix. |
-| Warning | Something deserves a closer look | Review it with your team. By default a warning alone passes the check. |
-| Pending check | The policy asks for an external test | Run it with your independent test runner if you need that evidence. |
-| Pass | The configured error-level rules passed | Continue your normal tests and review. |
+```text
+ERROR [ARCH.REQUIRED_PATH] CONTRIBUTING.md:1 — Required repository path is missing.
+```
 
-Studio tests the current files when you click **Test draft**. A pull request check can use the rules already on the target branch. That lets your team review proposed rule changes separately.
+| Part | How to use it |
+|---|---|
+| `ERROR` | This finding affects the check’s exit status. |
+| `ARCH.REQUIRED_PATH` | Look up the diagnostic in the [rule catalog]({{< relref "/docs/reference/rules" >}}). |
+| `CONTRIBUTING.md:1` | Start at that path. An expected file can appear here even while missing. |
+| Message and fix hint | Restore the file or review the rule with the person who owns the policy. |
 
-If a task needs signed test results for a particular commit, see [independent acceptance]({{< relref "/docs/guides/task-acceptance" >}}). You can leave that out of a local setup.
+## What should I do next?
+
+- **🔴 Error** — Fix the file and rerun the same check.
+- **🟡 Warning** — Review the finding. A warning fails a check when `--warnings-as-errors` is active.
+- **🕒 Pending check** — The policy requires an external result. Use your trusted runner for [independent acceptance]({{< relref "/docs/guides/task-acceptance" >}}).
+- **✅ Pass** — The configured error-level checks passed for the selected files. Continue with the project’s tests.
+
+**Which files were checked?** Studio tests what is on disk when you click **Test draft**. A pull request check can read the exact submitted commit using the target branch’s policy. A saved report reflects the snapshot named in the report.

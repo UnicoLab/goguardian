@@ -11,14 +11,19 @@ In Studio, open **All capabilities**. Search for the thing you want to change, o
 ## Try a filename
 
 1. Open **Filename conventions → Add rule**. Select **lowercase_with_underscores.ext**.
-2. Open **Try an example**. Try `BookPrice.py`, then `book_price.py`. Only the second filename matches.
+2. Open **Try an example**. Enter each filename below to read its result.
 3. Pick the files to check and write the message authors should see. Choose **Keep in draft**, then **Test draft**.
+
+| Example filename | Result |
+|---|---|
+| `BookPrice.py` | ❌ The capitals break the selected convention. |
+| `book_price.py` | ✅ The lowercase name and underscore match. |
 
 **Save draft** lets you come back later. **Use for this project** makes the rules active. A draft can be edited without changing your project files.
 
 ## Connect two code layers
 
-Open **Architecture boundaries**. The row imports from the column. Click **Yes** to allow that direction or **No** to block it. **Undo last change** restores your previous choice.
+Open **Architecture boundaries**. Read across the row of the layer doing the importing. For example, allowing **app → domain** lets the application use domain code. The reverse direction has its own cell. Click **Yes** to allow a direction or **No** to block it. **Undo last change** restores your previous choice.
 
 ![Import permissions shown as a grid of named layers](../../../images/studio-architecture-matrix.png)
 

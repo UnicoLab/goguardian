@@ -3,9 +3,22 @@
 For a standard GitHub repository, run **`guardgo setup --ci`** and [follow the two-file setup](PROJECT_CI.md). The options below are for teams adding hooks, agent integrations, or separately controlled gates.
 
 
+## 🧭 Choose an integration
+
+| When you want feedback | Entry point | Source of truth |
+|---|---|---|
+| While editing | Agent hook or `guardgo preflight` | The approved scope and paths selected by the operator. |
+| Before committing | [Pre-commit example](../integrations/git/pre-commit) | The staged Git index. |
+| When opening a PR | `guardgo setup --ci` | Target branch policy and exact candidate commit. |
+| After a task finishes | `guardgo accept` | Protected manifest and independently signed results. |
+
 ## Git hooks
 
-After the policy is committed on a trusted branch, inspect `git config --get core.hooksPath` and existing hooks. Do not overwrite an existing hook or hook manager. Merge the included examples into your setup, or if you have no existing configuration, copy `integrations/git/pre-commit` and optionally `pre-push` to a dedicated trusted hooks directory and set `git config core.hooksPath /absolute/path/to/that/directory`. Make the scripts executable. Set `GUARDGO_BIN` to the independently installed executable, if it is not on PATH. The pre-commit hook reads staged blob objects from the index. The pre-push example requires `GUARDGO_BASE=origin/main` (or another appropriate base) for a new remote branch. It validates net changes between branch snapshots, not each intermediate commit. These hooks are advisory from a security perspective; `--no-verify` and local modifications can bypass them.
+1. Commit the reviewed policy on a trusted branch. Run `git config --get core.hooksPath` and check for an existing hook manager.
+2. Merge the [pre-commit](../integrations/git/pre-commit) and optional [pre-push](../integrations/git/pre-push) examples into that setup. For a fresh setup, put executable scripts in a dedicated trusted directory and point `core.hooksPath` at it.
+3. If the checker is outside PATH, set `GUARDGO_BIN` to its installed executable. For a new remote branch, set `GUARDGO_BASE` to a trusted base such as `origin/main`.
+
+The commit hook reads the staged blobs. The push hook compares the branch snapshots as a whole. A contributor controls local hooks, so use independent CI for the required decision.
 
 ## Claude Code and Codex
 

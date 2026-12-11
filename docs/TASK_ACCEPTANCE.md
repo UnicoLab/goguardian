@@ -2,6 +2,19 @@
 
 The task manifest is an independent acceptance contract. It specifies approved paths, forbidden paths, required changes, maximum changed files, required test IDs, public Ed25519 key and maximum evidence age. Example: [task.example.json](../integrations/tasks/task.example.json). Put the approved contract on a protected target branch under `.guardgo/tasks/`. The agent must not own that branch, the test harness, signing key or required CI configuration.
 
+## 🧾 Follow the evidence
+
+| Who | Produces | What the next step checks |
+|---|---|---|
+| Maintainer | Approved policy and task manifest | Required paths, tests and trusted public key. |
+| Isolated test runner | Test results and log hashes | The signer authenticates the runner and the exact checkout. |
+| Independent signer | Signed evidence | CI verifies the signature and its task, policy, base and candidate identities. |
+| CI | Acceptance verdict | A reviewer can inspect any scope violation or missing test ID. |
+
+For example, a passing test result for a previous commit belongs to that earlier commit. The submitted commit needs its own evidence.
+
+## Prepare a task
+
 ```sh
 # Maintainer: separate from candidate repo, keep key secret.
 guardgo keygen --key /secure/task-private.key > /secure/task-public.key

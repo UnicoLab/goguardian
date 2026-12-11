@@ -1,10 +1,15 @@
-<section class="gg-hero"><div class="gg-copy"><p class="gg-kicker"><span></span> GoGuardian / Start here</p>
-<h1>Project rules<br>you can <em>try.</em></h1>
-<p class="gg-lede">Open a folder. Run one command. See the file that needs attention and what to change.</p>
-<div class="gg-actions"><a class="gg-primary" href="{{ (site.GetPage "/docs/start/quickstart").RelPermalink }}">Start the tutorial <span aria-hidden="true">→</span></a><a href="{{ "demo/policy-studio.html" | relURL }}">Try the editor <span aria-hidden="true">↗</span></a></div>
-<p class="gg-note">Runs on your computer <span>·</span> {{ site.Params.docsversion }}</p></div>
-<div class="gg-example"><div class="gg-example-head"><span>YOUR FIRST RULE</span><span class="gg-light">● &nbsp; EXAMPLE</span></div>
-<div class="gg-example-body"><div class="gg-stamp">BOOKSHOP / PROJECT</div><h2>Require a contributor guide</h2><p>A teammate should know how to run the tests.</p><pre><code><i>$</i> guardgo check
-
-<b>Missing file</b>
-CONTRIBUTING.md</code></pre><div class="gg-result"><span>Add the file and run again</span><small>1 finding</small></div></div></div></section>
+<section class="gg-hero" aria-labelledby="gg-home-title">
+  <div>
+    <h1 id="gg-home-title">Project rules<br>you can <em>test.</em></h1>
+    <p class="gg-lede">Require a contributor guide, keep code layers independent, or check every feature folder. Try a rule on your files and see exactly what needs to change.</p>
+    <div class="gg-install"><code>python -m pip install goguardian</code><a href="{{ (site.GetPage "/docs/start/installation").RelPermalink }}">Installation options <span aria-hidden="true">→</span></a></div>
+    <div class="gg-actions">
+      <a class="gg-primary" href="{{ (site.GetPage "/docs/start/quickstart").RelPermalink }}">Start the tutorial <span aria-hidden="true">→</span></a>
+      <a href="{{ "demo/policy-studio.html" | relURL }}">Try the editor <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figure class="gg-window">
+    <a href="{{ (site.GetPage "/docs/start/visual-editors").RelPermalink }}"><img src="{{ "images/studio-architecture-matrix.png" | relURL }}" width="1365" alt="Studio’s import matrix with Yes and No cells for each pair of Bookshop layers"></a>
+    <figcaption><strong>Which layer may import which?</strong> Select a cell in Studio to change the rule. <a href="{{ (site.GetPage "/docs/start/visual-editors").RelPermalink }}">Walk through the editor →</a></figcaption>
+  </figure>
+</section>

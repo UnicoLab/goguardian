@@ -1,21 +1,33 @@
-# Architecture advice, reuse and approval
+# Find code to reuse
 
-Start with the [local-model tutorial](LOCAL_MODELS.md) to connect oMLX, select a model, and verify your installation.
+Start with the change you want to make. GoGuardian can look for existing symbols and follow their imports before you add a new implementation.
 
-`guardgo inspect` inventories the selected snapshot. `inspect --deep` additionally builds a syntax index. `guardgo templates` looks for evidence of common layouts. `guardgo propose --deep` creates a reviewable starting policy. None of these commands requires a model.
+## 🔎 Trace a price calculation
 
-`guardgo brain --model <chat-model>` adds an advisory model report. It sends bounded metadata including observed paths, symbol names, links and approved layers. Evidence paths must exist. Proposed layers must match the observed structure and cannot replace approved layers. A valid proposal still needs a maintainer to review its rationale, check it against the code, and approve a separate policy change.
+In the [Bookshop example](../examples/studio-workbench/), open a terminal at the project root. The Python adapter needs Python 3.11+.
 
-## Search for reuse
+```sh
+guardgo similar --query 'book price'
+guardgo impact --file src/domain/price.py
+```
 
-| Command | Result |
+Read the candidate symbols from the first command. The second follows resolved dependencies back to files that use the price module. Inspect the callers to decide whether changing that module would solve the task.
+
+| Your question | Command |
 |---|---|
-| `guardgo plan --query 'add a research agent'` | Candidate symbols, related files, protected paths and applicable guidance |
-| `guardgo similar --query 'calculate a sale price'` | Local lexical search |
-| `guardgo similar --provider openai --model <embedding-model> --query 'sale price'` | Model-ranked shortlist. `--include-code` includes bounded function bodies. |
-| `guardgo duplicates --provider openai --model <embedding-model> --include-code` | Candidate pairs ranked by cosine similarity, with an explicit truncation indicator |
-| `guardgo impact --file src/example.py` | Files affected through reverse resolved dependencies |
+| Which rules and files apply to my task? | `guardgo plan --query 'calculate a sale price'` |
+| What symbols and imports exist? | `guardgo inspect --deep` |
+| Which layouts does the project resemble? | `guardgo templates` |
+| What policy could fit the observed structure? | `guardgo propose --deep` |
 
-Ollama is the default provider on port 11434. The OpenAI-compatible provider defaults to port 8000 and accepts a local base path. The HTTP client disables proxies and redirects. A local server can still be configured to forward requests. Use one you trust.
+## 🤖 Add model-assisted ranking
 
-Candidate ranking is advisory. Exact equivalence, behavior, responsibility and the desirability of a shared abstraction require independent review.
+Use a [local model](LOCAL_MODELS.md) when you want suggestions beyond lexical search. Ollama defaults to port 11434. An OpenAI-compatible provider defaults to port 8000 and accepts a local base path. Use a server you trust, including its forwarding configuration.
+
+| Task | Command and input |
+|---|---|
+| Rank a shortlist | `guardgo similar --provider openai --model MODEL_ID --query 'sale price'` sends the query, paths and symbol names. |
+| Compare function bodies | `guardgo duplicates --provider openai --model MODEL_ID --include-code` sends bounded function text and returns pairs ranked by cosine similarity. |
+| Suggest an architecture change | `guardgo brain --model MODEL_ID` sends bounded metadata, observed links and approved layers. |
+
+A proposal must reference real paths and respect approved layers. Review its rationale and the actual code before approving any policy change. Similar code can serve different purposes.

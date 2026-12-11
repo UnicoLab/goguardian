@@ -1,6 +1,14 @@
 # Check an agent’s delivery
 
-[Try the sample flow in your browser](https://unicolab.github.io/goguardian/versions/v1.2.0/demo/policy-studio.html#flow), or open **Delivery flow** in your local Studio. Follow the green Yes branch from the commit to **Allow delivery**. A dashed No branch leads to **Hold delivery**. Click a node to inspect or change its connections.
+[Try the sample flow in your browser](https://unicolab.github.io/goguardian/versions/v1.2.1/demo/policy-studio.html#flow), or open **Delivery flow** in your local Studio. Follow the green Yes branch from the commit to **Allow delivery**. A dashed No branch leads to **Hold delivery**. Click a node to inspect or change its connections.
+
+![The Studio delivery map branching from a pull request decision to Allow or Hold](../site/static/images/delivery-flow.png)
+
+| Stage | Example | Read it in |
+|---|---|---|
+| 🧪 Practice | Turn off the sample pull request fact. The trace ends at **Hold delivery**. | Studio’s **Try a delivery scenario** panel. |
+| 🔀 Before merge | GitHub verifies the submitted commit, matching open PR and target policy. | The **Project policy** job. |
+| 🧾 After merge | The recorded merge SHA and merger match the actual result. | The **Audit merged delivery** job. |
 
 ## Try a failure first
 
@@ -47,4 +55,4 @@ This integration reads pull requests from GitHub.com and never commits, opens a 
 
 [Pull request #5](https://github.com/UnicoLab/goguardian/pull/5) enabled the gate in this repository. Open its [before-merge check](https://github.com/UnicoLab/goguardian/actions/runs/48418913049) or [after-merge audit](https://github.com/UnicoLab/goguardian/actions/runs/48419468386) to inspect the recorded decisions.
 
-This repository requires **Project policy** alongside its eight release checks. It also protects its own policy file. A deliberate change to that protected policy needs a separately authorized maintainer promotion. Changing the candidate’s copy cannot approve itself.
+This repository requires **Project policy** alongside CI, documentation and package installation checks. It also protects its own policy file. A deliberate change to that protected policy needs a separately authorized maintainer promotion. Changing the candidate’s copy cannot approve itself.

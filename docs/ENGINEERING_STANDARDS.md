@@ -2,6 +2,16 @@
 
 GoGuardian is the project-specific engineering gate. It complements Ruff, ESLint, TypeScript, Go vet, compilers, security tools and test frameworks. It does not duplicate their general-purpose rules. A project can be Go, Python, TypeScript/JavaScript, a polyglot monorepo or another language. Native Go, Python and TS/JS adapters expose normalized syntactic API usage. Other languages can use generic structure/content/governance checks, external validation commands or a trusted digest-pinned native adapter implementing the usage protocol.
 
+## 🧭 Choose how to verify the standard
+
+| Team expectation | Policy mechanism | Evidence to read |
+|---|---|---|
+| Explain how contributors should name files | Advisory instruction | Generated guidance or a planning report. |
+| Require the team logging library in selected Python files | Static standard with scoped import or call evidence | The matching path, usage and diagnostic in the report. |
+| Prove the logging path actually runs | Acceptance standard and an independent test | A signed result for the exact submitted commit. |
+
+For a complete example, run `guardgo validate-policy --config examples/python-agent-standards.guardgo.json` from a source checkout. This verifies the schema. Use the rules against a project to see which scopes actually match.
+
 ## Configure a new project
 
 ```sh

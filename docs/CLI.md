@@ -18,6 +18,8 @@ Use [the oMLX guide](LOCAL_MODELS.md) for optional chat and embedding models.
 
 ## Commands
 
+### 🗂️ Set up, edit and review
+
 | Command | Purpose |
 | --- | --- |
 | `guardgo onboard / studio / doctor` | Guided repository discovery, interactive or portable policy editing, tool availability |
@@ -25,6 +27,11 @@ Use [the oMLX guide](LOCAL_MODELS.md) for optional chat and embedding models.
 | `guardgo rule-lab` | Positive/negative fixture tests for configured static rules, optional explicit coverage |
 | `guardgo scaffold / explain` | Read-only component blueprint and exact configured rule definition |
 | `guardgo review --format html` | Searchable local validation cockpit; also Markdown and SARIF |
+
+### 🔎 Discover the project and its conventions
+
+| Command | Purpose |
+|---|---|
 | `guardgo inspect [--deep]` | Inventory, frameworks, naming, architecture evidence; deep mode adds AST index and policy draft |
 | `guardgo propose [--deep]` | JSON policy candidate (never writes existing policy) |
 | `guardgo packs / pack / compose / validate-policy` | List, export, compose and validate reusable rule packs |
@@ -33,6 +40,11 @@ Use [the oMLX guide](LOCAL_MODELS.md) for optional chat and embedding models.
 | `guardgo run-checks --isolated-runner ...` | Run trusted commands on exact commit inside externally isolated runner |
 | `guardgo templates` | Suggested project organization and layer candidates based on observations |
 | `guardgo init --auto [--deep]` | Create reviewed starter policy; refuses overwrite |
+
+### 🧭 Check files and follow dependencies
+
+| Command | Purpose |
+|---|---|
 | `guardgo check [--changed]` | Worktree validation; `--staged` for Git index; `--head <SHA>` for immutable commit |
 | `guardgo map --format json` | Go package graph plus enabled polyglot index |
 | `guardgo index` | Native AST index (deep analysis inferred for advice if not configured) |
@@ -42,6 +54,11 @@ Use [the oMLX guide](LOCAL_MODELS.md) for optional chat and embedding models.
 | `guardgo duplicates --min-nodes 45` | Structural duplicate candidates |
 | `guardgo advise` | Metadata-only prompt (no model call) |
 | `guardgo brain --model qwen3:4b` | Local architecture advisor; model name must already be installed |
+
+### 🧾 Agent tasks and evidence
+
+| Command | Purpose |
+|---|---|
 | `guardgo preflight --file <path> --policy-ref <SHA>` | Check intended edit against approved restrictions |
 | `guardgo mcp --root <repo> --policy-ref <SHA> --base <SHA>` | Read-only MCP stdio service |
 | `guardgo accept --task <path> --policy-ref <SHA> --base <SHA> --head <SHA> --evidence <file>` | Scope + full architecture + signed test evidence |
@@ -49,7 +66,15 @@ Use [the oMLX guide](LOCAL_MODELS.md) for optional chat and embedding models.
 | `guardgo attest ...` | Sign independent runner test results |
 | `guardgo release-sign / release-verify ...` | Sign/verify checksum manifest and listed artifacts |
 
-Exit codes for `check`: 0 = configured error-level checks pass, 1 = unsuppressed errors (or warnings with `--warnings-as-errors`), 2 = CLI/configuration error. Analysis failures are reported as error diagnostics, so they cannot silently pass. Advanced advisory commands return 2 for parser/model errors. `accept` requires exact candidate and base refs; it does not execute candidate tests. Use `--help` on each command for options.
+### Read the exit status
+
+| Code | Meaning for `check` and `review` | Next action |
+|---|---|---|
+| `0` | Configured error-level checks passed for this snapshot. | Continue the project’s tests and review. |
+| `1` | Active findings, including warnings when `--warnings-as-errors` is set. | Read the rule ID, file and fix hint. |
+| `2` | Command or configuration error. | Check the arguments and selected policy. |
+
+Parser failures during checks produce error diagnostics. Advanced advisory commands return 2 for parser or model errors. `accept` uses exact base and candidate commits and reads signed test results.
 
 ## Snapshot and enforcement modes
 

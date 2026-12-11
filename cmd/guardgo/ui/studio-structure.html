@@ -1,5 +1,5 @@
 {{define "studio-structure"}}<section id="structure-section" class="panel structure-panel" aria-labelledby="structure-title" hidden>
-<div class="section-head"><div><div class="eyebrow">Visual rule editor</div><h2 id="structure-title">Folder structure</h2></div>{{if .Live}}<button id="structure-check" class="primary">Check structure</button>{{end}}</div>
+<div class="section-head" id="structure"><div><div class="eyebrow">Visual rule editor</div><h2 id="structure-title">Folder structure</h2></div>{{if .Live}}<button id="structure-check" class="primary">Check structure</button>{{end}}</div>
 <p class="muted">Build the layout you expect in your project. Each required file or folder becomes a rule. Editing this tree only changes your draft.</p>
 <div class="structure-tools" role="group" aria-label="Build the expected layout"><button id="structure-new-folder">＋ New folder</button><button id="structure-new-file">＋ New file</button><button id="structure-templates">Use a template</button>{{if .Live}}<button id="structure-browse">Pick from project</button>{{end}}<button id="structure-undo" disabled>Undo</button></div>
 <div class="structure-split"><div class="structure-explorer"><div class="explorer-head"><strong>Expected layout</strong><span id="structure-count"></span></div>

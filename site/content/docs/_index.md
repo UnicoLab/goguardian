@@ -3,20 +3,21 @@ title: Documentation
 weight: 1
 ---
 
-**Start in a project folder and run `guardgo check`.** It looks at your files and tells you which rules need attention. You can try it before creating a configuration.
+GoGuardian checks the conventions your team chooses. Start with one rule you can see fail, fix and share. An existing project or an empty practice folder both work.
 
-[Follow your first check]({{< relref "/docs/start/quickstart" >}}) to add one rule, see a finding, and fix it.
+{{< gg-routes "Getting started" >}}
+{{< gg-route "📦" "/docs/start/installation" "Install GoGuardian" "Choose pip, uv, Go, or a native download for your machine." >}}
+{{< gg-route "🧪" "/docs/start/quickstart" "Run your first check" "Require CONTRIBUTING.md and watch the result change." >}}
+{{< gg-route "🎛️" "/docs/start/visual-editors" "Work in Studio" "Try a naming rule and connect layers in a grid." >}}
+{{< gg-route "🐍" "/docs/guides/python" "Use it alongside Ruff" "Check Python style and repository layout in one project." >}}
+{{< /gg-routes >}}
 
-## What do you want to do next?
+## Once you have a rule
 
-| I want to… | Go here |
+| Your next task | Open |
 |---|---|
-| Get the command on my machine | [Install GoGuardian]({{< relref "/docs/start/installation" >}}) |
-| Add a rule without editing configuration | [Use the visual rule composer]({{< relref "/docs/start/workspaces" >}}) |
-| Save a report or use a teammate’s policy | [Everyday commands]({{< relref "/docs/start/everyday" >}}) |
-| Check each pull request | [Add GitHub Actions]({{< relref "/docs/guides/project-ci" >}}) |
-| Use an AI model on my Mac | [Connect oMLX]({{< relref "/docs/guides/local-models" >}}) |
-
-## When you need more control
-
-[Language presets]({{< relref "/docs/guides/recipes" >}}) cover common team conventions. [Follow an agent delivery]({{< relref "/docs/guides/delivery" >}}) to verify a commit, pull request, and merge. [Independent validation]({{< relref "/docs/guides/task-acceptance" >}}) is for teams that need proof a separate test runner passed. The [command reference]({{< relref "/docs/reference/cli" >}}) lists the available switches. None of these are prerequisites for your first check.
+| Save a draft, import a policy, or share a report | [Everyday commands]({{< relref "/docs/start/everyday" >}}) |
+| Check each pull request | [GitHub Actions setup]({{< relref "/docs/guides/project-ci" >}}) |
+| Find out why a check failed | [Read a finding]({{< relref "/docs/start/concepts" >}}) and [look up the rule ID]({{< relref "/docs/reference/rules" >}}) |
+| Review a change to the rules themselves | [Compare two policies]({{< relref "/docs/guides/policy-lifecycle" >}}) |
+| Verify test evidence for an agent task | [Independent task acceptance]({{< relref "/docs/guides/task-acceptance" >}}) |

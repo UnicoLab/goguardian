@@ -1,8 +1,0 @@
-<section class="gg-routes"><p class="gg-kicker">After your first check</p><h2>What would you like to do?</h2><div class="gg-grid">
-{{ range (slice
-(dict "n" "01" "t" "Add a rule" "d" "Select a node in Studio, change it, and test it on your files." "p" "/docs/start/workspaces")
-(dict "n" "02" "t" "Save a report" "d" "Get a named report you can open or share in one command." "p" "/docs/start/everyday")
-(dict "n" "03" "t" "Check pull requests" "d" "Generate the workflow and project policy together." "p" "/docs/guides/project-ci")
-(dict "n" "04" "t" "Try your team’s rules" "d" "Import YAML or JSON. Compare before you adopt it." "p" "/docs/start/everyday")
-) }}<a class="gg-card" href="{{ (site.GetPage .p).RelPermalink }}"><small>{{ .n }} <span aria-hidden="true">↗</span></small><strong>{{ .t }}</strong><span>{{ .d }}</span></a>{{ end }}
-</div></section>

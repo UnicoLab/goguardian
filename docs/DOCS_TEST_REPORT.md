@@ -1,7 +1,12 @@
-# How the site is verified
+# Verify the documentation
 
-Pull requests build the proposed content and the full pinned catalog with Hugo Extended. The build checks that each HTML page's internal navigation links, anchors and assets resolve under the intended GitHub Pages prefix. On main, the verified version catalog is uploaded and deployed by the Pages workflow.
+| Check | What it catches | Where it runs |
+|---|---|---|
+| 🧭 Content and catalog | Missing references, invalid catalog entries and moved documentation tags. | `make docs-lint docs-test` |
+| 🔗 Rendered links | Missing pages, anchors, screenshots or assets under the real Pages prefix. | Hugo preview and full pinned catalog, followed by `scripts/check-site.py` |
+| 📱 Browser interaction | Navigation, search, mobile width, loaded guide images and the interactive Studio example. | `scripts/test-docs-browser.py` against the preview |
+| 🚀 Deployment | Publishes the verified catalog on a merge to `main`. | [Documentation workflow](https://github.com/UnicoLab/goguardian/actions/workflows/docs.yml) |
 
-`go test ./tools/docsite/...` separately checks reference conversion, version tag drift, source extraction, local previews, project URL handling and deep redirects under `/latest/`. The standalone browser reports have their own Chromium interaction and mobile-layout checks.
+To investigate a missing screenshot, open its guide under the versioned URL and inspect the image request. It should resolve inside that edition’s `images/` directory. For a broken link, the generated-site checker reports the source page and target.
 
-See the [build and deployment runbook](DOCUMENTATION.md) and [workflow history](https://github.com/UnicoLab/goguardian/actions/workflows/docs.yml) for reproducible steps and the latest results.
+[Preview a change and register a version](DOCUMENTATION.md)

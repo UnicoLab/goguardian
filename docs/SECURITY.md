@@ -1,22 +1,40 @@
-# Trust boundary and limitations
+# What to trust when running a check
 
-GoGuardian is an engineering gate, not a sandbox, formal verifier or replacement for security review. Local hooks can be bypassed; require independent CI. Trust a validator binary built from reviewed source and use immutable approved policy/base/head SHAs, protected branch/ruleset and external approval authority. Do not allow coding agents to edit their own required workflows, test harness, policies, baseline or signing keys. `--static-only` disables change checks; `--changed` is for interactive feedback, not the authoritative full gate. `--policy-ref HEAD` only helps with unstaged policy changes; pin a SHA rather than trusting an agent's mutable HEAD. `check` does not run candidate tests automatically.
+Use the local editor for feedback. For a required merge decision, run a reviewed checker in independent CI with the approved policy and the exact candidate commit.
 
-Use external trusted parser binaries (Python 3.11+, Node and TypeScript compiler), with trusted PATH/environment and filesystem, outside candidate control. Embedded parsers consume snapshot text as data. They are syntactic and do not implement full Go type/SSA analysis, Python runtime import semantics, TypeScript module-resolution/type checking, dynamic/reflection analysis or arbitrary cross-language call resolution. Unsupported import forms can remain unresolved; strict policies catch recognized dynamic/local cases, not every possible bypass. Multiple Go modules and complex TS monorepo mappings need manual rules. The Go index expands package-level relationships to file edges; large repositories may require future incremental indexing and benchmarks. Read limits/timeouts fail closed; source parsing can still consume resources. Use isolation and reviewed parsers. External adapters are opt-in digest-pinned trusted executables; a plugin can have vulnerabilities or emit inaccurate data. No production-grade additional-language parser is included.
+## 🔒 Who controls each input?
 
-Policy syntax is strict JSON with exact known fields. Exceptions are fingerprint-bound and expire; critical system/protected-file diagnostics cannot be waived. Test integrity checks compare file contents, not semantic correctness; legitimate changes require independent approval. Lexical suppression checks may flag comments/strings or miss indirect behavior. `preflight`/agent hooks are advisory path checks, not a universal OS security control. Task acceptance checks exact commit diffs and signed evidence; it does not execute tests, verify logs by itself, or attest to signer behavior. The independent runner must be hardened and must actually validate acceptance criteria without giving the candidate access to secrets. The illustrative Docker runner was not executed in this environment.
+| Input | Trusted owner | Example |
+|---|---|---|
+| Policy, baseline and task | Maintainers of the protected target branch | Read the approved revision with `--policy-ref APPROVED_SHA`. |
+| Candidate files | Contributor under review | Select them with `--head CANDIDATE_SHA` and compare to the intended `--base`. |
+| Checker, parsers and CI workflow | The team operating the gate | Install trusted tools outside the candidate checkout. |
+| Test harness and runner | Independent test operator | Run behavioral checks in an isolated environment without signing credentials. |
+| Signing key | Independent signer | Authenticate the receipt and checkout before signing. |
 
-Model advice requires an explicit command. Loopback-only client with redirects/proxies blocked; no model is called from validation or MCP. A local endpoint may still be configured to forward requests: trust your service. Repository paths/symbol names may themselves be sensitive or hostile instructions. Evidence path validation prevents invented paths but does not prove a suggested design correct. Model output never auto-applies policy. Embedding duplicate search is bounded (up to 128 functions) and advisory; not equivalent to semantic verification. Actual SLM performance and precision have not been evaluated. Do not send sensitive source unless you explicitly accept it via `--include-code` and control the local model endpoint.
+`--changed` limits coverage and `--static-only` omits change-integrity checks. A local hook can be disabled. Set branch protections and require the independently controlled check for decisions about merging. [Git and CI integrations](INTEGRATION.md)
 
-The stdio MCP server implements initialize/initialized, tools/list, tools/call, ping for protocol versions 2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25. It is bound to a single Git repo and approved refs at startup. No tool writes policy, executes tests, changes repo state or calls models. It is not a full implementation of all optional MCP capabilities. Tests cover JSON-RPC behavior in-process; actual agent clients not exercised.
+## What a result establishes
 
-See [distribution](DISTRIBUTION.md) for release verification. There has been no independent security audit. No open-source license has been assigned.
+- **Policy checks** validate strict JSON fields and compare the selected files. Test integrity checks compare contents. The reviewer still evaluates whether the tests exercise the right behavior.
+- **Exceptions** bind a finding fingerprint to a reason and expiry date. System errors and protected-path diagnostics require correction or an independently approved policy change.
+- **Code analysis** reads source as data using bounded parsers. Dynamic imports, reflection, complex module resolution and runtime behavior need additional evidence. Explicit plugins run trusted, digest-pinned executables. Use reviewed parsers and resource isolation. [Adapter scope](NATIVE_ANALYSIS.md)
+- **Task acceptance** checks scope, commit identities and signed evidence. The signer is responsible for authenticating the runner and logs before signing. [Task acceptance](TASK_ACCEPTANCE.md)
 
 ## Standards and validation checks
 
-Static and advisory commands do not execute candidate code. `run-checks` is an explicit exception: it executes trusted policy commands that may load/run candidate code. The required `--isolated-runner` flag is an operator acknowledgement, **not a sandbox**. Use an ephemeral isolated runner with read-only trusted repository/tool/harness inputs, no secrets and independent OS/process/network controls. Never combine this step with signing credentials. The candidate can lie about runtime behavior through tests or configuration it controls; enforce approved test/config changes and use independent tests. Signed evidence now also binds the exact approved policy bytes and mandatory project check IDs. A bound runner receipt is unsigned and must be authenticated by the signer. Syntactic API matching and scoped rules do not prove semantic correctness, runtime execution or full type resolution.
+The explicit `run-checks` command can execute candidate code. Supply an ephemeral external runner with read-only trusted inputs, resource and network controls, and independent tests. The `--isolated-runner` flag records the operator's acknowledgement. Isolation comes from the runner. Run the signing step separately with its own credentials.
 
+A signed receipt binds approved policy bytes, mandatory test IDs and the selected commits. A static API match can be unreachable in a running application. Use behavioral tests when the requirement concerns runtime behavior. The sample Docker runner is an integration example that each operator should validate in their own environment.
 
 ## Local Studio
 
-Interactive Studio listens on a random loopback port and prints an unguessable session URL. Keep the link private. The server verifies the host, origin and request headers. It reads the current workspace for static previews. It never runs imported executable plugins or independent validation commands during preview. Only explicit file actions update the draft, project policy or generated workflow. Standalone HTML stays offline.
+Studio serves a private URL on a random loopback port and verifies the host, origin and request headers. Keep the session link private. Testing a draft reads the selected workspace. Saving, applying a policy and generating CI are explicit file actions. Portable HTML stays offline. Independent test execution and executable analysis plugins belong in a trusted runner or CLI environment.
+
+## Local models and agents
+
+Model advice is opt-in. The client calls loopback services with proxies and redirects disabled. Check the local service's own forwarding configuration. A metadata prompt can include sensitive filenames and symbol names. `--include-code` also sends bounded source text. Embedding comparisons examine up to 128 functions. Treat suggestions as leads for review.
+
+The stdio MCP server pins the project, policy and base at startup. It exposes read-only tools for planning and checking. Its tested methods are initialization, ping, tool listing and tool calls for protocol versions 2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25. Installed agent clients need their own integration tests.
+
+[Verify a downloaded release](DISTRIBUTION.md) · [Test coverage and limits](TEST_REPORT.md) · [MIT license](https://github.com/UnicoLab/goguardian/blob/v1.2.1/LICENSE)

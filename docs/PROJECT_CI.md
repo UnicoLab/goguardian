@@ -1,21 +1,29 @@
 # Check pull requests with GitHub Actions
 
-From your repository, run:
+Set up a check once on the target branch. Each pull request then shows which project rules passed and which file needs attention.
 
-```sh
-guardgo setup --ci
-```
+## 🔧 Generate the two files
 
-You get two files. **`.guardgo.json`** contains the rules. **`.github/workflows/guardgo.yml`** tells GitHub when to check them. If you already have a project policy, you can run `guardgo ci` instead.
+Run `guardgo setup --ci` in the project root. If you already have a policy, `guardgo ci` generates the workflow. Studio also offers **Save, import & CI → Check pull requests**.
 
-## Turn it on
+| File | What to review |
+|---|---|
+| `.guardgo.json` | The project name, file patterns and rules your team wants to enforce. |
+| `.github/workflows/guardgo.yml` | The checker version, the push branch (defaults to `main`), and the pull request triggers. |
 
-1. Review and commit the two files to your default branch. For the initial setup pull request, the target branch needs its policy before it can check other changes.
-2. Open a pull request. Look in **Checks → Project policy** for the result.
-3. If you want a passing result to be mandatory for merging, add **Project policy** to your repository’s branch rules.
+Review and commit the files. The initial setup needs the approved policy on the target branch before it can check subsequent pull requests. The generator preserves existing workflows.
 
-The **Project policy** job runs the [agent delivery flow](DELIVERY.md) on pull requests using the policy on the target branch. It records GitHub evidence and code findings in a downloadable report. **Audit merged delivery** checks the resulting commit after a merge. It also checks pushes to `main` and supports **Run workflow** in Actions. If you use another primary branch, change the push branch in the generated file. Existing workflows are kept. Studio offers the same setup under **Project files → Add GitHub Actions**.
+## 🔀 Follow one pull request
 
-## What runs?
+1. **Open a PR.** For example, start with a policy that requires `CONTRIBUTING.md`. A PR removing that file should fail.
+2. **Open Checks → Project policy.** GitHub installs the released checker outside the checkout. It reads the target branch’s rules and checks the submitted commit.
+3. **Fix the finding.** Restore the missing file and push another commit. The check runs on the new commit.
+4. **Require the check** in your repository’s branch rules if a failure should block merging.
 
-GitHub installs the released checker outside your checkout and analyzes the candidate commit. The job has read-only repository access. Normal tests, deployment and independent signed evidence stay in your existing workflows. Organizations that need the gate itself to be independent of pull-request changes can use the [advanced integration guide](INTEGRATION.md).
+| When | Where the result lives |
+|---|---|
+| Before merge | The **Project policy** job and its `delivery-before-merge` artifact show the decisions and findings. |
+| After merge | **Audit merged delivery** checks the resulting commit and records the merger. |
+| Push to `main` or manual workflow run | **Project policy** checks the published branch snapshot. |
+
+The workflow reads repository contents and pull requests. Team tests, deployment and signed test evidence use their own jobs. [Explore a delivery trace](DELIVERY.md) · [Configure an independently managed gate](INTEGRATION.md)
