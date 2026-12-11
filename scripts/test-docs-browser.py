@@ -51,7 +51,16 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width":width, "height":812})
         for path in ("docs/", "docs/start/installation/", "docs/reference/cli/", "docs/guides/python/"):
             page.goto(base + path)
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+            actual_width = page.evaluate("document.documentElement.scrollWidth")
+            assert actual_width <= width, f"{path} spans {actual_width}px at a {width}px viewport"
+            if width == 320 and path == "docs/":
+                page.add_style_tag(content="html { font-family: Verdana, 'DejaVu Sans', sans-serif }")
+                title = page.get_by_role("heading", level=1)
+                assert title.evaluate("""heading => {
+                    const text = document.createRange();
+                    text.selectNodeContents(heading);
+                    return text.getBoundingClientRect().right <= heading.getBoundingClientRect().right + 1;
+                }"""), "The guide title exceeds its column with a wide system font"
     if args.screenshots: page.screenshot(path=str(args.screenshots / "python-guide-mobile.png"))
     for fragment, selector in (("structure", "#structure-title"), ("workbench", "#wb-title")):
         page.goto(base + "showcase/")

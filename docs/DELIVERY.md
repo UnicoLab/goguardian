@@ -1,6 +1,6 @@
 # Check an agent’s delivery
 
-[Try the sample flow in your browser](https://unicolab.github.io/goguardian/versions/v1.2.1/demo/policy-studio.html#flow), or open **Delivery flow** in your local Studio. Follow the green Yes branch from the commit to **Allow delivery**. A dashed No branch leads to **Hold delivery**. Click a node to inspect or change its connections.
+[Try the sample flow in your browser](https://unicolab.github.io/goguardian/versions/v1.2.1-docs.1/demo/policy-studio.html#flow), or open **Delivery flow** in your local Studio. Follow the green Yes branch from the commit to **Allow delivery**. A dashed No branch leads to **Hold delivery**. Click a node to inspect or change its connections.
 
 ![The Studio delivery map branching from a pull request decision to Allow or Hold](../site/static/images/delivery-flow.png)
 
